@@ -118,9 +118,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: AppStateView.illustratedEmpty(
-                      icon: Icons.notifications_none_outlined,
-                      iconAsset: 'assets/icons/empty_notification.svg',
+                    child: AppStateView.centeredEmpty(
                       title: 'no_notifications_yet'.tr,
                       message: 'pull_down_to_refresh'.tr,
                     ),

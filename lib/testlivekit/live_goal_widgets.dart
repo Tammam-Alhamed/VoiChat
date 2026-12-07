@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
@@ -272,7 +273,7 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
               ),
             ),
             const Spacer(),
-            Image.asset('assets/icons/sm-coin.png', width: 24, height: 24),
+            Image.asset(AssetsManager.coin, width: 24, height: 24),
             const SizedBox(width: 6),
             const Text(
               'Coins',
@@ -422,7 +423,7 @@ class _CurrentGoalDialog extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset('assets/icons/sm-coin.png', width: 26, height: 26),
+            Image.asset(AssetsManager.coin, width: 26, height: 26),
             const SizedBox(width: 10),
             Text(
               '${_formatCoins(amount)} Coins',

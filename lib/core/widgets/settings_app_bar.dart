@@ -13,11 +13,13 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.actions,
     this.bottom,
+    this.backgroundColor,
   });
 
   final String title;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
+  final Color? backgroundColor;
 
   @override
   Size get preferredSize =>
@@ -26,8 +28,7 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-
-      backgroundColor: context.shellBackground,
+      backgroundColor: backgroundColor ?? context.shellBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
       foregroundColor: context.shellTextPrimary,

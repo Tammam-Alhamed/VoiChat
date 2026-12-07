@@ -4,8 +4,21 @@ import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:get/get.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
-class LinkedDeviceScreen extends StatelessWidget {
+class LinkedDeviceScreen extends StatefulWidget {
   const LinkedDeviceScreen({super.key});
+
+  @override
+  State<LinkedDeviceScreen> createState() => _LinkedDeviceScreenState();
+}
+
+class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Get.find<SessionController>().verifySessionOrBlock();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,31 +65,51 @@ class LinkedDeviceScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            ...Get.find<SessionController>().session!.userDevices.map(
-              (device) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.smartphone, size: 26),
-                title: Text(
-                  '${device.deviceName} - ${device.deviceType}' ?? "unknown",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Open Sans',
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                subtitle: Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text(
-                    '${device.lastUsedAt.toString().substring(0, 10)} - ${device.ipAddress}' ??
-                        device.deviceId ??
-                        "unknown",
-                    style: TextStyle(
-                      color: Color(0xFF7A7A7A),
-                      fontSize: 12,
-                      fontFamily: 'SF Pro',
-                    ),
-                  ),
-                ),
+            Expanded(
+              child: GetBuilder<SessionController>(
+                builder: (controller) {
+                  final devices = controller.session?.linkedDevices ?? [];
+                  return ListView.builder(
+                    itemCount: devices.length,
+                    itemBuilder: (context, index) {
+                      final device = devices[index];
+                      final title = [device.deviceName, device.deviceType]
+                          .whereType<String>()
+                          .where((text) => text.isNotEmpty)
+                          .join(' - ');
+                      final date = device.lastActivityAt
+                          .toIso8601String()
+                          .split('T')
+                          .first;
+                      final ipAddress = device.ipAddress;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.smartphone, size: 26),
+                        title: Text(
+                          title.isEmpty ? 'unknown' : title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Open Sans',
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            ipAddress == null || ipAddress.isEmpty
+                                ? date
+                                : '$date - $ipAddress',
+                            style: TextStyle(
+                              color: context.shellTextSecondary,
+                              fontSize: 12,
+                              fontFamily: 'SF Pro',
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ],

@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class InviteLinkScreen extends StatefulWidget {
@@ -100,16 +101,18 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
 
   @override
   Widget build(BuildContext context) {
+    final backgroundColor = context.themedColor(
+      const Color(0xFFF8F9FA),
+      AppDarkColors.background,
+    );
     return Scaffold(
-      backgroundColor: context.themedColor(
-        const Color(0xFFF8F9FA),
-        AppDarkColors.background,
-      ),
+      backgroundColor: backgroundColor,
       appBar: AppBar(
         leadingWidth: 44,
         titleSpacing: 4,
         elevation: 0,
-        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        backgroundColor: backgroundColor,
 
         leading: IconButton(
           icon: Icon(
@@ -315,9 +318,7 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                       height: 60,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                        ),
+                        gradient: GradientHelper.primaryButton,
                         boxShadow: [
                           BoxShadow(
                             color: const Color(0xFF7247EF).withOpacity(0.3),

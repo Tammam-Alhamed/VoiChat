@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -31,7 +32,7 @@ class ImageCropHelper {
       compressQuality: 90,
       uiSettings: [
         AndroidUiSettings(
-          toolbarTitle: 'Move and Scale',
+          toolbarTitle: 'crop_move_and_scale'.tr,
           toolbarColor: const Color(0xFF6044FF),
           toolbarWidgetColor: const Color(0xFFFFFFFF),
           activeControlsWidgetColor: const Color(0xFF6044FF),
@@ -42,13 +43,13 @@ class ImageCropHelper {
           hideBottomControls: false,
         ),
         IOSUiSettings(
-          title: 'Move and Scale',
+          title: 'crop_move_and_scale'.tr,
           cropStyle: CropStyle.circle,
           aspectRatioLockEnabled: true,
           aspectRatioPickerButtonHidden: true,
           resetAspectRatioEnabled: false,
-          doneButtonTitle: 'Done',
-          cancelButtonTitle: 'Cancel',
+          doneButtonTitle: 'done'.tr,
+          cancelButtonTitle: 'cancel'.tr,
         ),
       ],
     );

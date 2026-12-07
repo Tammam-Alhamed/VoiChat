@@ -1,7 +1,6 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../profile/profile_screen.dart';
@@ -42,7 +41,7 @@ class HomeTabContent extends StatelessWidget {
                 final items = viewModel.dataForTab(tabName);
 
                 if (isLoading && isEmpty) {
-                  return const _LoadingGrid();
+                  return const PremiumGridSkeleton();
                 }
 
                 if (isEmpty) {
@@ -65,13 +64,8 @@ class HomeTabContent extends StatelessWidget {
                   physics: const AlwaysScrollableScrollPhysics(
                     parent: ClampingScrollPhysics(),
                   ),
-                  padding: const EdgeInsets.all(2),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.6,
-                    crossAxisSpacing: 2,
-                    mainAxisSpacing: 2,
-                  ),
+                  padding: PremiumGridCard.gridPadding,
+                  gridDelegate: PremiumGridCard.gridDelegate,
                   itemCount: items.length,
                   itemBuilder: (context, index) =>
                       _UserCard(user: items[index], index: index),
@@ -258,36 +252,6 @@ class _FlagStack extends StatelessWidget {
   }
 }
 
-// ─── Loading skeleton (per-tab shimmer) ────────────────────────────────────
-
-class _LoadingGrid extends StatelessWidget {
-  const _LoadingGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    return Skeletonizer(
-      enabled: true,
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(2),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.6,
-          crossAxisSpacing: 2,
-          mainAxisSpacing: 2,
-        ),
-        itemCount: 8,
-        itemBuilder: (context, index) => Container(
-          decoration: BoxDecoration(
-            color: Colors.grey.shade300,
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyState extends StatelessWidget {
   final String tabName;
   const _EmptyState({required this.tabName});
@@ -313,17 +277,7 @@ class _EmptyState extends StatelessWidget {
     // RefreshIndicator (see the ListView above), so "pull down to refresh"
     // is the one real way to refresh and the text just names that gesture
     // instead of duplicating it as a tappable action.
-    return AppStateView.illustratedEmpty(
-      icon: tabName == 'Live'
-          ? Icons.videocam_outlined
-          : tabName == 'Country'
-          ? Icons.public
-          : Icons.people_outline_rounded,
-      iconAsset: tabName == 'Live'
-          ? 'assets/icons/empty_video.svg'
-          : tabName == 'Country'
-          ? null
-          : 'assets/icons/empty_followings.svg',
+    return AppStateView.centeredEmpty(
       title: _title,
       message: 'pull_down_to_refresh'.tr,
     );

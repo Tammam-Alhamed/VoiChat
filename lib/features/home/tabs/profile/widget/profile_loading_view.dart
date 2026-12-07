@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../../core/themes/app_dark_colors.dart';
@@ -29,9 +30,9 @@ class ProfileLoadingView extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Text(
-                      'ID: 000000',
-                      style: TextStyle(
+                    Text(
+                      'profile_id_label'.trParams({'id': '000000'}),
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w500,
                       ),
@@ -59,18 +60,18 @@ class ProfileLoadingView extends StatelessWidget {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
-                            'Placeholder Name',
-                            style: TextStyle(
+                            'name'.tr,
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
-                            'Placeholder Country',
-                            style: TextStyle(fontSize: 14),
+                            'country'.tr,
+                            style: const TextStyle(fontSize: 14),
                           ),
                         ],
                       ),
@@ -84,20 +85,20 @@ class ProfileLoadingView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 26),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: const [
-                    _StatSkeleton(),
-                    _StatSkeleton(),
-                    _StatSkeleton(),
+                  children: [
+                    Flexible(child: _StatSkeleton(label: 'profile_earned'.tr)),
+                    Flexible(child: _StatSkeleton(label: 'followers'.tr)),
+                    Flexible(child: _StatSkeleton(label: 'following'.tr)),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
               // Bio
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 33),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 33),
                 child: Text(
-                  'This is a placeholder bio line that wraps a bit.',
-                  style: TextStyle(fontSize: 14, height: 1.4),
+                  'profile_no_bio'.tr,
+                  style: const TextStyle(fontSize: 14, height: 1.4),
                 ),
               ),
               const SizedBox(height: 24),
@@ -150,19 +151,21 @@ class ProfileLoadingView extends StatelessWidget {
 }
 
 class _StatSkeleton extends StatelessWidget {
-  const _StatSkeleton();
+  const _StatSkeleton({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           '000',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        SizedBox(height: 2),
-        Text('Label', style: TextStyle(fontSize: 12)),
+        const SizedBox(height: 2),
+        Text(label, style: const TextStyle(fontSize: 12)),
       ],
     );
   }
@@ -199,9 +202,9 @@ class ProfileEmptyView extends StatelessWidget {
     return SafeArea(
       child: AppStateView.empty(
         icon: Icons.person_off_outlined,
-        title: 'No profile data',
-        message: "We couldn't find any profile data for your account.",
-        actionLabel: 'Retry',
+        title: 'profile_no_data'.tr,
+        message: 'profile_no_data_message'.tr,
+        actionLabel: 'retry'.tr,
         onGoBack: onRetry,
       ),
     );

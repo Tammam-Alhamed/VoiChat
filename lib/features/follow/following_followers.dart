@@ -87,9 +87,9 @@ class _FollowingFragmentState extends State<FollowingScreen>
                               fontSize: 20,
                               fontWeight: FontWeight.normal,
                             ),
-                            tabs: const [
-                              Tab(text: "Followers"),
-                              Tab(text: "Following"),
+                            tabs: [
+                              Tab(text: 'followers'.tr),
+                              Tab(text: 'following'.tr),
                             ],
                           ),
                         ),
@@ -127,7 +127,7 @@ class _FollowingFragmentState extends State<FollowingScreen>
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: AppSearchField(
               controller: _searchController,
-              hintText: "search",
+              hintText: 'search'.tr,
               onChanged: (v) {
                 context.read<FollowingProvider>().updateLocalSearch(v);
                 setState(() {});
@@ -144,7 +144,7 @@ class _FollowingFragmentState extends State<FollowingScreen>
     return Consumer<FollowingProvider>(
       builder: (context, provider, child) {
         if (provider.followersState == FollowPageState.error) {
-          return const Center(child: Text("Failed to load followers."));
+          return Center(child: Text('failed_load_followers'.tr));
         }
         if (provider.followersState == FollowPageState.empty) {
           final userId = Get.find<SessionController>().session!.user!.id;
@@ -155,9 +155,9 @@ class _FollowingFragmentState extends State<FollowingScreen>
               children: [
                 SizedBox(
                   height: MediaQuery.of(context).size.height * .5,
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      "No followers found.\nPull down to refresh",
+                      '${'no_followers_found'.tr}\n${'pull_down_to_refresh'.tr}',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -237,7 +237,7 @@ class _FollowingFragmentState extends State<FollowingScreen>
     return Consumer<FollowingProvider>(
       builder: (context, provider, child) {
         if (provider.followingState == FollowPageState.error) {
-          return const Center(child: Text("Failed to load following."));
+          return Center(child: Text('failed_load_following'.tr));
         }
         if (provider.followingState == FollowPageState.empty) {
           final userId = Get.find<SessionController>().session!.user!.id;
@@ -248,9 +248,9 @@ class _FollowingFragmentState extends State<FollowingScreen>
               children: [
                 SizedBox(
                   height: MediaQuery.of(context).size.height * .5,
-                  child: const Center(
+                  child: Center(
                     child: Text(
-                      "No matching following found.\nPull down to refresh",
+                      '${'no_results_found'.tr}\n${'pull_down_to_refresh'.tr}',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -426,21 +426,21 @@ class FollowHeart extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text(
-            'Unfollow',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          title: Text(
+            'unfollow'.tr,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          content: Text('Stop following ${user.name}?'),
+          content: Text('unfollow_confirmation'.trParams({'name': user.name})),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+              child: Text('cancel'.tr, style: const TextStyle(color: Colors.grey)),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text(
-                'Unfollow',
-                style: TextStyle(color: Colors.redAccent),
+              child: Text(
+                'unfollow'.tr,
+                style: const TextStyle(color: Colors.redAccent),
               ),
             ),
           ],
@@ -459,9 +459,9 @@ class FollowHeart extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (friend && !isLoading) ...[
-          const Text(
-            'Friends',
-            style: TextStyle(
+          Text(
+            'friends'.tr,
+            style: const TextStyle(
               color: Color(0xFF9E9E9E),
               fontSize: 11,
               fontWeight: FontWeight.w600,

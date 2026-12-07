@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../show_next_dialog.dart';
+import '../../../core/assets_manager.dart';
 import '../../../core/themes/app_dark_colors.dart';
 
 class RechargeCenterScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
   int _selectedPackageIndex = 0;
 
   // قائمة ببيانات باقات الشحن (يمكن استبدالها بـ API)
-  final List<Map<String, dynamic>> _diamondPackages = [
+  final List<Map<String, dynamic>> _coinPackages = [
     {"base": "150", "bonus": "+50", "price": "\$1.04", "tag": null},
     {"base": "500", "bonus": "+100", "price": "\$5.99", "tag": "Hot"},
     {"base": "1000", "bonus": "+250", "price": "\$9.99", "tag": null},
@@ -78,7 +79,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                     ],
                   ),
 
-                  // رصيد الألماس الحالي
+                  // رصيد العملات الحالي
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -93,13 +94,10 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                     ),
                     child: Row(
                       children: [
-                        SizedBox(
+                        Image.asset(
+                          AssetsManager.coin,
                           width: 28,
                           height: 28,
-                          child: Image.asset(
-                            "assets/icons/diamond.png",
-                            fit: BoxFit.fill,
-                          ),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -134,7 +132,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    // شبكة عرض باقات الألماس
+                    // شبكة عرض باقات العملات
                     GridView.builder(
                       shrinkWrap: true,
                       physics:
@@ -146,13 +144,13 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                             mainAxisSpacing: 16,
                             childAspectRatio: 0.65, // طول الباقة مقارنة بعرضها
                           ),
-                      itemCount: _diamondPackages.length,
+                      itemCount: _coinPackages.length,
                       itemBuilder: (context, index) {
-                        final pkg = _diamondPackages[index];
-                        return _buildDiamondPackage(
+                        final pkg = _coinPackages[index];
+                        return _buildCoinPackage(
                           index: index,
-                          baseDiamonds: pkg['base'],
-                          bonusDiamonds: pkg['bonus'],
+                          baseCoins: pkg['base'],
+                          bonusCoins: pkg['bonus'],
                           price: pkg['price'],
                           tag: pkg['tag'],
                         );
@@ -181,7 +179,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                         title: "Google Play",
                         iconUrl: "assets/icons/google-play.png",
                         price:
-                            _diamondPackages[_selectedPackageIndex]['price'], // السعر يتحدث حسب الباقة المختارة
+                            _coinPackages[_selectedPackageIndex]['price'], // السعر يتحدث حسب الباقة المختارة
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -197,7 +195,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                             "assets/icons/atm-card.png", // استخدمت أيقونة فلاتر كبديل
                         price: "\$5.39", // سعر بعد الخصم (مثال)
                         oldPrice:
-                            _diamondPackages[_selectedPackageIndex]['price'], // سعر مشطوب
+                            _coinPackages[_selectedPackageIndex]['price'], // سعر مشطوب
                       ),
                     ),
 
@@ -213,12 +211,12 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
   }
 
   // ==========================================
-  // ودجت بناء باقات الألماس (تتفاعل وتتلون عند النقر)
+  // ودجت بناء باقات العملات (تتفاعل وتتلون عند النقر)
   // ==========================================
-  Widget _buildDiamondPackage({
+  Widget _buildCoinPackage({
     required int index,
-    required String baseDiamonds,
-    required String bonusDiamonds,
+    required String baseCoins,
+    required String bonusCoins,
     required String price,
     String? tag,
   }) {
@@ -253,32 +251,27 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 8),
-                // الرقم الأساسي
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: Image.asset(
-                        "assets/icons/diamond.png",
-                        fit: BoxFit.fill,
-                      ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Image.asset(
+                      AssetsManager.coin,
+                      width: 56,
+                      fit: BoxFit.contain,
                     ),
-                    const SizedBox(width: 2),
-                    Text(
-                      baseDiamonds,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                  ),
+                ),
+                Text(
+                  baseCoins,
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 // البونص الإضافي
                 Text(
-                  bonusDiamonds,
+                  bonusCoins,
                   style: const TextStyle(
                     color: Colors.orange,
                     fontSize: 14,
@@ -286,16 +279,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                   ),
                 ),
 
-                // صورة صندوق الألماس (يمكن تغييرها بصورة حقيقية)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Image.asset(
-                      "assets/icons/diamond_box.png",
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 8),
 
                 // زر السعر في الأسفل
                 Container(

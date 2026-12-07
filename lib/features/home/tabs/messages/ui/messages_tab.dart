@@ -396,9 +396,7 @@ class MessagesTabState extends State<MessagesTab>
                               constraints: BoxConstraints(
                                 minHeight: constraints.maxHeight,
                               ),
-                              child: AppStateView.illustratedEmpty(
-                                icon: Icons.forum_outlined,
-                                iconAsset: 'assets/icons/empty_messages.svg',
+                              child: AppStateView.centeredEmpty(
                                 title: 'no_messages_yet'.tr,
                                 message: 'start_a_conversation'.tr,
                               ),

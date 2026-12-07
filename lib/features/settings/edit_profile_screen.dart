@@ -18,6 +18,7 @@ import '../auth/presentation/widgets/birthdate_picker_sheet.dart';
 import 'package:intl/intl.dart';
 
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -152,7 +153,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Profile Saved Successfully!')),
+        SnackBar(content: Text('profile_saved'.tr)),
             );
           }
         }
@@ -229,7 +230,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            'Edit Profile',
+                              'edit_profile'.tr,
                             style: TextStyle(
                               color: context.shellTextPrimary,
                               fontSize: 18,
@@ -316,7 +317,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                         // حقل الإدخال: Name
                         _buildInputField(
-                          label: 'Name',
+                          label: 'name'.tr,
                           controller: _nameController,
                           maxLength: 15,
                         ),
@@ -325,20 +326,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                         // حقل الإدخال: About Me
                         _buildInputField(
-                          label: 'About Me',
+                          label: 'profile_about_me'.tr,
                           controller: _aboutController,
                           maxLength: 150,
-                          hint: 'Type few words about you',
+                          hint: 'profile_about_me_hint'.tr,
                           maxLines: 3,
                         ),
 
                         const SizedBox(height: 24),
 
                         // البيانات الثابتة (Read Only)
-                        _buildReadOnlyField('User ID', '85485645'),
+                        _buildReadOnlyField('user_id'.tr, '85485645', copyable: true),
                         _buildReadOnlyField(
-                          'Gender',
-                          /* userProvider?.gender ??*/ 'Male',
+                          'profile_gender'.tr,
+                          'profile_gender_male'.tr,
                         ),
                         _buildBirthdateField(
                           userProvider?.birthdate,
@@ -431,7 +432,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Date of Birth',
+              'date_of_birth'.tr,
               style: TextStyle(
                 color: context.shellTextPrimary,
                 fontSize: 16,
@@ -470,7 +471,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             if (nextChange != null) ...[
               const SizedBox(height: 4),
               Text(
-                'You can change it again on ${DateFormat('MMM d, y').format(nextChange)}',
+                'birthdate_change_available_on'.trParams({
+                  'date': _formatBirthdate(nextChange),
+                }),
                 style: const TextStyle(color: Color(0xFF7A7A7A), fontSize: 12),
               ),
             ],
@@ -483,10 +486,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _changeBirthdate(DateTime? current, DateTime? nextChange) async {
     if (_savingBirthdate) return;
     if (nextChange != null) {
-      ToastHelper.showInfoToast(
-        message:
-            'You can change your birthdate again on ${DateFormat('MMM d, y').format(nextChange)}',
-      );
+      // ToastHelper.showInfoToast(
+      //   message:
+      //       'You can change your birthdate again on ${DateFormat('MMM d, y').format(nextChange)}',
+      // );
       return;
     }
 
@@ -499,7 +502,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
     if (!AgePolicy.isAdult(picked)) {
-      ToastHelper.showErrorToast(message: AgePolicy.underageMessage);
+      ToastHelper.showErrorToast(message: 'minimum_age_required'.tr);
       return;
     }
 
@@ -507,24 +510,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Change birthdate?',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          'change_birthdate_title'.tr,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         content: Text(
-          'Your birthdate will be ${DateFormat('MMM d, y').format(picked)}. '
-          'You won\'t be able to change it again for 6 months.',
+          'change_birthdate_message'.trParams({
+            'date': _formatBirthdate(picked),
+          }),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('cancel'.tr, style: const TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Change',
-              style: TextStyle(color: Color(0xFF6044FF)),
+            child: Text(
+              'change'.tr,
+              style: const TextStyle(color: Color(0xFF6044FF)),
             ),
           ),
         ],
@@ -550,13 +554,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (raw != null) changedAt = DateTime.parse(raw.toString());
       } catch (_) {}
       Get.find<SessionController>().updateBirthdate(picked, changedAt);
-      ToastHelper.showSuccessToast(message: 'Birthdate updated');
+      ToastHelper.showSuccessToast(message: 'birthdate_updated'.tr);
     } else if (response is Failure) {
       ToastHelper.showErrorToast(message: response.errorResponse.toString());
     }
   }
 
-  Widget _buildReadOnlyField(String label, String value) {
+  String _formatBirthdate(DateTime date) =>
+      DateFormat.yMMMd(Get.locale?.languageCode ?? 'en').format(date);
+
+  Widget _buildReadOnlyField(String label, String value, {bool copyable = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -571,7 +578,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          if (label == "User ID")
+          if (copyable)
             Row(
               children: [
                 Text(
@@ -587,16 +594,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: value));
                     if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text("Copied successfully"),
-                          duration: const Duration(seconds: 2),
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      );
+                      // ScaffoldMessenger.of(context).showSnackBar(
+                      //   SnackBar(
+                      //     content: const Text("Copied successfully"),
+                      //     duration: const Duration(seconds: 2),
+                      //     behavior: SnackBarBehavior.floating,
+                      //     shape: RoundedRectangleBorder(
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //   ),
+                      // );
                     }
                   },
                   child: Container(
@@ -612,7 +619,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ],
             ),
-          if (label != "User ID")
+          if (!copyable)
             Text(
               value,
               style: TextStyle(
@@ -644,19 +651,19 @@ class DiscardChangesBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
-            'Discard Changes?',
-            style: TextStyle(
+          Text(
+            'profile_discard_changes_title'.tr,
+            style: const TextStyle(
               color: Colors.black,
               fontSize: 22,
               fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'If you go back now, you’ll lose any changes\nyou’ve made.',
+          Text(
+            'profile_discard_changes_message'.tr,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: const TextStyle(
               color: Colors.black,
               fontSize: 16,
               fontWeight: FontWeight.w400,
@@ -672,14 +679,13 @@ class DiscardChangesBottomSheet extends StatelessWidget {
               height: 60,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(50),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                ),
+                gradient: GradientHelper.primaryButton,
               ),
               alignment: Alignment.center,
-              child: const Text(
-                'Discard Changes',
-                style: TextStyle(
+              child: Text(
+                'profile_discard_changes'.tr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -699,9 +705,10 @@ class DiscardChangesBottomSheet extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFBBBBBB), width: 1),
               ),
               alignment: Alignment.center,
-              child: const Text(
-                'Continue editing',
-                style: TextStyle(
+              child: Text(
+                'profile_continue_editing'.tr,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
                   color: Colors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.w500,

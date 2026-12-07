@@ -1,0 +1,249 @@
+[
+  {
+    "title": "1. Cuenta y perfil",
+    "items": [
+      {
+        "question": "P1. ¿Cómo creo una cuenta de VoiChat?",
+        "answer": "Puedes registrarte con tu correo electrónico o número de teléfono. El registro por teléfono requiere un código de verificación de un solo uso (OTP). Si te registras por correo electrónico, no se requiere un código en el registro inicial."
+      },
+      {
+        "question": "P2. ¿Qué datos debo proporcionar al registrarme y cuál es la edad mínima?",
+        "answer": "Debes tener al menos 18 años para usar VoiChat. Durante el registro se te pedirá que indiques tu nombre y tu edad."
+      },
+      {
+        "question": "P3. ¿Puedo cambiar mi correo electrónico o mi número de teléfono?",
+        "answer": "El correo electrónico vinculado no se puede cambiar. Puedes cambiar tu número de teléfono desde la configuración de la app tras completar la verificación requerida."
+      },
+      {
+        "question": "P4. ¿Cómo recupero mi cuenta después de reinstalar VoiChat?",
+        "answer": "Selecciona Continuar con correo electrónico, introduce la dirección vinculada a tu cuenta y verifica el código enviado a esa dirección. Reinstalar la app no elimina tu cuenta automáticamente."
+      },
+      {
+        "question": "P5. ¿Qué hago si pierdo el acceso al correo electrónico o al teléfono vinculado a mi cuenta?",
+        "answer": "Pide ayuda en el Chat de soporte. Es posible que te pidamos información para comprobar que la cuenta te pertenece. No se garantiza la recuperación de la cuenta."
+      },
+      {
+        "question": "P6. ¿Cómo cambio mi foto de perfil?",
+        "answer": "Ve a tu perfil y selecciona Editar perfil. Puedes tomar una foto con la cámara o elegir una de la galería de tu dispositivo."
+      },
+      {
+        "question": "P7. ¿Cómo creo o elimino una publicación?",
+        "answer": "Ve a tu perfil y selecciona Añadir publicación para publicar una foto o un vídeo. Puedes eliminar tus propias publicaciones desde el perfil."
+      },
+      {
+        "question": "P8. ¿Quién puede ver mis publicaciones?",
+        "answer": "Tus publicaciones son visibles para los usuarios de VoiChat."
+      },
+      {
+        "question": "P9. ¿Puedo cambiar mi nombre, género o edad?",
+        "answer": "Puedes cambiar tu nombre y género en Editar perfil. Puedes actualizar tu edad una vez cada seis meses."
+      }
+    ]
+  },
+  {
+    "title": "2. Monedas y pagos",
+    "items": [
+      {
+        "question": "P1. ¿Cómo compro monedas?",
+        "answer": "Abre Configuración o toca el icono (+) junto a tu saldo de monedas para acceder al Centro de recarga. Elige un paquete y completa el pago."
+      },
+      {
+        "question": "P2. ¿Para qué puedo usar las monedas?",
+        "answer": "Puedes usar las monedas para hacer videollamadas privadas y enviar regalos durante las transmisiones en vivo."
+      },
+      {
+        "question": "P3. ¿Puedo transferir monedas directamente a otro usuario?",
+        "answer": "No. La app no admite transferencias directas de monedas entre cuentas de usuario."
+      },
+      {
+        "question": "P4. ¿Qué hago si pagué las monedas pero no las recibí?",
+        "answer": "Contacta con el Chat de soporte e indica el ID de la transacción o del pedido, la plataforma de pago y los detalles pertinentes de la compra. Nunca compartas tu contraseña ni tus códigos de verificación."
+      },
+      {
+        "question": "P5. ¿Puedo pedir un reembolso por una compra de monedas?",
+        "answer": "La posibilidad de obtener un reembolso depende de la legislación aplicable y de las políticas de la tienda de aplicaciones o del proveedor de pagos correspondiente."
+      },
+      {
+        "question": "P6. ¿Cómo ganan dinero los creadores con los regalos?",
+        "answer": "Los creadores reciben diamantes por los regalos que les envían los usuarios. Esos diamantes cuentan para sus ganancias que cumplen los requisitos de retiro."
+      },
+      {
+        "question": "P7. ¿Qué requisitos deben cumplir los creadores para retirar sus ganancias y cómo pueden hacerlo?",
+        "answer": "Las condiciones pueden incluir un mínimo de ganancias y otros requisitos de elegibilidad. Abre la Billetera o la sección de retiros para consultar las condiciones actuales y los métodos disponibles."
+      },
+      {
+        "question": "P8. ¿Cuál es la diferencia entre las monedas y los diamantes?",
+        "answer": "Las monedas se usan para las videollamadas privadas y los regalos. Los creadores ganan diamantes con los regalos que reciben, y estos cuentan para sus ganancias que cumplen los requisitos de retiro."
+      }
+    ]
+  },
+  {
+    "title": "3. Membresías y verificación",
+    "items": [
+      {
+        "question": "P1. ¿Qué es la membresía SVIP?",
+        "answer": "SVIP es una membresía de pago que ofrece funciones adicionales. Puedes consultar las ventajas disponibles en la sección de membresías de VoiChat."
+      },
+      {
+        "question": "P2. ¿La membresía SVIP se renueva automáticamente? ¿Cómo la cancelo?",
+        "answer": "La suscripción SVIP se renueva automáticamente salvo que la canceles, según las condiciones aplicables. Cancélala desde la plataforma donde la compraste: en los ajustes de suscripción de Google Play o Apple, o en los ajustes de cuenta o suscripción del sitio web de VoiChat."
+      },
+      {
+        "question": "P3. ¿Qué pasa si cancelo SVIP o si vence mi membresía?",
+        "answer": "Conservarás las ventajas hasta el final del período pagado en curso. Después dejarán de estar disponibles las ventajas que requieren una membresía SVIP activa."
+      },
+      {
+        "question": "P4. ¿Qué hago si pagué SVIP pero no tengo las ventajas activas?",
+        "answer": "Contacta con el Chat de soporte y proporciona los detalles de la compra o la transacción."
+      },
+      {
+        "question": "P5. ¿Puedo usar en la app una membresía SVIP que compré en el sitio web?",
+        "answer": "Sí. Inicia sesión en la app con la misma cuenta de VoiChat asociada a la compra en el sitio web. Si no aparece tu membresía, contacta con el Chat de soporte."
+      },
+      {
+        "question": "P6. ¿Cómo obtengo una insignia VIP y cuánto tiempo dura?",
+        "answer": "La insignia VIP se activa al recargar monedas, sea cual sea el importe. Está activa durante un mes y aparece al interactuar en las transmisiones en vivo. VIP se activa con una recarga de monedas, mientras que SVIP es una membresía de pago."
+      },
+      {
+        "question": "P7. ¿Cómo activo Purple Verified+?",
+        "answer": "Abre la página de Purple Verified+ en la app, verifica tu número de teléfono con el código que recibas y suscríbete con monedas. No necesitas presentar una solicitud aparte."
+      },
+      {
+        "question": "P8. ¿Purple Verified+ es gratis o permanente?",
+        "answer": "No. Purple Verified+ es una función de pago mensual. Consulta su página en la app para conocer el precio actual en monedas y los detalles de la suscripción. El estado se pierde al vencer la suscripción, salvo que la renueves."
+      }
+    ]
+  },
+  {
+    "title": "4. Chats privados, llamadas y transmisiones en vivo",
+    "items": [
+      {
+        "question": "P1. ¿Cómo envío un mensaje privado y qué pasa si lo aceptan?",
+        "answer": "Envía una solicitud de mensaje al usuario. La persona debe aceptarla para abrir la conversación privada. Después podrán intercambiar los tipos de mensajes admitidos sin solicitar aprobación para cada uno."
+      },
+      {
+        "question": "P2. ¿Los miembros SVIP tienen prioridad en las solicitudes de mensajes?",
+        "answer": "Sí. Los miembros SVIP tienen prioridad en las solicitudes de mensajes privados según las ventajas de la membresía disponibles en VoiChat."
+      },
+      {
+        "question": "P3. ¿Cómo hago una videollamada privada?",
+        "answer": "Abre el perfil del otro usuario o su conversación y selecciona la opción de videollamada. Debes tener suficientes monedas para llamar. No necesitas una membresía SVIP."
+      },
+      {
+        "question": "P4. ¿Enviar un regalo garantiza una videollamada gratis?",
+        "answer": "No. Un regalo puede darte acceso a una videollamada gratis durante un tiempo limitado, pero el creador debe iniciar la llamada. Enviar el regalo no garantiza que la llamada se realice."
+      },
+      {
+        "question": "P5. ¿Puedo valorar una videollamada después de que termine?",
+        "answer": "Sí. Usa la opción de valoración que aparece al terminar la llamada."
+      },
+      {
+        "question": "P6. ¿Quién puede iniciar una transmisión en vivo y cómo se hace?",
+        "answer": "Solo pueden iniciar transmisiones en vivo los creadores que cumplan los requisitos. Pueden tocar el botón de transmisión, seguir los pasos de configuración y seleccionar Iniciar transmisión."
+      },
+      {
+        "question": "P7. ¿Cómo veo transmisiones en vivo y encuentro usuarios por país?",
+        "answer": "Puedes descubrir transmisiones en las secciones Inicio o En vivo y ver los usuarios conectados en la sección En línea. Usa el filtro por país para encontrar transmisiones o usuarios conectados de un país concreto."
+      },
+      {
+        "question": "P8. ¿Cómo envío un regalo durante una transmisión en vivo?",
+        "answer": "Toca el icono de regalos, elige uno y envíalo con las monedas de tu saldo."
+      },
+      {
+        "question": "P9. ¿Puedo hacer una videollamada con un creador durante su transmisión en vivo?",
+        "answer": "La videollamada puede estar disponible si aparece la opción de llamada en la transmisión del creador. Depende del creador y de las opciones que muestre la app."
+      },
+      {
+        "question": "P10. ¿Puedo compartir una transmisión en vivo?",
+        "answer": "Usa la opción de compartir cuando esté disponible para esa transmisión."
+      }
+    ]
+  },
+  {
+    "title": "5. Seguridad y privacidad",
+    "items": [
+      {
+        "question": "P1. ¿Cómo bloqueo o desbloqueo a un usuario?",
+        "answer": "Abre el perfil del usuario, toca el menú y selecciona Bloquear usuario. Para desbloquearlo, ve a Configuración → Privacidad → Usuarios bloqueados, selecciona al usuario y pulsa Desbloquear."
+      },
+      {
+        "question": "P2. ¿Qué pasa cuando bloqueo a un usuario?",
+        "answer": "El bloqueo impide que ambos usuarios puedan verse o comunicarse a través de VoiChat."
+      },
+      {
+        "question": "P3. ¿Cómo denuncio a un usuario o una transmisión en vivo?",
+        "answer": "Para denunciar a un usuario, abre su perfil, toca el menú y selecciona Denunciar usuario. Para denunciar una transmisión en vivo, abre el perfil del creador desde la transmisión, elige Denunciar y sigue las instrucciones."
+      },
+      {
+        "question": "P4. ¿Qué pasa después de denunciar a un usuario?",
+        "answer": "VoiChat revisa las denuncias. Si se confirma una infracción, pueden tomarse las medidas correspondientes según las reglas y políticas de la plataforma."
+      },
+      {
+        "question": "P5. ¿Puedo ocultar mi país o la hora de mi última conexión?",
+        "answer": "Sí. Puedes gestionar las opciones Ocultar país y Última conexión en Privacidad. Cada función requiere una suscripción mensual a SVIP."
+      },
+      {
+        "question": "P6. ¿Puedo controlar quién ve mi gasto total?",
+        "answer": "Sí. Puedes gestionar la visibilidad de tu gasto total en la configuración de Privacidad."
+      },
+      {
+        "question": "P7. ¿Qué hago si restringieron o bloquearon mi cuenta por error?",
+        "answer": "Contacta con el Chat de soporte, explica lo sucedido y proporciona detalles o capturas de pantalla si los tienes. Podemos revisar tu caso, pero la restricción podría mantenerse."
+      }
+    ]
+  },
+  {
+    "title": "6. Configuración y problemas técnicos",
+    "items": [
+      {
+        "question": "P1. ¿Qué hago si no funcionan los mensajes privados, las videollamadas o las transmisiones en vivo?",
+        "answer": "Revisa tu conexión a Internet y vuelve a intentarlo. Si el problema continúa, contacta con el Chat de soporte."
+      },
+      {
+        "question": "P2. ¿Cómo gestiono las notificaciones de las transmisiones en vivo?",
+        "answer": "Ve a Configuración → Notificaciones → Notificación de transmisión en vivo para gestionar los avisos sobre transmisiones."
+      },
+      {
+        "question": "P3. ¿Cómo activo o desactivo el sonido y la vibración dentro de la app?",
+        "answer": "Ve a Configuración → Notificaciones y ajusta Sonido dentro de la app o Vibración dentro de la app."
+      },
+      {
+        "question": "P4. ¿Cómo cambio el idioma de la app?",
+        "answer": "Ve a Configuración → Cuenta → Configuración de idioma y elige uno de los idiomas disponibles."
+      },
+      {
+        "question": "P5. ¿Cómo veo los dispositivos vinculados a mi cuenta?",
+        "answer": "Ve a Configuración → Cuenta → Dispositivo vinculado para verlos."
+      },
+      {
+        "question": "P6. ¿Cómo elimino mi cuenta de VoiChat?",
+        "answer": "Ve a Configuración → Cuenta → Eliminar cuenta. Sigue los pasos de confirmación y lee el aviso de eliminación antes de confirmar."
+      },
+      {
+        "question": "P7. ¿Puedo recuperar mi cuenta tras pedir su eliminación?",
+        "answer": "Puede haber un plazo para recuperar la cuenta. La app muestra la duración y las condiciones de reactivación durante el proceso de eliminación. Revisa esa información antes de confirmar."
+      }
+    ]
+  },
+  {
+    "title": "7. Creadores y agencias",
+    "items": [
+      {
+        "question": "P1. ¿Cómo me uno a una agencia en VoiChat?",
+        "answer": "Si eres creadora, cumples los requisitos y tienes un código de invitación válido de seis caracteres, ve a Configuración → Cuenta → Unirse a una agencia. Introduce el código y sigue las instrucciones."
+      },
+      {
+        "question": "P2. ¿Quién puede unirse a una agencia?",
+        "answer": "La opción de unirse a una agencia está disponible para las creadoras que cumplen los requisitos de VoiChat."
+      },
+      {
+        "question": "P3. ¿Cómo encuentro una agencia o un agente?",
+        "answer": "Contacta con el equipo de asistencia de VoiChat a través del Chat de soporte para que te oriente."
+      },
+      {
+        "question": "P4. ¿Cómo puedo ser agente de VoiChat?",
+        "answer": "Contacta con el Chat de soporte para conocer los requisitos y el proceso de solicitud. La aceptación depende de los requisitos de VoiChat."
+      }
+    ]
+  }
+]

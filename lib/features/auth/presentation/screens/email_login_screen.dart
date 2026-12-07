@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import 'otp_screen.dart';
 
 import '../widgets/footer_widget.dart';
@@ -45,7 +46,14 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
     }
 
     final authProvider = Get.find<AuthController>();
+    if (authProvider.isLoading) {
+      _isSubmitting = false;
+      return;
+    }
+
     final result = await authProvider.loginWithEmail(email);
+    _isSubmitting = false;
+    if (!mounted) return;
 
     final requiresOtp = result.requiresOtp;
     final notRegistered = result.notRegistered;
@@ -61,8 +69,6 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
         _errorMessage = authProvider.errorMessage!;
       });
     }
-
-    _isSubmitting = false;
   }
 
   @override
@@ -190,9 +196,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                     height: 55.h,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30.r),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                      ),
+                      gradient: GradientHelper.primaryButton,
                     ),
                     alignment: Alignment.center,
                     child: Text(

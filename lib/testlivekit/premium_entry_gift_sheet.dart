@@ -2,10 +2,12 @@ import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/store_helper.dart';
 import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/app/di/injection_container.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import 'gifts_bottom_sheet.dart';
 
@@ -129,9 +131,7 @@ Widget _primaryButton({
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF5530F7), Color(0xFFB25AEE)],
-          ),
+          gradient: GradientHelper.primaryButton,
         ),
         child: loading
             ? const SizedBox(
@@ -243,7 +243,7 @@ class EntryGiftTile extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Image.asset('assets/icons/sm-coin.png', width: 16),
+                  Image.asset(AssetsManager.coin, width: 16),
                   const SizedBox(width: 4),
                   Text(
                     gift.price.toInt().toString(),
@@ -454,7 +454,7 @@ class _EntryGiftSheetState extends State<_EntryGiftSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Image.asset('assets/icons/sm-coin.png', width: 11),
+                    Image.asset(AssetsManager.coin, width: 11),
                     const SizedBox(width: 3),
                     Text(
                       gift.price.toInt().toString(),

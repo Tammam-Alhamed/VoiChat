@@ -2474,7 +2474,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
       label = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset("assets/icons/sm-coin.png", width: 12),
+          Image.asset(AssetsManager.coin, width: 12),
           const SizedBox(width: 3),
           Text(
             WalletHelper.format(_sessionDiamonds),

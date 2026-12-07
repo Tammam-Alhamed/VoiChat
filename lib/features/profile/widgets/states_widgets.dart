@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../core/widgets/app_state_view.dart';
@@ -33,9 +34,9 @@ class ProfileBannedWidget extends StatelessWidget {
       backgroundColor: context.shellBackground,
       body: AppStateView(
         icon: Icons.gavel_rounded,
-        title: "Account Suspended",
+        title: 'profile_suspended'.tr,
         message: reason,
-        actionLabel: "Go Back",
+        actionLabel: 'go_back'.tr,
         onAction: onBack,
       ),
     );
@@ -53,9 +54,9 @@ class ProfileBlockedWidget extends StatelessWidget {
       backgroundColor: context.shellBackground,
       body: AppStateView(
         icon: Icons.block,
-        title: "Profile Unavailable",
-        message: "You have blocked this user or you are blocked.",
-        actionLabel: "Go Back",
+        title: 'profile_unavailable'.tr,
+        message: 'profile_blocked_message'.tr,
+        actionLabel: 'go_back'.tr,
         onAction: onBack,
       ),
     );
@@ -73,8 +74,8 @@ class ProfileEmptyWidget extends StatelessWidget {
       backgroundColor: context.shellBackground,
       body: AppStateView(
         icon: Icons.person_search,
-        title: "User Not Found",
-        actionLabel: "Go Back",
+        title: 'profile_user_not_found'.tr,
+        actionLabel: 'go_back'.tr,
         onAction: onBack,
       ),
     );

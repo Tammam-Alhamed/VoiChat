@@ -4,9 +4,11 @@ import 'dart:ui' show ImageFilter;
 import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/constants.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../core/helpers/avatar_helper.dart';
 import '../core/helpers/store_helper.dart';
@@ -270,7 +272,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Image.asset('assets/icons/sm-coin.png', width: 22),
+                        Image.asset(AssetsManager.coin, width: 22),
                         const SizedBox(width: 8),
                         Text(
                           '$price',
@@ -459,9 +461,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4F2BFA), Color(0xFFB04BE6)],
-            ),
+            gradient: GradientHelper.primaryButton,
           ),
           child: _joining
               ? const SizedBox(

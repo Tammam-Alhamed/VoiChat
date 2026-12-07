@@ -4,6 +4,7 @@ class AssetsManager {
   static const String noConnection = "assets/images/noconnection.png";
 
   static const String empty = 'assets/images/empty-box.png';
+  static const String coin = 'assets/icons/voichat_coin.png';
 
   // svg myprofile
   static const String setting = "assets/icons/setting.svg";

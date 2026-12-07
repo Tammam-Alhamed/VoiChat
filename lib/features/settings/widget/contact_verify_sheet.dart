@@ -1,10 +1,19 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
+import '../../../app/di/injection_container.dart';
+import '../../../core/country_helper.dart';
+import '../../../core/utils/api_status.dart';
+import '../../../core/widgets/phone_country_picker_sheet.dart';
+import '../../session/presentation/controllers/session_controller.dart';
 import '../state/account_setting_provider.dart';
 
 /// Account settings sheet to change the phone number or add an email.
@@ -41,16 +50,138 @@ class ContactVerifySheet extends StatefulWidget {
 
 class _ContactVerifySheetState extends State<ContactVerifySheet> {
   static const _resendSeconds = 60;
+  static final _countryLookup = Uri.https('api.country.is', '/');
+  static final _internationalNumber = RegExp(r'^\+[1-9][0-9]{6,14}$');
+  static final _localizedDigits = RegExp(r'[\u0660-\u0669\u06F0-\u06F9]');
+  static final _phoneSeparators = RegExp(r'[\s().-]');
 
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _valueCtrl =
-      TextEditingController(text: widget.initialValue ?? '');
+  late final TextEditingController _valueCtrl = TextEditingController(
+    text: widget.initialValue ?? '',
+  );
   final TextEditingController _codeCtrl = TextEditingController();
 
   bool _codeSent = false;
+  bool _phoneInputChanged = false;
+  Country? _phoneCountry;
+  String? _phoneSendErrorKey;
   String _sentTo = '';
   int _resendIn = 0;
   Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isPhone) return;
+
+    final userCountry = Get.find<SessionController>().session?.user?.country;
+    final deviceCountry =
+        WidgetsBinding.instance.platformDispatcher.locale.countryCode;
+    final preferred =
+        _countryForCode(userCountry) ?? _countryForCode(deviceCountry);
+    final initial = _normalizePhone(_valueCtrl.text);
+    if (initial.isEmpty) {
+      _phoneCountry = preferred;
+      unawaited(_selectCountryFromIp());
+      return;
+    }
+
+    // Older accounts may store an international number without the leading +.
+    final number = initial.startsWith('+') ? initial : '+$initial';
+    _phoneCountry = _countryForPhone(number, preferred);
+    final dial = _phoneCountry?.dial;
+    _valueCtrl.text = dial == null ? number : number.substring(dial.length);
+  }
+
+  Country? _countryForCode(String? code) {
+    final normalized = code?.trim().toUpperCase();
+    for (final country in CountryHelper.countries) {
+      if (country.code == normalized) return country;
+    }
+    return null;
+  }
+
+  Country? _countryForPhone(String number, Country? preferred) {
+    Country? longestMatch;
+    for (final country in CountryHelper.countries) {
+      if (!number.startsWith(country.dial)) continue;
+      if (longestMatch == null ||
+          country.dial.length > longestMatch.dial.length) {
+        longestMatch = country;
+      }
+    }
+    final dial = longestMatch?.dial;
+    if (preferred != null && preferred.dial == dial) return preferred;
+    if (dial == '+1') return _countryForCode('US');
+    return longestMatch;
+  }
+
+  Future<void> _selectCountryFromIp() async {
+    try {
+      final response = await sl<http.Client>()
+          .get(_countryLookup)
+          .timeout(const Duration(seconds: 4));
+      if (!mounted || _phoneInputChanged || response.statusCode != 200) return;
+      final body = jsonDecode(response.body);
+      if (body is! Map || body['country'] is! String) return;
+      final country = _countryForCode(body['country'] as String);
+      if (country != null) setState(() => _phoneCountry = country);
+    } catch (_) {
+      // The form already has a locale/account fallback and a manual picker.
+    }
+  }
+
+  Future<void> _openPhoneCountryPicker() async {
+    _phoneInputChanged = true;
+    FocusScope.of(context).unfocus();
+    final country = await PhoneCountryPickerSheet.show(
+      context,
+      selected: _phoneCountry,
+    );
+    if (!mounted || country == null) return;
+
+    final number = _normalizePhone(_valueCtrl.text);
+    final currentDial = number.startsWith('+')
+        ? _countryForPhone(number, _phoneCountry)?.dial
+        : null;
+    if (currentDial != null) {
+      _valueCtrl.text = number.substring(currentDial.length);
+    }
+    setState(() {
+      _phoneCountry = country;
+      _phoneSendErrorKey = null;
+    });
+  }
+
+  String _normalizePhone(String value) {
+    final digits = value.replaceAll(_phoneSeparators, '').replaceAllMapped(
+      _localizedDigits,
+      (match) {
+        final digit = match[0]!.codeUnitAt(0);
+        final zero = digit >= 0x06F0 ? 0x06F0 : 0x0660;
+        return (digit - zero).toString();
+      },
+    );
+    return digits.startsWith('00') ? '+${digits.substring(2)}' : digits;
+  }
+
+  String? _phoneNumber(String input) {
+    final number = _normalizePhone(input);
+    if (number.startsWith('+')) {
+      return _internationalNumber.hasMatch(number) ? number : null;
+    }
+    final country = _phoneCountry;
+    if (country == null || number.isEmpty) return null;
+
+    // The leading zero remains part of numbers using the Italian numbering plan.
+    final keepLeadingZero =
+        country.code == 'IT' || country.code == 'VA' || country.code == 'SM';
+    final local = !keepLeadingZero && number.startsWith('0')
+        ? number.substring(1)
+        : number;
+    final international = '${country.dial}$local';
+    return _internationalNumber.hasMatch(international) ? international : null;
+  }
 
   @override
   void dispose() {
@@ -71,11 +202,17 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
   }
 
   Future<void> _sendCode() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final value = _valueCtrl.text.trim();
+    _clearPhoneSendError();
+    if (!_codeSent && !(_formKey.currentState?.validate() ?? false)) return;
+    final input = _valueCtrl.text.trim();
+    final value = _codeSent
+        ? _sentTo
+        : (widget.isPhone ? _phoneNumber(input) : input);
+    if (value == null) return;
     final ok = await context.read<AccountSettingProvider>().sendContactCode(
       isPhone: widget.isPhone,
       value: value,
+      onFailure: widget.isPhone ? _showPhoneSendError : null,
     );
     if (!ok || !mounted) return;
     setState(() {
@@ -84,6 +221,26 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
       _codeCtrl.clear();
     });
     _startResendTimer();
+  }
+
+  void _clearPhoneSendError() {
+    if (_phoneSendErrorKey == null) return;
+    setState(() => _phoneSendErrorKey = null);
+  }
+
+  void _showPhoneSendError(Failure failure) {
+    if (!mounted) return;
+    final message = failure.errorResponse.toString().toLowerCase();
+    final invalidNumber = message.contains('invalid phone') ||
+        message.contains('invalid mobile') ||
+        message.contains('invalid number') ||
+        message.contains('valid phone number');
+    final key = failure.code == 429
+        ? 'otp_too_many_requests'
+        : invalidNumber
+            ? 'enter_valid_phone_number'
+            : 'failed_to_send_otp';
+    setState(() => _phoneSendErrorKey = key);
   }
 
   Future<void> _verify() async {
@@ -122,6 +279,38 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
         borderSide: const BorderSide(color: Colors.redAccent, width: 2),
+      ),
+    );
+  }
+
+  Widget _phoneCountryButton({required bool enabled}) {
+    final country = _phoneCountry;
+    return Tooltip(
+      message: country == null ? 'select_country'.tr : country.name,
+      child: TextButton(
+        onPressed: enabled ? _openPhoneCountryPicker : null,
+        style: TextButton.styleFrom(
+          foregroundColor: const Color(0xFF452B76),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          minimumSize: const Size(0, 48),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (country == null)
+              const Icon(Icons.public, size: 20)
+            else
+              ClipOval(
+                child: CountryFlag.fromCountryCode(
+                  country.code,
+                  theme: const ImageTheme(width: 20, height: 20),
+                ),
+              ),
+            const SizedBox(width: 6),
+            Text(country?.dial ?? '+', textDirection: TextDirection.ltr),
+            const Icon(Icons.arrow_drop_down, size: 19),
+          ],
+        ),
       ),
     );
   }
@@ -191,20 +380,42 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
             const SizedBox(height: 25),
             TextFormField(
               controller: _valueCtrl,
-              enabled: !_codeSent,
+              enabled: !_codeSent && (!isPhone || !loading),
               keyboardType:
                   isPhone ? TextInputType.phone : TextInputType.emailAddress,
-              decoration: _decoration(
-                isPhone ? "phone_hint_example".tr : "email_hint_example".tr,
-              ),
+              textDirection: isPhone ? TextDirection.ltr : null,
+              autovalidateMode: isPhone
+                  ? AutovalidateMode.onUserInteractionIfError
+                  : AutovalidateMode.disabled,
+              onChanged: isPhone
+                  ? (value) {
+                      if (_phoneCountry != null ||
+                          _normalizePhone(value).startsWith('+')) {
+                        _phoneInputChanged = true;
+                      }
+                      _clearPhoneSendError();
+                    }
+                  : null,
+              decoration: isPhone
+                  ? _decoration('phone_number'.tr).copyWith(
+                      errorText: _codeSent ? null : _phoneSendErrorKey?.tr,
+                      errorMaxLines: 4,
+                      prefixIcon: _phoneCountryButton(
+                        enabled: !_codeSent && !loading,
+                      ),
+                      prefixIconConstraints: const BoxConstraints(minHeight: 48),
+                    )
+                  : _decoration('email_hint_example'.tr),
               validator: (value) {
                 final v = value?.trim() ?? '';
                 if (v.isEmpty) return "field_cannot_be_empty".tr;
                 if (!isPhone && !GetUtils.isEmail(v)) {
                   return "enter_valid_email_address".tr;
                 }
-                if (isPhone && !RegExp(r'^\+?[1-9]\d{6,14}$').hasMatch(v)) {
-                  return 'Enter the number with country code, e.g. +963…';
+                if (isPhone && _phoneNumber(v) == null) {
+                  return _phoneCountry == null && !_normalizePhone(v).startsWith('+')
+                      ? 'select_country'.tr
+                      : 'enter_valid_phone_number'.tr;
                 }
                 return null;
               },
@@ -219,10 +430,13 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(8),
                 ],
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => setState(() => _phoneSendErrorKey = null),
                 onSubmitted: (_) => _verify(),
                 style: const TextStyle(fontSize: 20, letterSpacing: 6),
-                decoration: _decoration('Code'),
+                decoration: _decoration('Code').copyWith(
+                  errorText: _phoneSendErrorKey?.tr,
+                  errorMaxLines: 4,
+                ),
               ),
               const SizedBox(height: 6),
               Row(
@@ -232,6 +446,7 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
                         ? null
                         : () => setState(() {
                             _codeSent = false;
+                          _phoneSendErrorKey = null;
                             _timer?.cancel();
                             _resendIn = 0;
                           }),
@@ -293,11 +508,9 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
         ),
         child: Ink(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: active
-                  ? const [Color(0xFF7247EF), Color(0xFFB862E1)]
-                  : [Colors.grey.shade400, Colors.grey.shade300],
-            ),
+            gradient: active
+                ? GradientHelper.primaryButton
+                : GradientHelper.disabledButton,
             borderRadius: const BorderRadius.all(Radius.circular(50)),
           ),
           child: Center(

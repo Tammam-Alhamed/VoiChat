@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../helpers/login_success_handler.dart';
 import '../widgets/birthdate_picker_sheet.dart';
@@ -200,11 +201,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         height: 55.h,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30.r),
-          gradient: LinearGradient(
-            colors: (isEnabled || isLoading)
-                ? [const Color(0xFF7247EF), const Color(0xFFB862E1)]
-                : [const Color(0xFF4A4A5C), const Color(0xFF4A4A5C)],
-          ),
+          color: isEnabled || isLoading ? null : const Color(0xFF4A4A5C),
+          gradient: isEnabled || isLoading
+              ? GradientHelper.primaryButton
+              : null,
         ),
         alignment: Alignment.center,
         child: isLoading

@@ -1,0 +1,249 @@
+[
+  {
+    "title": "1. Compte et profil",
+    "items": [
+      {
+        "question": "Q1. Comment créer un compte VoiChat ?",
+        "answer": "Vous pouvez vous inscrire avec votre adresse e-mail ou votre numéro de téléphone. L’inscription par téléphone nécessite un code de vérification à usage unique (OTP). L’inscription par e-mail ne nécessite pas ce code lors de la création initiale du compte."
+      },
+      {
+        "question": "Q2. Quelles informations dois-je fournir à l’inscription et quel est l’âge minimum ?",
+        "answer": "Vous devez avoir au moins 18 ans pour utiliser VoiChat. Votre nom et votre âge vous seront demandés lors de l’inscription."
+      },
+      {
+        "question": "Q3. Puis-je changer mon adresse e-mail ou mon numéro de téléphone ?",
+        "answer": "Une adresse e-mail liée à votre compte ne peut pas être modifiée. Vous pouvez changer votre numéro de téléphone dans les paramètres de l’application après avoir effectué la vérification requise."
+      },
+      {
+        "question": "Q4. Comment retrouver mon compte après avoir réinstallé VoiChat ?",
+        "answer": "Sélectionnez Continuer par e-mail, saisissez l’adresse liée à votre compte et entrez le code de vérification reçu à cette adresse. Réinstaller l’application ne supprime pas votre compte automatiquement."
+      },
+      {
+        "question": "Q5. Que faire si je n’ai plus accès à l’adresse e-mail ou au numéro de téléphone lié à mon compte ?",
+        "answer": "Demandez de l’aide via le Chat d’assistance. Des informations pourront vous être demandées pour confirmer que le compte vous appartient. La récupération du compte n’est pas garantie."
+      },
+      {
+        "question": "Q6. Comment changer ma photo de profil ?",
+        "answer": "Ouvrez votre profil et sélectionnez Modifier le profil. Vous pouvez prendre une photo avec l’appareil photo ou en choisir une dans la galerie de votre appareil."
+      },
+      {
+        "question": "Q7. Comment créer ou supprimer une publication ?",
+        "answer": "Ouvrez votre profil et sélectionnez Ajouter une publication pour publier une photo ou une vidéo. Vous pouvez supprimer vos propres publications depuis votre profil."
+      },
+      {
+        "question": "Q8. Qui peut voir mes publications ?",
+        "answer": "Vos publications sont visibles par les utilisateurs de VoiChat."
+      },
+      {
+        "question": "Q9. Puis-je changer mon nom, mon genre ou mon âge ?",
+        "answer": "Vous pouvez changer votre nom et votre genre dans Modifier le profil. Vous pouvez mettre à jour votre âge une fois tous les six mois."
+      }
+    ]
+  },
+  {
+    "title": "2. Pièces et paiements",
+    "items": [
+      {
+        "question": "Q1. Comment acheter des pièces ?",
+        "answer": "Ouvrez les Paramètres ou touchez l’icône (+) à côté de votre solde de pièces pour accéder au Centre de recharge. Choisissez un lot de pièces et effectuez le paiement."
+      },
+      {
+        "question": "Q2. À quoi servent les pièces ?",
+        "answer": "Les pièces permettent de passer des appels vidéo privés et d’envoyer des cadeaux pendant les directs."
+      },
+      {
+        "question": "Q3. Puis-je transférer des pièces directement à un autre utilisateur ?",
+        "answer": "Non. Les transferts directs de pièces entre comptes d’utilisateurs ne sont pas pris en charge."
+      },
+      {
+        "question": "Q4. Que faire si j’ai payé des pièces sans les recevoir ?",
+        "answer": "Contactez le Chat d’assistance et indiquez l’identifiant de la transaction ou de la commande, la plateforme de paiement et les détails utiles de l’achat. Ne communiquez jamais votre mot de passe ni vos codes de vérification."
+      },
+      {
+        "question": "Q5. Puis-je obtenir le remboursement d’un achat de pièces ?",
+        "answer": "La possibilité d’obtenir un remboursement dépend du droit applicable et des conditions de la boutique d’applications ou du prestataire de paiement concerné."
+      },
+      {
+        "question": "Q6. Comment les créateurs gagnent-ils de l’argent grâce aux cadeaux ?",
+        "answer": "Les créateurs reçoivent des diamants pour les cadeaux envoyés par les utilisateurs. Ces diamants comptent dans les gains des créateurs qui peuvent faire l’objet d’un retrait."
+      },
+      {
+        "question": "Q7. Quelles sont les conditions de retrait et comment les créateurs peuvent-ils retirer leurs gains ?",
+        "answer": "Les conditions peuvent inclure un seuil de gains minimum et d’autres critères d’éligibilité. Ouvrez le Portefeuille ou la rubrique des retraits pour consulter les conditions en vigueur et les modes de retrait disponibles."
+      },
+      {
+        "question": "Q8. Quelle est la différence entre les pièces et les diamants ?",
+        "answer": "Les pièces servent à passer des appels vidéo privés et à envoyer des cadeaux. Les créateurs gagnent des diamants en recevant des cadeaux. Les diamants comptent dans les gains éligibles au retrait."
+      }
+    ]
+  },
+  {
+    "title": "3. Abonnements et vérification",
+    "items": [
+      {
+        "question": "Q1. Qu’est-ce que l’abonnement SVIP ?",
+        "answer": "SVIP est un abonnement payant qui donne accès à des fonctions supplémentaires. Retrouvez les avantages dans la rubrique des abonnements de VoiChat."
+      },
+      {
+        "question": "Q2. L’abonnement SVIP se renouvelle-t-il automatiquement et comment puis-je le résilier ?",
+        "answer": "L’abonnement SVIP se renouvelle automatiquement sauf résiliation, selon les conditions applicables. Résiliez-le sur la plateforme où vous l’avez acheté : dans les paramètres d’abonnement de Google Play ou d’Apple, ou dans les paramètres de compte ou d’abonnement sur le site de VoiChat."
+      },
+      {
+        "question": "Q3. Que se passe-t-il si je résilie SVIP ou si mon abonnement expire ?",
+        "answer": "Vos avantages restent actifs jusqu’à la fin de la période déjà payée. Ensuite, les avantages qui nécessitent un abonnement SVIP actif prennent fin."
+      },
+      {
+        "question": "Q4. Que faire si j’ai payé SVIP et que mes avantages ne sont pas actifs ?",
+        "answer": "Contactez le Chat d’assistance et communiquez les détails de votre achat ou de votre transaction."
+      },
+      {
+        "question": "Q5. Puis-je utiliser dans l’application un abonnement SVIP acheté sur le site ?",
+        "answer": "Oui. Connectez-vous à l’application avec le compte VoiChat utilisé pour l’achat sur le site. Si l’abonnement n’apparaît pas, contactez le Chat d’assistance."
+      },
+      {
+        "question": "Q6. Comment obtenir le badge VIP et combien de temps dure-t-il ?",
+        "answer": "Le badge VIP s’active lorsque vous rechargez des pièces, quel que soit le montant. Il reste actif pendant un mois et s’affiche lors des interactions en direct. Le badge VIP s’obtient par une recharge de pièces, tandis que SVIP est un abonnement payant."
+      },
+      {
+        "question": "Q7. Comment activer Purple Verified+ ?",
+        "answer": "Ouvrez la page Purple Verified+ dans l’application, vérifiez votre numéro de téléphone avec le code reçu, puis abonnez-vous en utilisant des pièces. Il n’est pas nécessaire de déposer une demande distincte."
+      },
+      {
+        "question": "Q8. Purple Verified+ est-il gratuit ou permanent ?",
+        "answer": "Non. Purple Verified+ est une option payante mensuelle. Consultez sa page dans l’application pour connaître le prix actuel en pièces et les modalités de l’abonnement. Le statut prend fin à l’expiration de l’abonnement, sauf si vous le renouvelez."
+      }
+    ]
+  },
+  {
+    "title": "4. Chats privés, appels et directs",
+    "items": [
+      {
+        "question": "Q1. Comment envoyer un message privé et que se passe-t-il quand il est accepté ?",
+        "answer": "Envoyez une demande de message à l’utilisateur. Il doit l’accepter pour ouvrir la conversation privée. Vous pourrez ensuite échanger les types de messages pris en charge sans demander d’approbation pour chaque message."
+      },
+      {
+        "question": "Q2. Les membres SVIP sont-ils prioritaires pour les demandes de message ?",
+        "answer": "Oui. Les membres SVIP sont prioritaires pour les demandes de message privé, selon les avantages disponibles avec leur abonnement VoiChat."
+      },
+      {
+        "question": "Q3. Comment passer un appel vidéo privé ?",
+        "answer": "Ouvrez le profil de l’autre utilisateur ou votre conversation avec lui, puis sélectionnez l’appel vidéo. Vous devez disposer de suffisamment de pièces pour appeler. Un abonnement SVIP n’est pas requis."
+      },
+      {
+        "question": "Q4. Envoyer un cadeau garantit-il un appel vidéo gratuit ?",
+        "answer": "Non. L’envoi d’un cadeau peut donner droit à un appel vidéo gratuit pendant une période limitée, mais le créateur doit lancer l’appel. Le cadeau ne garantit pas que l’appel aura lieu."
+      },
+      {
+        "question": "Q5. Puis-je évaluer un appel vidéo après sa fin ?",
+        "answer": "Oui. Utilisez l’option d’évaluation proposée à la fin de l’appel."
+      },
+      {
+        "question": "Q6. Qui peut démarrer un direct et comment faire ?",
+        "answer": "Seuls les créateurs éligibles peuvent démarrer un direct. Ils peuvent toucher le bouton de diffusion, suivre les étapes de configuration et sélectionner Lancer le direct."
+      },
+      {
+        "question": "Q7. Comment regarder des directs et trouver des utilisateurs par pays ?",
+        "answer": "Découvrez des directs dans les rubriques Accueil ou Direct et les utilisateurs connectés dans la rubrique En ligne. Utilisez le filtre par pays pour trouver des directs ou des utilisateurs en ligne d’un pays donné."
+      },
+      {
+        "question": "Q8. Comment envoyer un cadeau pendant un direct ?",
+        "answer": "Touchez l’icône de cadeau, choisissez un cadeau et envoyez-le en utilisant les pièces disponibles sur votre compte."
+      },
+      {
+        "question": "Q9. Puis-je passer un appel vidéo avec un créateur pendant un direct ?",
+        "answer": "Un appel vidéo peut être possible si l’option d’appel est affichée pendant le direct du créateur. Cela dépend du créateur et des options proposées dans l’application."
+      },
+      {
+        "question": "Q10. Puis-je partager un direct ?",
+        "answer": "Utilisez l’option de partage lorsqu’elle est disponible pour le direct."
+      }
+    ]
+  },
+  {
+    "title": "5. Sécurité et confidentialité",
+    "items": [
+      {
+        "question": "Q1. Comment bloquer ou débloquer un utilisateur ?",
+        "answer": "Ouvrez le profil de l’utilisateur, touchez le menu et sélectionnez Bloquer l’utilisateur. Pour le débloquer, accédez à Paramètres → Confidentialité → Utilisateurs bloqués, sélectionnez l’utilisateur et choisissez Débloquer."
+      },
+      {
+        "question": "Q2. Que se passe-t-il quand je bloque un utilisateur ?",
+        "answer": "Le blocage vous empêche tous les deux de vous voir ou de communiquer via VoiChat."
+      },
+      {
+        "question": "Q3. Comment signaler un utilisateur ou un direct ?",
+        "answer": "Pour signaler un utilisateur, ouvrez son profil, touchez le menu et sélectionnez Signaler l’utilisateur. Pour signaler un direct, ouvrez le profil du créateur depuis le direct, choisissez Signaler et suivez les instructions."
+      },
+      {
+        "question": "Q4. Que se passe-t-il une fois un utilisateur signalé ?",
+        "answer": "VoiChat examine les signalements. Si une infraction est confirmée, des mesures appropriées peuvent être prises conformément aux règles et politiques de la plateforme."
+      },
+      {
+        "question": "Q5. Puis-je masquer mon pays ou ma dernière connexion ?",
+        "answer": "Oui. Vous pouvez gérer les options Masquer le pays et Dernière connexion dans les paramètres de Confidentialité. Chacune de ces options nécessite un abonnement mensuel SVIP."
+      },
+      {
+        "question": "Q6. Puis-je choisir qui voit le total de mes dépenses ?",
+        "answer": "Oui. Vous pouvez gérer la visibilité du total de vos dépenses dans les paramètres de Confidentialité."
+      },
+      {
+        "question": "Q7. Que faire si mon compte a été restreint ou banni par erreur ?",
+        "answer": "Contactez le Chat d’assistance, expliquez la situation et fournissez des détails ou des captures d’écran si vous en avez. Votre dossier pourra être examiné. La restriction peut être maintenue à l’issue de cet examen."
+      }
+    ]
+  },
+  {
+    "title": "6. Paramètres et problèmes techniques",
+    "items": [
+      {
+        "question": "Q1. Que faire si les messages privés, les appels vidéo ou les directs ne fonctionnent pas ?",
+        "answer": "Vérifiez votre connexion Internet et réessayez. Si le problème persiste, contactez le Chat d’assistance."
+      },
+      {
+        "question": "Q2. Comment gérer les notifications de directs ?",
+        "answer": "Accédez à Paramètres → Notifications → Notification de direct pour gérer les notifications liées aux directs."
+      },
+      {
+        "question": "Q3. Comment activer ou désactiver le son et les vibrations dans l’application ?",
+        "answer": "Accédez à Paramètres → Notifications et réglez les options Son dans l’application ou Vibrations dans l’application."
+      },
+      {
+        "question": "Q4. Comment changer la langue de l’application ?",
+        "answer": "Accédez à Paramètres → Compte → Paramètres de langue et sélectionnez une langue disponible."
+      },
+      {
+        "question": "Q5. Comment voir les appareils liés à mon compte ?",
+        "answer": "Accédez à Paramètres → Compte → Appareil lié pour consulter la liste."
+      },
+      {
+        "question": "Q6. Comment supprimer mon compte VoiChat ?",
+        "answer": "Accédez à Paramètres → Compte → Supprimer le compte. Suivez les étapes de confirmation et lisez l’avis de suppression avant de confirmer."
+      },
+      {
+        "question": "Q7. Puis-je récupérer mon compte après avoir demandé sa suppression ?",
+        "answer": "Un délai de récupération peut s’appliquer. L’application indique sa durée et les conditions de réactivation pendant la procédure de suppression. Vérifiez ces informations avant de confirmer."
+      }
+    ]
+  },
+  {
+    "title": "7. Créateurs et agences",
+    "items": [
+      {
+        "question": "Q1. Comment rejoindre une agence sur VoiChat ?",
+        "answer": "Si vous êtes une créatrice éligible et disposez d’un code d’invitation valide de six caractères, accédez à Paramètres → Compte → Rejoindre une agence. Saisissez le code et suivez les instructions."
+      },
+      {
+        "question": "Q2. Qui peut rejoindre une agence ?",
+        "answer": "Cette option est accessible aux créatrices qui remplissent les conditions fixées par VoiChat."
+      },
+      {
+        "question": "Q3. Comment trouver une agence ou un agent ?",
+        "answer": "Contactez l’équipe d’assistance de VoiChat via le Chat d’assistance pour être orienté."
+      },
+      {
+        "question": "Q4. Comment devenir agent VoiChat ?",
+        "answer": "Contactez le Chat d’assistance pour connaître les conditions d’éligibilité et la procédure de candidature. L’acceptation est soumise aux critères de VoiChat."
+      }
+    ]
+  }
+]

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
+import '../../../../core/themes/app_dark_colors.dart';
 import '../../../../core/utils/age_policy.dart';
 
-/// The app's birthday wheel picker (dark sheet with Month / Day / Year).
+/// The app's birthday wheel picker with Month / Day / Year.
 /// Used by registration and Edit Profile. Years run up to
 /// [AgePolicy.maxPickerYear]; the day wheel always matches the chosen
 /// month (no "Feb 31"). Returns the picked date, or null if dismissed.
@@ -29,21 +32,6 @@ class _BirthdatePickerSheet extends StatefulWidget {
 }
 
 class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
   late final List<int> _years;
   late int _monthIndex;
   late int _day;
@@ -93,13 +81,16 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final months = DateFormat.MMM(
+      Get.locale?.languageCode ?? 'en',
+    ).dateSymbols.STANDALONESHORTMONTHS;
     return Container(
       height: 480.h,
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewPadding.bottom + 12,
       ),
       decoration: BoxDecoration(
-        color: const Color(0xFF2A2A3E),
+        color: context.shellSurface,
         borderRadius: BorderRadius.only(
           topLeft: Radius.circular(30.r),
           topRight: Radius.circular(30.r),
@@ -112,7 +103,7 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
             width: 40.w,
             height: 5.h,
             decoration: BoxDecoration(
-              color: Colors.white24,
+              color: context.shellTextSecondary.withValues(alpha: .4),
               borderRadius: BorderRadius.circular(10.r),
             ),
           ),
@@ -120,7 +111,7 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
           Text(
             'birthday'.tr,
             style: TextStyle(
-              color: Colors.white,
+              color: context.shellTextPrimary,
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -133,10 +124,9 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
                 Container(
                   height: 50.h,
                   width: double.infinity,
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: Colors.white10, width: 1),
-                      bottom: BorderSide(color: Colors.white10, width: 1),
+                  decoration: BoxDecoration(
+                    border: Border.symmetric(
+                      horizontal: BorderSide(color: context.shellDivider),
                     ),
                   ),
                 ),
@@ -148,12 +138,12 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
                       _wheel(
                         width: 80.w,
                         controller: _monthCtrl,
-                        count: _months.length,
+                        count: months.length,
                         onSelected: (i) => setState(() {
                           _monthIndex = i;
                           _clampDay();
                         }),
-                        label: (i) => _months[i],
+                        label: (i) => months[i],
                         selected: (i) => i == _monthIndex,
                       ),
                       _wheel(
@@ -193,9 +183,7 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
                 height: 55.h,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(30.r),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                  ),
+                  gradient: GradientHelper.primaryButton,
                 ),
                 alignment: Alignment.center,
                 child: Text(
@@ -233,12 +221,18 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
         childDelegate: ListWheelChildBuilderDelegate(
           childCount: count,
           builder: (context, i) => Center(
-            child: Text(
-              label(i),
-              style: TextStyle(
-                color: selected(i) ? Colors.white : Colors.white38,
-                fontSize: 20.sp,
-                fontWeight: FontWeight.w500,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label(i),
+                maxLines: 1,
+                style: TextStyle(
+                  color: selected(i)
+                      ? context.shellTextPrimary
+                      : context.shellTextSecondary,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),

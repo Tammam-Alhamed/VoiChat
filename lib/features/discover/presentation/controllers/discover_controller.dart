@@ -17,7 +17,7 @@ class TabState {
       TabState(status: status ?? this.status, items: items ?? this.items);
 
   bool get isLoading => status == TabStatus.loading;
-  bool get isEmpty => !isLoading && items.isEmpty;
+  bool get isEmpty => items.isEmpty;
 }
 
 /// State of the Home tab: four independently loaded user lists (Home, Live,
@@ -41,7 +41,11 @@ class DiscoverController extends GetxController {
   String? _selectedCountry;
   String? get selectedCountry => _selectedCountry;
 
-  bool isTabLoading(String tab) => _stateOf(tab)?.isLoading ?? false;
+  /// A tab that hasn't started its first request also needs a loading view.
+  bool isTabLoading(String tab) {
+    final status = _stateOf(tab)?.status;
+    return status == TabStatus.idle || status == TabStatus.loading;
+  }
 
   bool isTabEmpty(String tab) => _stateOf(tab)?.isEmpty ?? true;
 

@@ -54,9 +54,13 @@ dependencies:
   video_player: ^2.10.1
   share_plus: ^12.0.2
   app_links: ^6.3.3
+  pdf: ^3.12.0
+  printing: ^5.14.3
 
 dependency_overrides:
   protobuf: ^4.1.0  # or ^6.0.0  
+  # image 4.11 requires an archive API outside pdf's supported version range.
+  image: 4.5.4
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +84,8 @@ flutter:
     - assets/gifts/sounds/
     - assets/gifts/images/
     - assets/help/
+    - assets/fonts/NotoSansArabic-Regular.ttf
+    - assets/fonts/NotoSansArabic-LICENSE.txt
 
   fonts:
     - family: WendyOne

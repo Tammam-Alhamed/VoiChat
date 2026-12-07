@@ -95,6 +95,7 @@ class AccountSettingProvider extends ChangeNotifier {
   Future<bool> sendContactCode({
     required bool isPhone,
     required String value,
+    ValueChanged<Failure>? onFailure,
   }) async {
     if (_isUpdating) return false;
     _isUpdating = true;
@@ -120,7 +121,11 @@ class AccountSettingProvider extends ChangeNotifier {
       return true;
     }
     if (response is Failure) {
-      ToastHelper.showErrorToast(message: response.errorResponse.toString());
+      if (onFailure != null) {
+        onFailure(response);
+      } else {
+        ToastHelper.showErrorToast(message: response.errorResponse.toString());
+      }
     }
     return false;
   }

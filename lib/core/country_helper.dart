@@ -1,3 +1,5 @@
+import 'localization/country_names.dart';
+
 class Country {
   final String name;
   final String code;
@@ -6,6 +8,16 @@ class Country {
 }
 
 class CountryHelper {
+  static String? localizedName(String? code, String languageCode) {
+    final normalizedCode = code?.trim().toUpperCase();
+    final translatedName = localizedCountryNames[languageCode]?[normalizedCode];
+    if (translatedName != null) return translatedName;
+    for (final country in countries) {
+      if (country.code == normalizedCode) return country.name;
+    }
+    return null;
+  }
+
   static String getCountryNameFromCountryCode(String code) {
     return countries.where((e) => e.code == code).first.name;
   }

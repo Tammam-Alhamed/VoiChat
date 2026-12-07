@@ -12,6 +12,8 @@ class UserDevice {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  DateTime get lastActivityAt => lastUsedAt ?? updatedAt;
+
   const UserDevice({
     required this.id,
     required this.userId,

@@ -1,3 +1,5 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:get/get.dart';
 
 import '../../../../core/error/failure.dart';
@@ -75,6 +77,14 @@ class AuthController extends GetxController {
     update();
   }
 
+  void _setOtpError(Failure failure) {
+    _setError(
+      failure.code == HttpStatus.tooManyRequests
+          ? 'otp_too_many_requests'.tr
+          : failure.message,
+    );
+  }
+
   void clearError() => _setError(null);
 
   void setPendingName(String name) => _pendingName = name;
@@ -93,7 +103,7 @@ class AuthController extends GetxController {
         _isNewUser = session.isNewUser;
         return AuthOutcome(success: true, isNewUser: session.isNewUser);
       case Err(:final failure):
-        _setError(failure.message);
+        _setOtpError(failure);
         return const AuthOutcome.failed();
     }
   }
@@ -107,7 +117,7 @@ class AuthController extends GetxController {
     _setLoading(false);
 
     if (result case Err(:final failure)) {
-      _setError(failure.message);
+      _setOtpError(failure);
       return false;
     }
     return true;
@@ -178,7 +188,7 @@ class AuthController extends GetxController {
       case Ok():
         return _toOutcome(result);
       case Err(:final Failure failure):
-        _setError(failure.message);
+        _setOtpError(failure);
         return AuthOutcome.failed(
           notRegistered: failure.code == AuthFailureCodes.emailNotRegistered,
         );

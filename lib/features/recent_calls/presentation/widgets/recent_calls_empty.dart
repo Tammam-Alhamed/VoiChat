@@ -8,9 +8,7 @@ class RecentCallsEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppStateView.illustratedEmpty(
-      icon: Icons.phone_outlined,
-      iconAsset: 'assets/icons/calls.svg',
+    return AppStateView.centeredEmpty(
       title: 'no_recent_calls'.tr,
       message: 'pull_down_to_refresh'.tr,
     );

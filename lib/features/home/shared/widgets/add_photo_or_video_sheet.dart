@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
@@ -19,12 +20,12 @@ Future<void> showAddPostSheet(BuildContext context) {
     options: [
       ActionSheetOption(
         iconAsset: AssetsManager.addPhoto,
-        text: "Add Photo",
+        text: 'add_photo'.tr,
         onTap: () => _pickAndUpload(context, ImageSource.gallery, false),
       ),
       ActionSheetOption(
         iconAsset: AssetsManager.addVideo,
-        text: "Add Video",
+        text: 'add_video'.tr,
         onTap: () => _pickAndUpload(context, ImageSource.gallery, true),
       ),
     ],

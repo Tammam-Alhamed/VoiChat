@@ -211,14 +211,21 @@ class GradientHelper {
     );
   }
 
+  /// Shared fill for the app's gradient buttons.
+  static const LinearGradient primaryButton = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
+  );
+
+  static const LinearGradient disabledButton = LinearGradient(
+    colors: [Color(0xFFBDBDBD), Color(0xFFE0E0E0)],
+  );
+
   static LinearGradient buttonGradient({
     AlignmentGeometry begin = Alignment.centerLeft,
     AlignmentGeometry end = Alignment.centerRight,
   }) {
-    return LinearGradient(
-      begin: begin,
-      end: end,
-      colors: const [MainColors.primary, MainColors.secondary],
-    );
+    return LinearGradient(begin: begin, end: end, colors: primaryButton.colors);
   }
 }

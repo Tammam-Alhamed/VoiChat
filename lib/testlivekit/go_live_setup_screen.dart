@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../core/constants.dart';
 import '../core/helpers/toast_helper.dart';
@@ -435,9 +436,7 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
         height: 64,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF5530F7), Color(0xFFB25AEE)],
-          ),
+          gradient: GradientHelper.primaryButton,
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF6A3BF5).withOpacity(0.35),

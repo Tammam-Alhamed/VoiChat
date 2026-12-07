@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 void showPaymentGateAlert() {
   Get.dialog(
@@ -75,11 +76,7 @@ void showPaymentGateAlert() {
                 height: 52,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
+                  gradient: GradientHelper.primaryButton,
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF7247EF).withOpacity(0.25),

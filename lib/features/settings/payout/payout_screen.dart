@@ -3,14 +3,16 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../../../core/helpers/store_helper.dart';
-import '../../../core/helpers/toast_helper.dart';
-import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/utils/api_status.dart';
 import '../../../app/di/injection_container.dart';
 import '../../../core/themes/app_dark_colors.dart';
 import 'payout_history.dart';
+import 'payout_success_screen.dart';
+import 'payout_widgets.dart';
 import 'start_payout_agent_sheet.dart';
 import 'start_payout_bank_sheet.dart';
 
@@ -24,439 +26,723 @@ class PayoutScreen extends StatefulWidget {
 }
 
 class _PayoutScreenState extends State<PayoutScreen> {
-  static final RegExp _thousandsPattern = RegExp(r'\B(?=(\d{3})+(?!\d))');
-  static final RegExp _amountPattern = RegExp(r'^\d*\.?\d*$');
+  static final RegExp _amountPattern = RegExp(r'^\d*(?:\.\d{0,2})?$');
+  static final RegExp _groupBoundary = RegExp(r'\B(?=(\d{3})+(?!\d))');
+  static final RegExp _localizedDigits = RegExp(
+    r'[\u0660-\u0669\u06F0-\u06F9]',
+  );
   static final RegExp _displayAmountPattern = RegExp(
     r'^(-?)(\d+)(?:\.(\d+))?$',
   );
+  static const Color _amountErrorColor = Color(0xFFE60000);
 
   final ServiceHelper _serviceHelper = sl<ServiceHelper>();
   final StoreHelper _storeHelper = sl<StoreHelper>();
 
   final TextEditingController _amountController = TextEditingController();
+  final FocusNode _amountFocusNode = FocusNode();
+  final FocusNode _pageFocusNode = FocusNode(skipTraversal: true);
+  final _amountSymbols = NumberFormat.decimalPattern(
+    Get.locale?.languageCode ?? 'en',
+  ).symbols;
+  late final _amountFormatter = TextInputFormatter.withFunction(_formatEdit);
 
   // 0 = Bank, 1 = Agent
   int _selectedPayoutMethod = 0;
 
-  bool _isLoadingBalance = true;
+  bool _isLoadingBalance = false;
+  bool _hasFreshBalances = false;
+  bool _amountEdited = false;
+  bool _showInvalidAmountError = false;
   double _balance = 0;
-  String _balanceRaw = '0';
+  int _diamonds = 0;
 
-  String _formatPayoutNumber(String? value) {
-    final match = _displayAmountPattern.firstMatch(value?.trim() ?? '');
-    if (match == null) return '0.00';
+  String _normalizeAmountCharacters(String text) => text
+      .replaceAll('\u066C', _amountSymbols.GROUP_SEP)
+      .replaceAll('\u066B', _amountSymbols.DECIMAL_SEP)
+      .replaceAllMapped(_localizedDigits, (match) {
+        final digit = match[0]!.codeUnitAt(0);
+        final zero = digit >= 0x06F0 ? 0x06F0 : 0x0660;
+        return (digit - zero).toString();
+      });
 
-    final whole = match.group(2)!.replaceAllMapped(
-      _thousandsPattern,
-      (_) => ',',
-    );
-    final fraction = (match.group(3) ?? '').padRight(2, '0');
-    return '${match.group(1)}$whole.$fraction';
+  String _amountWithoutGrouping(String text) => _normalizeAmountCharacters(text)
+      .replaceAll(_amountSymbols.GROUP_SEP, '')
+      .replaceAll(_amountSymbols.DECIMAL_SEP, '.');
+
+  double? get _enteredAmount {
+    final amount = _amountWithoutGrouping(_amountController.text);
+    return _amountPattern.hasMatch(amount) ? double.tryParse(amount) : null;
   }
 
-  TextEditingValue _formatAmountInput(
+  String _groupAmount(String amount) {
+    final parts = amount.split('.');
+    final whole = parts.first.replaceAll(
+      _groupBoundary,
+      _amountSymbols.GROUP_SEP,
+    );
+    return parts.length == 1
+        ? whole
+        : '$whole${_amountSymbols.DECIMAL_SEP}${parts.last}';
+  }
+
+  TextEditingValue _formatEdit(
+    TextEditingValue oldValue,
+    TextEditingValue editedValue,
+  ) {
+    if (!editedValue.composing.isCollapsed) return editedValue;
+
+    final newValue = _deleteAcrossGrouping(oldValue, editedValue);
+    final groupSeparator = _amountSymbols.GROUP_SEP;
+    final oldSelection = oldValue.selection;
+    var raw = _normalizeAmountCharacters(newValue.text);
+    final insertedEnd = raw.length - (oldValue.text.length - oldSelection.end);
+    final insertion =
+        oldSelection.isValid &&
+            insertedEnd > oldSelection.start &&
+            insertedEnd <= raw.length
+        ? raw.substring(oldSelection.start, insertedEnd)
+        : '';
+    // The phone keyboard may use a different decimal key than the app locale.
+    final typedDecimalKey =
+        insertion == groupSeparator &&
+        (groupSeparator == '.' || groupSeparator == ',');
+    if (typedDecimalKey) {
+      raw = raw.replaceRange(
+        oldSelection.start,
+        insertedEnd,
+        _amountSymbols.DECIMAL_SEP,
+      );
+    }
+    final amount = _amountWithoutGrouping(raw);
+    if (!_amountPattern.hasMatch(amount)) return oldValue;
+    final formatted = _groupAmount(amount);
+    if (formatted == newValue.text) return newValue;
+
+    // An inserted group separator must represent a valid thousands group.
+    if (!typedDecimalKey &&
+        raw != formatted &&
+        insertion.contains(groupSeparator)) {
+      return oldValue;
+    }
+
+    int formattedOffset(int offset) {
+      if (offset < 0) return offset;
+      var remaining = _amountWithoutGrouping(raw.substring(0, offset)).length;
+      var position = 0;
+      while (remaining > 0) {
+        if (formatted[position++] != groupSeparator) remaining--;
+      }
+      return position;
+    }
+
+    return TextEditingValue(
+      text: formatted,
+      selection: newValue.selection.copyWith(
+        baseOffset: formattedOffset(newValue.selection.baseOffset),
+        extentOffset: formattedOffset(newValue.selection.extentOffset),
+      ),
+    );
+  }
+
+  TextEditingValue _deleteAcrossGrouping(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final raw = newValue.text.replaceAll(',', '');
-    if (!_amountPattern.hasMatch(raw)) return oldValue;
-
-    final dotIndex = raw.indexOf('.');
-    final whole = dotIndex == -1 ? raw : raw.substring(0, dotIndex);
-    final fraction = dotIndex == -1 ? '' : raw.substring(dotIndex);
-    final formatted =
-        whole.replaceAllMapped(_thousandsPattern, (_) => ',') + fraction;
-
-    int formattedOffset(int offset) {
-      final rawOffset = newValue.text
-          .substring(0, offset.clamp(0, newValue.text.length))
-          .replaceAll(',', '')
-          .length;
-      if (rawOffset == 0) return 0;
-      var seen = 0;
-      for (var i = 0; i < formatted.length; i++) {
-        if (formatted[i] != ',') seen++;
-        if (seen == rawOffset) {
-          return i + 1;
-        }
-      }
-      return formatted.length;
+    final separatorIndex = newValue.selection.baseOffset;
+    final oldOffset = oldValue.selection.baseOffset;
+    final isBackspace = oldOffset == separatorIndex + 1;
+    if (!oldValue.selection.isCollapsed ||
+        !newValue.selection.isCollapsed ||
+        separatorIndex <= 0 ||
+        separatorIndex >= newValue.text.length ||
+        (!isBackspace && oldOffset != separatorIndex) ||
+        oldValue.text.length != newValue.text.length + 1 ||
+        oldValue.text[separatorIndex] != _amountSymbols.GROUP_SEP ||
+        oldValue.text.replaceRange(separatorIndex, separatorIndex + 1, '') !=
+            newValue.text) {
+      return newValue;
     }
 
-    final selection = newValue.selection;
+    final digitIndex = isBackspace ? separatorIndex - 1 : separatorIndex;
     return TextEditingValue(
-      text: formatted,
-      selection: selection.isValid
-          ? TextSelection(
-              baseOffset: formattedOffset(selection.baseOffset),
-              extentOffset: formattedOffset(selection.extentOffset),
-            )
-          : TextSelection.collapsed(offset: formatted.length),
+      text: newValue.text.replaceRange(digitIndex, digitIndex + 1, ''),
+      selection: TextSelection.collapsed(offset: digitIndex),
     );
+  }
+
+  void _markAmountEdited() {
+    setState(() {
+      _amountEdited = true;
+      _showInvalidAmountError = false;
+    });
+  }
+
+  bool _amountExceedsBalance(double? amount) =>
+      _hasFreshBalances && amount != null && amount > _balance;
+
+  String? _amountError(double? amount, {required bool requireAmount}) {
+    if (amount == null || !amount.isFinite) {
+      return requireAmount ? 'payout_invalid_amount'.tr : null;
+    }
+    if (amount < payoutMinimumAmountUsd) {
+      return 'payout_amount_below_minimum'.trParams({
+        'minimum': payoutMoney(payoutMinimumAmountUsd, decimalDigits: 0),
+      });
+    }
+    if (_amountExceedsBalance(amount)) {
+      return 'payout_amount_exceeds_balance'.trParams({
+        'available': payoutMoney(_balance),
+      });
+    }
+    return null;
+  }
+
+  bool get _withdrawButtonEnabled =>
+      !_isLoadingBalance &&
+      _hasFreshBalances &&
+      _diamonds >= payoutMinimumDiamonds;
+
+  void _prefillAmount() {
+    final decimalDigits = _balance == _balance.truncateToDouble() ? 0 : 2;
+    final amount = _groupAmount(
+      _balance.toStringAsFixed(decimalDigits),
+    );
+    if (_amountController.text != amount) _amountController.text = amount;
   }
 
   @override
   void initState() {
     super.initState();
-    // Show the cached balance immediately (no blank flash), then refresh
-    // from the server so this screen always reflects the real, current
-    // wallet_balance rather than a stale/local value.
-    final cached = Get.find<SessionController>().session?.user?.walletBalance;
-    if (cached != null) {
-      _balance = double.tryParse(cached) ?? 0;
-      _balanceRaw = cached;
-    }
+    final user = Get.find<SessionController>().session?.user;
+    _balance = _parseBalance(user?.walletBalance) ?? 0;
+    _diamonds = _parseBalance(user?.totalEarnings)?.truncate() ?? 0;
+    _prefillAmount();
     _fetchWallet();
   }
 
   @override
   void dispose() {
     _amountController.dispose();
+    _amountFocusNode.dispose();
+    _pageFocusNode.dispose();
     super.dispose();
   }
 
-  Future<void> _fetchWallet() async {
-    setState(() => _isLoadingBalance = true);
-    try {
-      final token = _storeHelper.getAccessToken();
-      final response = await _serviceHelper.getHelper(
-        target: '/v1/wallet',
-        token: token,
-      );
+  void _focusPage() {
+    _amountFocusNode.unfocus();
+    _pageFocusNode.requestFocus();
+  }
 
-      if (response is Success) {
-        final Map<String, dynamic> body = response.data is String
-            ? jsonDecode(response.data as String)
-            : response.data as Map<String, dynamic>;
-        final raw = body['data']?['wallet_balance']?.toString();
-        if (raw != null) {
-          final parsed = double.tryParse(raw);
-          if (parsed != null) {
-            _balance = parsed;
-            _balanceRaw = raw;
-          }
-          // Keep the app-wide cached balance in sync too.
-          if (mounted) {
-            Get.find<SessionController>().session?.user?.walletBalance = raw;
-          }
-        }
+  double? _parseBalance(String? raw) {
+    if (raw == null || !_displayAmountPattern.hasMatch(raw.trim())) return null;
+    final balance = double.tryParse(raw);
+    return balance != null && balance.isFinite && balance >= 0 ? balance : null;
+  }
+
+  Future<String?> _fetchBalanceField(String target, String field) async {
+    final response = await _serviceHelper.getHelper(
+      target: target,
+      token: _storeHelper.getAccessToken(),
+    );
+    if (response is! Success) return null;
+    final body = response.data is String
+        ? jsonDecode(response.data as String)
+        : response.data;
+    if (body is! Map || body['success'] == false) return null;
+    final data = body['data'];
+    return data is Map ? data[field]?.toString() : null;
+  }
+
+  Future<void> _fetchWallet() async {
+    if (_isLoadingBalance) return;
+    setState(() {
+      _isLoadingBalance = true;
+      _hasFreshBalances = false;
+    });
+    try {
+      final [wallet, earnings] = await Future.wait([
+        _fetchBalanceField('/v1/wallet', 'wallet_balance'),
+        _fetchBalanceField('/v1/users/me', 'total_earnings'),
+      ]);
+      if (!mounted) return;
+
+      final balance = _parseBalance(wallet);
+      final diamonds = _parseBalance(earnings);
+      if (balance != null && wallet != null) {
+        _balance = balance;
+        Get.find<SessionController>().session?.user?.walletBalance = wallet;
+        if (!_amountEdited) _prefillAmount();
       }
+      if (diamonds != null) _diamonds = diamonds.truncate();
+      _hasFreshBalances = balance != null && diamonds != null;
     } catch (_) {
-      // Best-effort refresh; keep showing the cached value on failure.
+      // Keep cached values visible until the balances can be checked again.
     } finally {
       if (mounted) setState(() => _isLoadingBalance = false);
     }
   }
 
+  Future<String?> _validateBeforeSubmission(double amount) async {
+    if (!mounted) return 'payout_balance_unavailable'.tr;
+    await _fetchWallet();
+    if (!mounted || !_hasFreshBalances) return 'payout_balance_unavailable'.tr;
+    if (_diamonds < payoutMinimumDiamonds) {
+      return payoutInsufficientDiamondsMessage();
+    }
+    return _amountError(amount, requireAmount: true);
+  }
+
   Future<void> _onWithdrawalTap() async {
-    final amount = double.tryParse(
-      _amountController.text.replaceAll(',', '').trim(),
-    );
-
-    if (amount == null || amount <= 0) {
-      ToastHelper.showErrorToast(message: 'payout_invalid_amount'.tr);
+    if (!_withdrawButtonEnabled || ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
-    if (amount > _balance) {
-      ToastHelper.showErrorToast(message: 'payout_amount_exceeds_balance'.tr);
+    final amount = _enteredAmount;
+    if (amount == null || _amountError(amount, requireAmount: true) != null) {
+      setState(() => _showInvalidAmountError = true);
+      _amountFocusNode.requestFocus();
       return;
     }
+    _focusPage();
 
-    bool? completed;
+    WithdrawalSubmission? submission;
     if (_selectedPayoutMethod == 0) {
-      completed = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => BankTransferBottomSheet(amount: amount),
+      submission = await showPayoutForm<WithdrawalSubmission>(
+        context,
+        BankTransferBottomSheet(
+          amount: amount,
+          validateAmount: _validateBeforeSubmission,
+        ),
       );
     } else {
-      completed = await showModalBottomSheet<bool>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => AgentPayoutBottomSheet(amount: amount),
+      submission = await showPayoutForm<WithdrawalSubmission>(
+        context,
+        AgentPayoutBottomSheet(
+          amount: amount,
+          validateAmount: _validateBeforeSubmission,
+        ),
       );
     }
 
-    if (completed == true) {
-      _amountController.clear();
+    if (!mounted) return;
+    _focusPage();
+    if (submission != null) {
+      _amountEdited = false;
+      _showInvalidAmountError = false;
       _fetchWallet();
+      final receipt = submission.receipt;
+      if (receipt != null) {
+        if (receipt.submitted) {
+          await showDialog<void>(
+            context: context,
+            barrierColor: Colors.black45,
+            builder: (context) => PayoutSuccessScreen(receipt: receipt),
+          );
+          if (mounted) _focusPage();
+        } else {
+          Get.to(() => PayoutSuccessScreen(receipt: receipt));
+        }
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final amountErrorColor = context.themedColor(
+      _amountErrorColor,
+      const Color(0xFFFF6B6B),
+    );
+    final enteredAmount = _enteredAmount;
+    final amountError = _amountError(
+      enteredAmount,
+      requireAmount: _showInvalidAmountError,
+    );
+    final withdrawButtonEnabled = _withdrawButtonEnabled;
     return Scaffold(
       backgroundColor: context.shellBackground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // 1. الشريط العلوي (App Bar)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: 16,
-                top: 4,
-                bottom: 4,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 44,
-                        child: IconButton(
-                          onPressed: () => Navigator.maybePop(context),
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: context.shellTextPrimary,
-                            size: 22,
+      body: Focus(
+        focusNode: _pageFocusNode,
+        child: SafeArea(
+          child: Column(
+            children: [
+              // 1. الشريط العلوي (App Bar)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: 16,
+                  top: 4,
+                  bottom: 4,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 44,
+                          child: IconButton(
+                            onPressed: () => Navigator.maybePop(context),
+                            icon: Icon(
+                              Icons.arrow_back_ios_new,
+                              color: context.shellTextPrimary,
+                              size: 22,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Payout',
-                        style: TextStyle(
-                          color: context.shellTextPrimary,
-                          fontSize: 18,
-                          fontFamily: 'Roboto',
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.02,
+                        const SizedBox(width: 4),
+                        Text(
+                          'Payout',
+                          style: TextStyle(
+                            color: context.shellTextPrimary,
+                            fontSize: 18,
+                            fontFamily: 'Roboto',
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: 0.02,
+                          ),
                         ),
+                      ],
+                    ),
+                    // أيقونة التاريخ أو السجلات (History)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () async {
+                        _focusPage();
+                        await Get.to<void>(() => const PayoutHistoryScreen());
+                        if (!mounted) return;
+                        _focusPage();
+                      },
+                      child: Icon(
+                        Icons.history,
+                        color: context.shellTextPrimary,
                       ),
-                    ],
-                  ),
-                  // أيقونة التاريخ أو السجلات (History)
-                  InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () {
-                      Get.to(const PayoutHistoryScreen());
-                    },
-                    child: Icon(Icons.history, color: context.shellTextPrimary),
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            // 2. المحتوى القابل للتمرير
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: 48),
+              // 2. المحتوى القابل للتمرير
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 48),
 
-                      // عنوان الرصيد المتاح
-                      Text(
-                        'payout_available_balance'.tr,
-                        style: TextStyle(
-                          color: context.shellTextPrimary,
-                          fontSize: 20,
-                          fontFamily: 'Roboto',
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.02,
+                        // عنوان الرصيد المتاح
+                        Text(
+                          'payout_available_balance'.tr,
+                          style: TextStyle(
+                            color: context.shellTextPrimary,
+                            fontSize: 20,
+                            fontFamily: 'Roboto',
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.02,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // Wallet balance and total earnings come from their
-                      // existing, separate user fields.
-                      _isLoadingBalance
-                          ? const SizedBox(
-                              width: 32,
-                              height: 32,
-                              child: CircularProgressIndicator(strokeWidth: 3),
-                            )
-                          : Column(
-                              children: [
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      '${_formatPayoutNumber(_balanceRaw)} \$',
-                                      style: TextStyle(
-                                        color: context.shellTextPrimary,
-                                        fontSize: 42,
-                                        fontFamily: 'Roboto',
-                                        fontWeight: FontWeight.w700,
+                        const SizedBox(height: 20),
+                        // The dollar and diamond balances come from separate API fields.
+                        _isLoadingBalance
+                            ? const SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : Column(
+                                children: [
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        payoutMoney(_balance),
+                                        style: TextStyle(
+                                          color: context.shellTextPrimary,
+                                          fontSize: 42,
+                                          fontFamily: 'Roboto',
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(height: 14),
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          WalletHelper.format(
-                                            Get.find<SessionController>()
-                                                .session
-                                                ?.user
-                                                ?.totalEarnings,
-                                          ).replaceAllMapped(
-                                            _thousandsPattern,
-                                            (_) => ',',
+                                  const SizedBox(height: 14),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.diamond_outlined,
+                                            size: 17,
+                                            color: context.shellTextSecondary,
                                           ),
-                                          style: TextStyle(
-                                            color: context.shellTextPrimary,
-                                            fontSize: 19,
-                                            fontFamily: 'Roboto',
-                                            fontWeight: FontWeight.w500,
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            formatPayoutDiamonds(_diamonds),
+                                            style: TextStyle(
+                                              color: context.shellTextSecondary,
+                                              fontSize: 17,
+                                              fontFamily: 'Roboto',
+                                              fontWeight: FontWeight.w400,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Icon(
-                                          Icons.diamond_outlined,
-                                          size: 20,
-                                          color: context.shellTextPrimary,
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                      const SizedBox(height: 34),
-
-                      // حقل إدخال المبلغ المراد سحبه (Amount)
-                      Container(
-                        width: double.infinity,
-                        height: 52,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: context.themedColor(
-                            const Color(0xFFF3F3F3),
-                            AppDarkColors.card,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              'payout_amount'.tr,
-                              style: TextStyle(
-                                color: context.shellTextSecondary,
-                                fontSize: 15,
-                                fontFamily: 'Roboto',
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(width: 20),
-                            Expanded(
-                              child: TextField(
-                                controller: _amountController,
-                                inputFormatters: [
-                                  TextInputFormatter.withFunction(
-                                    _formatAmountInput,
                                   ),
                                 ],
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                              ),
+                        const SizedBox(height: 23),
+                        _buildExchangeRate(context),
+                        if (!_isLoadingBalance && !_hasFreshBalances) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'payout_balance_unavailable'.tr,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: context.shellTextSecondary),
+                          ),
+                          TextButton(
+                            onPressed: _fetchWallet,
+                            child: Text('retry'.tr),
+                          ),
+                        ],
+                        const SizedBox(height: 56),
+
+                        // حقل إدخال المبلغ المراد سحبه (Amount)
+                        Container(
+                          width: double.infinity,
+                          height: 52,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            border: amountError != null
+                                ? Border.all(color: amountErrorColor)
+                                : null,
+                            color: context.themedColor(
+                              const Color(0xFFF3F3F3),
+                              AppDarkColors.card,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(
+                                'payout_amount'.tr,
                                 style: TextStyle(
-                                  color: context.shellTextPrimary,
-                                  fontSize: 18,
+                                  color: context.shellTextSecondary,
+                                  fontSize: 15,
                                   fontFamily: 'Roboto',
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                decoration: const InputDecoration(
-                                  hintText: '0',
-                                  border: InputBorder.none,
-                                  isDense: true,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: TextField(
+                                  controller: _amountController,
+                                  focusNode: _amountFocusNode,
+                                  onChanged: (_) => _markAmountEdited(),
+                                  inputFormatters: [_amountFormatter],
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    color: context.shellTextPrimary,
+                                    fontSize: 18,
+                                    fontFamily: 'Roboto',
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: '0',
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    suffixIconConstraints:
+                                        const BoxConstraints(
+                                          minWidth: 36,
+                                          minHeight: 36,
+                                        ),
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.attach_money,
+                                size: 20,
+                                color: context.shellTextPrimary,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        if (amountError != null)
+                          Semantics(
+                            liveRegion: true,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    size: 18,
+                                    color: amountErrorColor,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      amountError,
+                                      textAlign: TextAlign.start,
+                                      style: TextStyle(
+                                        color: amountErrorColor,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            Icon(
-                              Icons.attach_money,
-                              size: 20,
-                              color: context.shellTextPrimary,
-                            ),
-                          ],
+                          ),
+                        const SizedBox(height: 30),
+
+                        // خيارات السحب (Bank Transfer / Agent Payout)
+                        _buildPayoutMethodOption(
+                          title: 'payout_bank_transfer'.tr,
+                          index: 0,
+                        ),
+                        const SizedBox(height: 14),
+                        _buildPayoutMethodOption(
+                          title: 'payout_agent_payout'.tr,
+                          index: 1,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // 3. زر السحب (Withdrawal Button) في أسفل الشاشة
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  16,
+                  24,
+                  MediaQuery.viewInsetsOf(context).bottom > 0 ? 16 : 58,
+                ),
+                child: InkWell(
+                  onTap: withdrawButtonEnabled ? _onWithdrawalTap : null,
+                  borderRadius: BorderRadius.circular(50),
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 150),
+                    opacity: withdrawButtonEnabled ? 1 : 0.45,
+                    child: Container(
+                      width: double.infinity,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        gradient: GradientHelper.primaryButton,
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'payout_withdraw'.tr,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 23,
+                          fontFamily: 'Roboto',
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: 0.02,
                         ),
                       ),
-
-                      const SizedBox(height: 30),
-
-                      // خيارات السحب (Bank Transfer / Agent Payout)
-                      _buildPayoutMethodOption(
-                        title: 'payout_bank_transfer'.tr,
-                        index: 0,
-                      ),
-                      const SizedBox(height: 14),
-                      _buildPayoutMethodOption(
-                        title: 'payout_agent_payout'.tr,
-                        index: 1,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // 3. زر السحب (Withdrawal Button) في أسفل الشاشة
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                16,
-                24,
-                MediaQuery.viewInsetsOf(context).bottom > 0 ? 16 : 58,
-              ),
-              child: InkWell(
-                onTap: _onWithdrawalTap,
-                borderRadius: BorderRadius.circular(50),
-                child: Container(
-                  width: double.infinity, // يأخذ عرض الشاشة بالكامل باحترافية
-                  height: 56,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        Color(0xFF6825F3),
-                        Color(0xFFBA08E4),
-                      ], // تدرج لون البنفسجي للوردي
-                    ),
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    'payout_withdraw'.tr,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 23,
-                      fontFamily: 'Roboto',
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.02,
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // ==========================================
-  // ودجت لبرمجة خيارات طرق السحب (Radio Button System)
-  // ==========================================
+  Widget _buildExchangeRate(BuildContext context) {
+    final diamonds = formatPayoutDiamonds(payoutDiamondsPerDollar);
+    final dollar = payoutMoney(1);
+    final color = context.themedColor(
+      const Color(0xFF6900B0),
+      const Color(0xFFD8B6FF),
+    );
+    final style = TextStyle(
+      color: color,
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+    );
+    final divider = Divider(height: 1, color: context.shellDivider);
+
+    return Semantics(
+      label: 'payout_exchange_rate'.trParams({
+        'diamonds': diamonds,
+        'usd': dollar,
+      }),
+      excludeSemantics: true,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(child: divider),
+              const SizedBox(width: 16),
+              Flexible(
+                flex: 5,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: context.themedColor(
+                      const Color(0xFFF0E1FA),
+                      AppDarkColors.accent.withValues(alpha: .22),
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 4,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(diamonds, style: style),
+                          const SizedBox(width: 5),
+                          Icon(Icons.diamond_outlined, size: 15, color: color),
+                          const SizedBox(width: 5),
+                          Text('= $dollar', style: style),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(child: divider),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPayoutMethodOption({required String title, required int index}) {
     final isSelected = _selectedPayoutMethod == index;
 
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
+        _focusPage();
         setState(() {
           _selectedPayoutMethod = index;
         });
@@ -505,7 +791,7 @@ class _PayoutScreenState extends State<PayoutScreen> {
                   color: context.shellTextPrimary,
                   fontSize: 20,
                   fontFamily: 'Roboto',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),

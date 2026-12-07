@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../../../show_next_dialog.dart';
 import '../../../core/themes/app_dark_colors.dart';
+import '../../session/presentation/controllers/session_controller.dart';
+import '../widget/contact_verify_sheet.dart';
 
 class VerifiedAccountScreen extends StatefulWidget {
   const VerifiedAccountScreen({super.key});
@@ -12,6 +16,8 @@ class VerifiedAccountScreen extends StatefulWidget {
 }
 
 class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
+  static const _verificationPurple = Color(0xFF7414CC);
+
   @override
   void initState() {
     // TODO: implement initState
@@ -52,25 +58,25 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
                 children: [
                   SizedBox(height: 10.h),
 
-                  // Main Purple Verified Icon with Shadow
-                  Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF7B13E2).withOpacity(0.2),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: Image.asset(
-                      "assets/icons/verified_main.png",
-                      width: 100.w,
-                      height: 100.w,
-
-                      fit: BoxFit.contain,
-                    ),
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // The badge asset has a transparent check mark.
+                      SizedBox(
+                        width: 46.w,
+                        height: 40.w,
+                        child: const ColoredBox(color: Colors.white),
+                      ),
+                      Image.asset(
+                        'assets/icons/verified_main.png',
+                        width: 100.w,
+                        height: 100.w,
+                        fit: BoxFit.contain,
+                        color: _verificationPurple,
+                        colorBlendMode: BlendMode.srcIn,
+                        excludeFromSemantics: true,
+                      ),
+                    ],
                   ),
 
                   SizedBox(height: 24.h),
@@ -118,31 +124,42 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-
-
                     SizedBox(height: 40.h),
 
                     // Features List
-                    _buildFeatureItem(
-                      iconPath: "assets/icons/protection_layer.png",
-                      title: "Identity Verification",
-                      subtitle: "Your account is officially verified",
-                    ),
+                   _buildFeatureItem(
+                          context: context,
+                          icon: Icon(
+                            Icons.phone,
+                            size: 24.sp,
+                            color: const Color(0xFF7247EF),
+                          ),
+                          title: 'verified_plus_phone_verification'.tr,
+                          subtitle: 'verified_plus_verify_phone'.tr,
+                        ),
+
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
-                      iconPath: "assets/icons/priority_assistance.png",
+                      context: context,
+                      icon: _featureAsset(
+                        'assets/icons/priority_assistance.png',
+                      ),
                       title: "Protection Layer",
                       subtitle: "Extra safety against impersonation",
                     ),
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
-                      iconPath: "assets/icons/service.png",
+                      context: context,
+                      icon: _featureAsset('assets/icons/service.png'),
                       title: "Priority Assistance",
                       subtitle: "Direct access to VIP support",
                     ),
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
-                      iconPath: "assets/icons/trusted_visibility.png",
+                      context: context,
+                      icon: _featureAsset(
+                        'assets/icons/trusted_visibility.png',
+                      ),
                       title: "Trusted Visibility",
                       subtitle: "Higher credibility in the community",
                     ),
@@ -169,9 +186,7 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
               height: 58.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30.r),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFB862E1), Color(0xFF7247EF)],
-                ),
+                gradient: GradientHelper.primaryButton,
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF7247EF).withOpacity(0.3),
@@ -196,12 +211,21 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
     );
   }
 
+  Widget _featureAsset(String path) => Image.asset(
+    path,
+    fit: BoxFit.contain,
+    errorBuilder: (context, error, stackTrace) =>
+        Icon(Icons.verified_user, color: _verificationPurple, size: 20.sp),
+  );
+
   Widget _buildFeatureItem({
-    required String iconPath,
+    required BuildContext context,
+    required Widget icon,
     required String title,
     required String subtitle,
+    VoidCallback? onTap,
   }) {
-    return Row(
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         // Icon Container
@@ -209,19 +233,14 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
           width: 45.w,
           height: 45.w,
           decoration: BoxDecoration(
-            color: const Color(0xFFF8F4FF),
+            color: context.themedColor(
+              const Color(0xFFF8F4FF),
+              AppDarkColors.card,
+            ),
             borderRadius: BorderRadius.circular(12.r),
           ),
           padding: EdgeInsets.all(10.w),
-          child: Image.asset(
-            iconPath,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => Icon(
-              Icons.verified_user,
-              color: const Color(0xFF7B13E2),
-              size: 20.sp,
-            ),
-          ),
+          child: icon,
         ),
         SizedBox(width: 18.w),
         // Text Content
@@ -241,7 +260,10 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
               Text(
                 subtitle,
                 style: TextStyle(
-                  color: const Color(0xFF7A7A7A),
+                  color: context.themedColor(
+                    const Color(0xFF7A7A7A),
+                    AppDarkColors.textSecondary,
+                  ),
                   fontSize: 13.sp,
                 ),
               ),
@@ -250,5 +272,6 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
         ),
       ],
     );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }

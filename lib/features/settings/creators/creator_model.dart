@@ -27,8 +27,8 @@ class CreatorModel {
       profileImage: json['profile_image']?.toString() ?? '',
       isOnline: json['is_online'] == true,
       // Mapping database fields cleanly into UI metrics placeholders
-      netAmount: json['wallet_balance'].toString() ?? "0.0",
-      agentEarnings: json['total_earnings'] ?? "0.0",
+      netAmount: json['wallet_balance']?.toString() ?? "0.0",
+      agentEarnings: json['total_earnings']?.toString() ?? "0.0",
       lastSeen: json['updated_at'] != null ? "Active" : "Offline",
     );
   }

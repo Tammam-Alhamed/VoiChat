@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
@@ -317,11 +318,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
         margin: const EdgeInsets.only(right: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          gradient: active
-              ? const LinearGradient(
-                  colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                )
-              : null,
+          gradient: active ? GradientHelper.primaryButton : null,
           color: active ? null : const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(20),
         ),
@@ -413,7 +410,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
           ),
           Row(
             children: [
-              Image.asset('assets/icons/sm-coin.png', width: 16),
+              Image.asset(AssetsManager.coin, width: 16),
               const SizedBox(width: 6),
               Text(
                 WalletHelper.format(entry.coins),
@@ -597,7 +594,7 @@ class _PodiumSpot extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset('assets/icons/sm-coin.png', width: 14),
+            Image.asset(AssetsManager.coin, width: 14),
             const SizedBox(width: 3),
             Text(
               WalletHelper.format(entry.coins),
@@ -688,7 +685,7 @@ class _RankingRow extends StatelessWidget {
         ),
         Row(
           children: [
-            Image.asset('assets/icons/sm-coin.png', width: 16),
+            Image.asset(AssetsManager.coin, width: 16),
             const SizedBox(width: 6),
             Text(
               WalletHelper.format(entry.coins),

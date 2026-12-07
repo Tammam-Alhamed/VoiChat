@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/utils.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:shoeebapk/features/settings/state/account_setting_provider.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../../core/helpers/toast_helper.dart';
 import '../../core/localization/localization_service.dart';
@@ -105,7 +108,7 @@ class AccountSettingScreen extends StatelessWidget {
           SettingsRow(
             title:
                 "${"linked_device".tr} "
-                "(${Get.find<SessionController>().session!.userDevices.length})",
+                "(${Get.find<SessionController>().session?.linkedDevices.length ?? 0})",
             subtitle: "see_all_devices_desc".tr,
             trailing: const SettingsChevron(),
             titleStyle: const TextStyle(
@@ -121,7 +124,7 @@ class AccountSettingScreen extends StatelessWidget {
             titleStyle: const TextStyle(
               fontSize: 16.0,
             ),
-            onTap: () => showLanguageDialog(context),
+            onTap: () => _showLanguageSheet(context),
           ),
           SettingsRow(
             title: "delete_account".tr,
@@ -160,7 +163,6 @@ class AccountSettingScreen extends StatelessWidget {
   }
 
   void showJoinAgencySheet(BuildContext context) {
-    final TextEditingController agencyController = TextEditingController();
     final accountProvider = context.read<AccountSettingProvider>();
 
     if (accountProvider.isUpdating) {
@@ -168,160 +170,193 @@ class AccountSettingScreen extends StatelessWidget {
       return;
     }
 
-    showModalBottomSheet(
+    var referralCode = '';
+    FocusScope.of(context).unfocus();
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        return Container(
-          height: 420,
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(15),
-              topRight: Radius.circular(15),
-            ),
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(maxHeight: 450),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 20,
                 ),
-              ),
-              Text(
-                "enter_referral_code".tr,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                "referral_code_desc".tr,
-                style: const TextStyle(fontSize: 16, fontFamily: 'Open Sans'),
-              ),
-              const SizedBox(height: 25),
-              TextField(
-                controller: agencyController,
-                decoration: InputDecoration(
-                  hintText: "enter_code".tr,
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF7A7A7A),
-                    fontSize: 18,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: Color(0xFFBBBBBB)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: Color(0xFF7247EF)),
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Consumer<AccountSettingProvider>(
-                builder: (context, provider, _) {
-                  final bool loading = provider.isUpdating;
-                  return SizedBox(
-                    width: double.infinity,
-                    height: 60,
-                    child: ElevatedButton(
-                      onPressed: loading
-                          ? null
-                          : () async {
-                              final String code = agencyController.text.trim();
-                              if (code.isEmpty) {
-                                ToastHelper.showErrorToast(
-                                  message: "enter_valid_referral_code".tr,
-                                );
-                                return;
-                              }
-
-                              final bool success = await accountProvider
-                                  .joinAgency(agentId: code);
-
-                              if (success && sheetContext.mounted) {
-                                Navigator.pop(sheetContext);
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        backgroundColor: Colors.transparent,
-                        disabledBackgroundColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                      ),
-                      child: Ink(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: loading
-                                ? [Colors.grey.shade400, Colors.grey.shade300]
-                                : const [Color(0xFF7247EF), Color(0xFFB862E1)],
-                          ),
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(50),
-                          ),
-                        ),
-                        child: Center(
-                          child: loading
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  "join_agency".tr,
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontFamily: 'Open Sans',
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                          color: Colors.grey.shade300,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                     ),
-                  );
-                },
+                    Text(
+                      "enter_referral_code".tr,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontFamily: 'Open Sans',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "referral_code_desc".tr,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Open Sans',
+                      ),
+                    ),
+                    const SizedBox(height: 25),
+                    TextField(
+                      onChanged: (value) => referralCode = value,
+                      decoration: InputDecoration(
+                        hintText: "enter_code".tr,
+                        hintStyle: const TextStyle(
+                          color: Color(0xFF7A7A7A),
+                          fontSize: 18,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFBBBBBB),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF7247EF),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Consumer<AccountSettingProvider>(
+                      builder: (context, provider, _) {
+                        final bool loading = provider.isUpdating;
+                        return SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: loading
+                                ? null
+                                : () async {
+                                    final code = referralCode.trim();
+                                    if (code.isEmpty) {
+                                      ToastHelper.showErrorToast(
+                                        message: "enter_valid_referral_code".tr,
+                                      );
+                                      return;
+                                    }
+
+                                    final bool success = await accountProvider
+                                        .joinAgency(agentId: code);
+
+                                    if (success &&
+                                        sheetContext.mounted &&
+                                        ModalRoute.of(
+                                              sheetContext,
+                                            )?.isCurrent ==
+                                            true) {
+                                      Navigator.pop(sheetContext);
+                                    }
+                                  },
+                            style: ElevatedButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: Colors.transparent,
+                              disabledBackgroundColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(50),
+                              ),
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 60),
+                              child: Ink(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: loading
+                                      ? GradientHelper.disabledButton
+                                      : GradientHelper.primaryButton,
+                                  borderRadius: const BorderRadius.all(
+                                    Radius.circular(50),
+                                  ),
+                                ),
+                                child: Center(
+                                  heightFactor: 1,
+                                  child: loading
+                                      ? const SizedBox(
+                                          width: 24,
+                                          height: 24,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2.5,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Text(
+                                          "join_agency".tr,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontSize: 20,
+                                            fontFamily: 'Open Sans',
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-              const SizedBox(height: 20),
-            ],
+            ),
           ),
         );
       },
-    ).then((_) {
-      // Dispose only after the sheet has fully closed.
-      agencyController.dispose();
-    });
+    );
   }
 
   void showDeleteAccountSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
+        final buttonTextStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        );
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           decoration: const BoxDecoration(
@@ -399,38 +434,32 @@ class AccountSettingScreen extends StatelessWidget {
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
-                height: 60,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Implement delete account functionality
-                    Navigator.pop(context);
-                    ToastHelper.showInfoToast(
-                      message: "delete_account_coming_soon".tr,
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
-                    ),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: GradientHelper.primaryButton,
+                    borderRadius: BorderRadius.all(Radius.circular(50)),
                   ),
-                  child: Ink(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
+                  child: TextButton(
+                    onPressed: () {
+                      // TODO: Implement delete account functionality
+                      Navigator.pop(context);
+                      ToastHelper.showInfoToast(
+                        message: "delete_account_coming_soon".tr,
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 60),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
                       ),
-                      borderRadius: BorderRadius.all(Radius.circular(50)),
+                      shape: const StadiumBorder(),
+                      textStyle: buttonTextStyle,
                     ),
-                    child: Center(
-                      child: Text(
-                        "confirm_account_deletion".tr,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontFamily: 'Open Sans',
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
+                    child: Text(
+                      "confirm_account_deletion".tr,
+                      textAlign: TextAlign.center,
                     ),
                   ),
                 ),
@@ -438,25 +467,24 @@ class AccountSettingScreen extends StatelessWidget {
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
-                height: 60,
                 child: OutlinedButton(
                   onPressed: () {
                     Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFFBBBBBB)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
+                    foregroundColor: Colors.black,
+                    minimumSize: const Size(0, 60),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
                     ),
+                    side: const BorderSide(color: Color(0xFFBBBBBB)),
+                    shape: const StadiumBorder(),
+                    textStyle: buttonTextStyle,
                   ),
                   child: Text(
                     "cancel".tr,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Open Sans',
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
@@ -470,184 +498,228 @@ class AccountSettingScreen extends StatelessWidget {
     );
   }
 
-  // --- Language Selection Dialog ---
-  void showLanguageDialog(BuildContext context) {
-    final localizationService = LocalizationService();
-    // The 6 languages the app ships with — single source of truth is
-    // LocalizationService, so this list can never drift out of sync with
-    // what's actually registered in GetMaterialApp.
-    final List<String> languages = LocalizationService.languages;
-    String selectedLanguage = localizationService.getLanguage();
-
-    showDialog(
+  Future<void> _showLanguageSheet(BuildContext context) async {
+    final localization = LocalizationService();
+    final language = await showModalBottomSheet<String>(
       context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (dialogContext, setState) {
-            return Dialog(
-              insetPadding: EdgeInsets.symmetric(horizontal: 12),
-              backgroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) =>
+          _LanguagePickerSheet(initialLanguage: localization.getLanguage()),
+    );
+
+    if (language == null || !context.mounted) return;
+    localization.changeLanguage(language);
+    // ToastHelper.showInfoToast(
+    //   message: 'language_set_to'.trParams({'language': language}),
+    // );
+  }
+}
+
+class _LanguagePickerSheet extends StatefulWidget {
+  const _LanguagePickerSheet({required this.initialLanguage});
+
+  final String initialLanguage;
+
+  @override
+  State<_LanguagePickerSheet> createState() => _LanguagePickerSheetState();
+}
+
+class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
+  static const _languages = LocalizationService.languages;
+  late final FixedExtentScrollController _wheel;
+  late int _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    final savedIndex = _languages.indexOf(widget.initialLanguage);
+    _selected = savedIndex >= 0 ? savedIndex : _languages.indexOf('English');
+    _wheel = FixedExtentScrollController(initialItem: _selected);
+  }
+
+  @override
+  void dispose() {
+    _wheel.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rowHeight = math.max(
+      44.0,
+      MediaQuery.textScalerOf(context).scale(20) + 24,
+    );
+    final handleColor = context.themedColor(
+      const Color(0xFFC7C6CB),
+      AppDarkColors.textSecondary,
+    );
+
+    return Material(
+      color: context.shellSurface,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wheelHeight = math.min(
+              rowHeight * 5,
+              math.max(rowHeight * 3, constraints.maxHeight - 196),
+            );
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 13, 16, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: handleColor,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(
+                    'select_language'.tr,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.shellTextPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'choose_preferred_language'.tr,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: context.shellTextSecondary,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  _buildWheel(context, rowHeight, wheelHeight),
+                  const SizedBox(height: 26),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: GradientHelper.primaryButton,
+                        borderRadius: BorderRadius.all(Radius.circular(30)),
+                      ),
+                      child: TextButton(
+                        onPressed: () =>
+                            Navigator.pop(context, _languages[_selected]),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        child: Text('apply'.tr),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWheel(
+    BuildContext context,
+    double rowHeight,
+    double wheelHeight,
+  ) {
+    return SizedBox(
+      height: wheelHeight,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Container(
+                height: rowHeight,
+                decoration: BoxDecoration(
+                  color: context.themedColor(
+                    const Color(0xFFEBE4FA),
+                    AppDarkColors.accent.withValues(alpha: .24),
+                  ),
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "select_language".tr,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Open Sans',
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "choose_preferred_language".tr,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontFamily: 'Open Sans',
-                        color: Color(0xFF7A7A7A),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 320),
-                      child: ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: languages.length,
-                        itemBuilder: (context, index) {
-                          final langName = languages[index];
-                          final bool isSelected = langName == selectedLanguage;
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 5),
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: RadioListTile<String>(
-                              value: langName,
-                              groupValue: selectedLanguage,
-                              activeColor: const Color(0xFF7247EF),
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
-                                langName,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Open Sans',
-                                  fontWeight: isSelected
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
-                              ),
-                              onChanged: (value) {
-                                setState(() => selectedLanguage = value!);
-                              },
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
+              ),
+            ),
+          ),
+          ListWheelScrollView.useDelegate(
+            controller: _wheel,
+            itemExtent: rowHeight,
+            diameterRatio: 12,
+            perspective: .001,
+            physics: const FixedExtentScrollPhysics(),
+            onSelectedItemChanged: (index) => setState(() => _selected = index),
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: _languages.length,
+              builder: (context, index) {
+                final selected = index == _selected;
+                return Semantics(
+                  button: true,
+                  selected: selected,
+                  child: GestureDetector(
+                    onTap: () => _wheel.jumpToItem(index),
+                    behavior: HitTestBehavior.opaque,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 50,
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.pop(dialogContext),
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(
-                                  color: Color(0xFFBBBBBB),
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(50),
-                                ),
-                              ),
-                              child: Text(
-                                "cancel".tr,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Open Sans',
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.black,
+                        if (!selected &&
+                            index + 1 != _selected &&
+                            index < _languages.length - 1)
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: FractionallySizedBox(
+                              widthFactor: .78,
+                              child: Divider(
+                                height: 1,
+                                color: context.shellDivider.withValues(
+                                  alpha: .07,
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SizedBox(
-                            height: 50,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                Navigator.pop(dialogContext);
-
-                                // Actually persist + apply the locale, then
-                                // rebuild the whole app tree via GetX so
-                                // every already-built `.tr` string picks up
-                                // the new language immediately.
-                                localizationService.changeLanguage(
-                                  selectedLanguage,
-                                );
-
-                                ToastHelper.showInfoToast(
-                                  message: "language_set_to".trParams({
-                                    'language': selectedLanguage,
-                                  }),
-                                );
-                              },
-                              style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(50),
-                                ),
-                              ),
-                              child: Ink(
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Color(0xFF7247EF),
-                                      Color(0xFFB862E1),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(50),
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    "apply".tr,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Open Sans',
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                        Center(
+                          child: Text(
+                            _languages[index],
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: selected
+                                  ? context.shellTextPrimary
+                                  : context.shellTextSecondary,
+                              fontSize: 20,
+                              fontWeight: selected
+                                  ? FontWeight.w800
+                                  : FontWeight.w400,
                             ),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -177,6 +177,11 @@ class ServiceHelper {
           code: Constants.invalidResponse,
           errorResponse: 'Page Not Found',
         );
+      case HttpStatus.tooManyRequests:
+        return Failure(
+          code: response.statusCode,
+          errorResponse: 'Too many requests. Try again later.',
+        );
       case 500:
         return Failure(
           code: Constants.invalidResponse,

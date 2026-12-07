@@ -4,8 +4,33 @@ import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/features/profile/profile_screen.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+
+const _profileInfoPadding = EdgeInsets.all(10);
+const _avatarGapFactor = 0.55;
+const _diamondTextScale = 0.86;
+
+({double nameFontSize, double avatarRadius}) _profileCardMetrics(
+  BuildContext context,
+  double cardWidth,
+) {
+  final nameFontSize = (cardWidth * 0.07).clamp(11.0, 14.0).toDouble();
+  final scaledNameFontSize = MediaQuery.textScalerOf(
+    context,
+  ).scale(nameFontSize);
+  final avatarDiameter = (scaledNameFontSize * 2).clamp(24.0, 36.0).toDouble();
+  return (nameFontSize: nameFontSize, avatarRadius: avatarDiameter / 2);
+}
 
 class PremiumGridCard extends StatefulWidget {
+  static const gridPadding = EdgeInsets.all(2);
+  static const gridDelegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    childAspectRatio: 0.6,
+    crossAxisSpacing: 2,
+    mainAxisSpacing: 2,
+  );
+
   final String userId;
   final int index;
   final String bgUrl;
@@ -58,17 +83,10 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final nameFontSize = (constraints.maxWidth * 0.07).clamp(
-          11.0,
-          14.0,
-        ).toDouble();
-        final scaledNameFontSize = MediaQuery.textScalerOf(
+        final (:nameFontSize, :avatarRadius) = _profileCardMetrics(
           context,
-        ).scale(nameFontSize);
-        final avatarDiameter = (scaledNameFontSize * 2)
-            .clamp(24.0, 36.0)
-            .toDouble();
-        final avatarRadius = avatarDiameter / 2;
+          constraints.maxWidth,
+        );
 
         return GestureDetector(
           onTapDown: (_) => setState(() => _isPressed = true),
@@ -124,7 +142,7 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                       left: 0,
                       right: 0,
                       child: Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: _profileInfoPadding,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
@@ -150,9 +168,9 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                   ),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text(
-                                  "LIVE",
-                                  style: TextStyle(
+                                child: Text(
+                                  'live'.tr.toUpperCase(),
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -200,7 +218,9 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                             widget.avatarUrl,
                                           ),
                                         ),
-                                  SizedBox(width: avatarRadius * 0.55),
+                                  SizedBox(
+                                    width: avatarRadius * _avatarGapFactor,
+                                  ),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -229,7 +249,9 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                               widget.diamonds,
                                               style: TextStyle(
                                                 color: const Color(0xFFBBBBBB),
-                                                fontSize: nameFontSize * 0.86,
+                                                fontSize:
+                                                    nameFontSize *
+                                                    _diamondTextScale,
                                               ),
                                             ),
                                           ],
@@ -249,6 +271,91 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+}
+
+/// The loading grid shared by screens that display [PremiumGridCard].
+class PremiumGridSkeleton extends StatelessWidget {
+  const PremiumGridSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeletonizer.zone(
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: PremiumGridCard.gridPadding,
+        gridDelegate: PremiumGridCard.gridDelegate,
+        itemCount: 8,
+        itemBuilder: (context, index) => const _PremiumGridCardSkeleton(),
+      ),
+    );
+  }
+}
+
+class _PremiumGridCardSkeleton extends StatelessWidget {
+  const _PremiumGridCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final (:nameFontSize, :avatarRadius) = _profileCardMetrics(
+          context,
+          constraints.maxWidth,
+        );
+        final textScaler = MediaQuery.textScalerOf(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Expanded(child: Bone(uniRadius: 4)),
+            Padding(
+              padding: _profileInfoPadding,
+              child: Row(
+                children: [
+                  Bone.circle(size: avatarRadius * 2),
+                  SizedBox(width: avatarRadius * _avatarGapFactor),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FractionallySizedBox(
+                          widthFactor: .72,
+                          child: Bone(
+                            height: textScaler.scale(nameFontSize),
+                            uniRadius: 4,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Skeleton.shade(
+                              child: Icon(
+                                Icons.diamond,
+                                size: avatarRadius + 1,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Bone(
+                                width: nameFontSize * 2.4,
+                                height: textScaler.scale(
+                                  nameFontSize * _diamondTextScale,
+                                ),
+                                uniRadius: 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
       },
     );

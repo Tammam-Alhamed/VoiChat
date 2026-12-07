@@ -1,5 +1,6 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/country_helper.dart';
 import '../../../../core/utils/countries.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../app/di/injection_container.dart';
@@ -7,6 +8,7 @@ import '../../../../core/themes/app_dark_colors.dart';
 import '../../../../core/widgets/app_search_field.dart';
 
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../../../session/presentation/controllers/session_controller.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
@@ -190,20 +192,27 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
   }
 
   void _onSearchChanged() {
-    final query = searchController.text.trim();
+    final query = searchController.text.trim().toLowerCase();
     setState(() {
       isSearching = query.isNotEmpty;
       if (isSearching) {
         filteredCountries = allCountries
             .where(
-              (c) => (c['name'] as String).toLowerCase().contains(
-                query.toLowerCase(),
-              ),
+              (c) => _countryName(c).toLowerCase().contains(query) ||
+                  (c['name'] as String).toLowerCase().contains(query) ||
+                  (c['code'] as String).toLowerCase() == query,
             )
             .toList();
       }
     });
   }
+
+  String _countryName(Map<String, dynamic> country) =>
+      CountryHelper.localizedName(
+        country['code'] as String,
+        Get.locale?.languageCode ?? 'en',
+      ) ??
+      country['name'] as String;
 
   void toggleCountry(Map<String, dynamic> country) {
     final bool isCurrentlyChecked = country['isChecked'] as bool;
@@ -212,7 +221,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
     // always stay selected) — block it.
     if (isCurrentlyChecked && selectedCountries.length <= _kMinSelected) {
       ToastHelper.showInfoToast(
-        message: 'Select at least $_kMinSelected country',
+        message: 'select_at_least_one_country'.tr,
       );
       return;
     }
@@ -264,7 +273,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
                   Expanded(
                     child: AppSearchField(
                       controller: searchController,
-                      hintText: "Search country",
+                      hintText: 'search_country_or_code'.tr,
                     ),
                   ),
                 ],
@@ -281,12 +290,12 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
                     // default 2 (see _applyDefaultSelection) instead of a
                     // separate "Suggested" row above it.
                     if (selectedCountries.isNotEmpty) ...[
-                      _buildSectionHeader("Selected"),
+                      _buildSectionHeader('country_filter_selected'.tr),
                       ...selectedCountries.map((c) => _buildCountryItem(c)),
                     ],
 
                     // 2. Recommended Section
-                    _buildSectionHeader("Recommended"),
+                    _buildSectionHeader('country_filter_recommended'.tr),
                     ...allCountries
                         .where(
                           (c) =>
@@ -296,7 +305,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
                         .map((c) => _buildCountryItem(c)),
 
                     // 3. All Countries Section
-                    _buildSectionHeader("All Countries"),
+                    _buildSectionHeader('country_filter_all'.tr),
                     ...allCountries
                         .where(
                           (c) =>
@@ -308,12 +317,12 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
                     // Search results
                     ...filteredCountries.map((c) => _buildCountryItem(c)),
                     if (filteredCountries.isEmpty)
-                      const Center(
+                      Center(
                         child: Padding(
-                          padding: EdgeInsets.all(32.0),
+                          padding: const EdgeInsets.all(32.0),
                           child: Text(
-                            'No countries found',
-                            style: TextStyle(color: Colors.grey),
+                            'no_results_found'.tr,
+                            style: const TextStyle(color: Colors.grey),
                           ),
                         ),
                       ),
@@ -357,16 +366,12 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
           width: double.infinity,
           height: 55,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF8B3EE8), Color(0xFFC769EE)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
+            gradient: GradientHelper.primaryButton,
             borderRadius: BorderRadius.circular(30),
           ),
           child: Center(
             child: Text(
-              selectedCountries.isEmpty ? "Clear Filter" : "Apply",
+              (selectedCountries.isEmpty ? 'clear_filter' : 'apply').tr,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
@@ -414,7 +419,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                country['name'] as String,
+                _countryName(country),
                 style: TextStyle(
                   fontSize: 16,
                   color: context.shellTextPrimary,

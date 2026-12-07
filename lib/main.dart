@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'core/helpers/navigation_service.dart';
@@ -52,6 +53,7 @@ Future<void> initializeFirebase() async {
 Future<void> initialize() async {
   await di.init();
   await GetStorage.init();
+  await initializeDateFormatting();
   await initializeFirebase();
 }
 
@@ -82,6 +84,7 @@ void main() async {
             locale: LocalizationService.initLanguage(),
             fallbackLocale: LocalizationService.fallbackLocale,
             translations: LocalizationService(),
+            textDirection: TextDirection.ltr,
             navigatorKey: NavigationService.navigatorKey,
             theme: LightThemeService.lightTheme,
             darkTheme: DarkThemeService.darkTheme,

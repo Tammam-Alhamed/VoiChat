@@ -1,0 +1,249 @@
+[
+  {
+    "title": "1. Account e profilo",
+    "items": [
+      {
+        "question": "D1. Come creo un account VoiChat?",
+        "answer": "Puoi registrarti con il tuo indirizzo e-mail o numero di telefono. La registrazione tramite telefono richiede un codice di verifica monouso (OTP). La registrazione tramite e-mail non richiede il codice al momento della creazione dell’account."
+      },
+      {
+        "question": "D2. Quali informazioni devo fornire per registrarmi e qual è l’età minima?",
+        "answer": "Devi avere almeno 18 anni per usare VoiChat. Durante la registrazione ti verrà chiesto di indicare il tuo nome e la tua età."
+      },
+      {
+        "question": "D3. Posso cambiare il mio indirizzo e-mail o il mio numero di telefono?",
+        "answer": "Non puoi cambiare un indirizzo e-mail già collegato. Puoi cambiare il tuo numero di telefono nelle impostazioni dell’app dopo la verifica richiesta."
+      },
+      {
+        "question": "D4. Come recupero il mio account dopo aver reinstallato VoiChat?",
+        "answer": "Seleziona Continua con e-mail, inserisci l’indirizzo collegato al tuo account e verifica il codice inviato a quell’indirizzo. Reinstallare l’app non elimina automaticamente il tuo account."
+      },
+      {
+        "question": "D5. Cosa faccio se perdo l’accesso all’indirizzo e-mail o al numero di telefono collegato al mio account?",
+        "answer": "Chiedi aiuto tramite la Chat di assistenza. Potremmo chiederti alcune informazioni per verificare che l’account ti appartenga. Il recupero dell’account non è garantito."
+      },
+      {
+        "question": "D6. Come cambio la mia foto del profilo?",
+        "answer": "Vai al tuo profilo e seleziona Modifica profilo. Puoi scattare una foto con la fotocamera o sceglierne una dalla galleria del dispositivo."
+      },
+      {
+        "question": "D7. Come pubblico o elimino un post?",
+        "answer": "Vai al tuo profilo e seleziona Aggiungi post per pubblicare una foto o un video. Puoi eliminare i tuoi post dal profilo."
+      },
+      {
+        "question": "D8. Chi può vedere i miei post?",
+        "answer": "I tuoi post sono visibili agli utenti di VoiChat."
+      },
+      {
+        "question": "D9. Posso cambiare nome, genere o età?",
+        "answer": "Puoi cambiare nome e genere in Modifica profilo. Puoi aggiornare l’età una volta ogni sei mesi."
+      }
+    ]
+  },
+  {
+    "title": "2. Monete e pagamenti",
+    "items": [
+      {
+        "question": "D1. Come acquisto le monete?",
+        "answer": "Apri Impostazioni o tocca l’icona (+) accanto al saldo delle monete per accedere al Centro ricariche. Scegli un pacchetto di monete e completa il pagamento."
+      },
+      {
+        "question": "D2. A cosa servono le monete?",
+        "answer": "Puoi usare le monete per effettuare videochiamate private e inviare regali durante le dirette."
+      },
+      {
+        "question": "D3. Posso trasferire monete direttamente a un altro utente?",
+        "answer": "No. L’app non supporta il trasferimento diretto di monete tra account."
+      },
+      {
+        "question": "D4. Cosa faccio se ho pagato le monete ma non le ho ricevute?",
+        "answer": "Contatta la Chat di assistenza e indica l’ID della transazione o dell’ordine, la piattaforma di pagamento e i dettagli pertinenti dell’acquisto. Non condividere mai la password o i codici di verifica."
+      },
+      {
+        "question": "D5. Posso ottenere un rimborso per un acquisto di monete?",
+        "answer": "La possibilità di ricevere un rimborso dipende dalla legge applicabile e dalle politiche dello store di app o del fornitore di pagamento interessato."
+      },
+      {
+        "question": "D6. Come guadagnano i creator con i regali?",
+        "answer": "I creator ricevono diamanti dai regali inviati dagli utenti. I diamanti contribuiscono ai guadagni che soddisfano i requisiti per il prelievo."
+      },
+      {
+        "question": "D7. Quali sono i requisiti per il prelievo e come possono i creator ritirare i loro guadagni?",
+        "answer": "Le condizioni possono includere una soglia minima di guadagno e altri requisiti di idoneità. Apri il Portafoglio o la sezione dei prelievi per vedere le condizioni in vigore e i metodi disponibili."
+      },
+      {
+        "question": "D8. Qual è la differenza tra monete e diamanti?",
+        "answer": "Le monete servono per le videochiamate private e i regali. I creator guadagnano diamanti con i regali ricevuti. I diamanti contribuiscono ai guadagni che soddisfano i requisiti per il prelievo."
+      }
+    ]
+  },
+  {
+    "title": "3. Abbonamenti e verifica",
+    "items": [
+      {
+        "question": "D1. Cos’è l’abbonamento SVIP?",
+        "answer": "SVIP è un abbonamento a pagamento che offre funzionalità aggiuntive. Puoi consultare i vantaggi disponibili nella sezione degli abbonamenti di VoiChat."
+      },
+      {
+        "question": "D2. L’abbonamento SVIP si rinnova automaticamente? Come lo annullo?",
+        "answer": "L’abbonamento SVIP si rinnova automaticamente salvo disdetta, secondo le condizioni applicabili. Annullalo dalla piattaforma su cui l’hai acquistato: dalle impostazioni degli abbonamenti di Google Play o Apple, oppure dalle impostazioni dell’account o dell’abbonamento sul sito di VoiChat."
+      },
+      {
+        "question": "D3. Cosa succede se annullo SVIP o se il mio abbonamento scade?",
+        "answer": "I vantaggi restano attivi fino alla fine del periodo già pagato. In seguito non avrai più accesso ai vantaggi che richiedono un abbonamento SVIP attivo."
+      },
+      {
+        "question": "D4. Cosa faccio se ho pagato SVIP ma i vantaggi non sono attivi?",
+        "answer": "Contatta la Chat di assistenza e fornisci i dettagli dell’acquisto o della transazione."
+      },
+      {
+        "question": "D5. Posso usare nell’app un abbonamento SVIP acquistato sul sito?",
+        "answer": "Sì. Accedi all’app con lo stesso account VoiChat associato all’acquisto sul sito. Se non vedi l’abbonamento, contatta la Chat di assistenza."
+      },
+      {
+        "question": "D6. Come ottengo il badge VIP e quanto dura?",
+        "answer": "Il badge VIP si attiva quando ricarichi le monete, indipendentemente dall’importo. Rimane attivo per un mese e compare quando interagisci durante le dirette. VIP si attiva con una ricarica di monete, mentre SVIP è un abbonamento a pagamento."
+      },
+      {
+        "question": "D7. Come attivo Purple Verified+?",
+        "answer": "Apri la pagina Purple Verified+ nell’app, verifica il tuo numero di telefono con il codice ricevuto e abbonati usando le monete. Non è necessario inviare una domanda separata."
+      },
+      {
+        "question": "D8. Purple Verified+ è gratuito o permanente?",
+        "answer": "No. Purple Verified+ è una funzionalità a pagamento mensile. Consulta la sua pagina nell’app per conoscere il costo attuale in monete e i dettagli dell’abbonamento. Alla scadenza perdi lo stato di verifica, a meno che non rinnovi l’abbonamento."
+      }
+    ]
+  },
+  {
+    "title": "4. Chat private, chiamate e dirette",
+    "items": [
+      {
+        "question": "D1. Come invio un messaggio privato e cosa succede quando viene accettato?",
+        "answer": "Invia una richiesta di messaggio all’utente. La persona deve accettarla prima che si apra la conversazione privata. Dopo l’accettazione, potete scambiarvi i tipi di messaggi supportati senza richiedere l’approvazione per ogni messaggio."
+      },
+      {
+        "question": "D2. Gli abbonati SVIP hanno la priorità per le richieste di messaggio?",
+        "answer": "Sì. Gli abbonati SVIP hanno la priorità per le richieste di messaggio privato secondo i vantaggi dell’abbonamento disponibili in VoiChat."
+      },
+      {
+        "question": "D3. Come effettuo una videochiamata privata?",
+        "answer": "Apri il profilo dell’altro utente o la conversazione e seleziona l’opzione di videochiamata. Devi avere abbastanza monete per chiamare. Non serve un abbonamento SVIP."
+      },
+      {
+        "question": "D4. Inviare un regalo garantisce una videochiamata gratuita?",
+        "answer": "No. Inviare un regalo può darti accesso a una videochiamata gratuita per un periodo limitato, ma la chiamata deve essere avviata dal creator. Il regalo non garantisce che la chiamata avrà luogo."
+      },
+      {
+        "question": "D5. Posso valutare una videochiamata dopo la sua conclusione?",
+        "answer": "Sì. Usa l’opzione di valutazione disponibile alla fine della chiamata."
+      },
+      {
+        "question": "D6. Chi può avviare una diretta e come si fa?",
+        "answer": "Solo i creator idonei possono avviare una diretta. Possono toccare il pulsante della diretta, seguire i passaggi di configurazione e selezionare Avvia diretta."
+      },
+      {
+        "question": "D7. Come guardo le dirette e trovo utenti per paese?",
+        "answer": "Puoi scoprire le dirette nelle sezioni Home o Dirette e vedere gli utenti connessi nella sezione Online. Usa il filtro per paese per trovare dirette o utenti online di un paese specifico."
+      },
+      {
+        "question": "D8. Come invio un regalo durante una diretta?",
+        "answer": "Tocca l’icona dei regali, scegli un regalo e invialo usando le monete disponibili."
+      },
+      {
+        "question": "D9. Posso fare una videochiamata con un creator durante una diretta?",
+        "answer": "La videochiamata può essere disponibile se l’opzione di chiamata è visibile durante la diretta del creator. La disponibilità dipende dal creator e dalle opzioni mostrate nell’app."
+      },
+      {
+        "question": "D10. Posso condividere una diretta?",
+        "answer": "Usa l’opzione di condivisione quando è disponibile per quella diretta."
+      }
+    ]
+  },
+  {
+    "title": "5. Sicurezza e privacy",
+    "items": [
+      {
+        "question": "D1. Come blocco o sblocco un utente?",
+        "answer": "Apri il profilo dell’utente, tocca il menu e seleziona Blocca utente. Per sbloccarlo, vai in Impostazioni → Privacy → Utenti bloccati, seleziona l’utente e tocca Sblocca."
+      },
+      {
+        "question": "D2. Cosa succede quando blocco un utente?",
+        "answer": "Il blocco impedisce a entrambi gli utenti di vedersi o comunicare tramite VoiChat."
+      },
+      {
+        "question": "D3. Come segnalo un utente o una diretta?",
+        "answer": "Per segnalare un utente, apri il suo profilo, tocca il menu e seleziona Segnala utente. Per segnalare una diretta, apri il profilo del creator dalla diretta, seleziona Segnala e segui le istruzioni."
+      },
+      {
+        "question": "D4. Cosa succede dopo aver segnalato un utente?",
+        "answer": "VoiChat esamina le segnalazioni. Se viene confermata una violazione, possono essere adottate misure adeguate secondo le regole e le politiche della piattaforma."
+      },
+      {
+        "question": "D5. Posso nascondere il mio paese o il mio ultimo accesso?",
+        "answer": "Sì. Puoi gestire le opzioni Nascondi paese e Ultimo accesso nelle impostazioni di Privacy. Ciascuna funzione richiede un abbonamento mensile SVIP."
+      },
+      {
+        "question": "D6. Posso decidere chi vede la mia spesa totale?",
+        "answer": "Sì. Puoi gestire la visibilità della tua spesa totale nelle impostazioni di Privacy."
+      },
+      {
+        "question": "D7. Cosa faccio se il mio account è stato limitato o bloccato per errore?",
+        "answer": "Contatta la Chat di assistenza, spiega la situazione e fornisci i dettagli pertinenti o eventuali screenshot. Il tuo caso potrà essere esaminato. La limitazione potrebbe restare in vigore dopo la verifica."
+      }
+    ]
+  },
+  {
+    "title": "6. Impostazioni e problemi tecnici",
+    "items": [
+      {
+        "question": "D1. Cosa faccio se i messaggi privati, le videochiamate o le dirette non funzionano?",
+        "answer": "Controlla la connessione a Internet e riprova. Se il problema persiste, contatta la Chat di assistenza."
+      },
+      {
+        "question": "D2. Come gestisco le notifiche delle dirette?",
+        "answer": "Vai in Impostazioni → Notifiche → Notifica diretta per gestire le notifiche relative alle dirette."
+      },
+      {
+        "question": "D3. Come attivo o disattivo suoni e vibrazioni nell’app?",
+        "answer": "Vai in Impostazioni → Notifiche e modifica le opzioni Suono nell’app o Vibrazioni nell’app."
+      },
+      {
+        "question": "D4. Come cambio la lingua dell’app?",
+        "answer": "Vai in Impostazioni → Account → Impostazioni lingua e scegli una lingua disponibile."
+      },
+      {
+        "question": "D5. Come vedo i dispositivi collegati al mio account?",
+        "answer": "Vai in Impostazioni → Account → Dispositivo collegato per visualizzarli."
+      },
+      {
+        "question": "D6. Come elimino il mio account VoiChat?",
+        "answer": "Vai in Impostazioni → Account → Elimina account. Segui i passaggi di conferma e leggi l’avviso di eliminazione prima di confermare."
+      },
+      {
+        "question": "D7. Posso recuperare il mio account dopo averne richiesto l’eliminazione?",
+        "answer": "Potrebbe esserci un periodo in cui puoi recuperare l’account. Durante la procedura di eliminazione l’app mostra la durata di questo periodo e le condizioni di riattivazione. Controlla queste informazioni prima di confermare."
+      }
+    ]
+  },
+  {
+    "title": "7. Creator e agenzie",
+    "items": [
+      {
+        "question": "D1. Come entro in un’agenzia su VoiChat?",
+        "answer": "Se sei una creator idonea e hai un codice di invito valido di sei caratteri, vai in Impostazioni → Account → Unisciti a un’agenzia. Inserisci il codice e segui le istruzioni."
+      },
+      {
+        "question": "D2. Chi può entrare in un’agenzia?",
+        "answer": "L’opzione per entrare in un’agenzia è disponibile per le creator che soddisfano i requisiti di VoiChat."
+      },
+      {
+        "question": "D3. Come trovo un’agenzia o un agente?",
+        "answer": "Contatta il team di assistenza di VoiChat tramite la Chat di assistenza per ricevere indicazioni."
+      },
+      {
+        "question": "D4. Come divento un agente VoiChat?",
+        "answer": "Contatta la Chat di assistenza per conoscere i requisiti di idoneità e la procedura di candidatura. L’accettazione dipende dai requisiti di VoiChat."
+      }
+    ]
+  }
+]

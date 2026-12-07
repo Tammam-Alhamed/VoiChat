@@ -19,7 +19,10 @@ class BlockedUsersProvider extends ChangeNotifier {
   int _currentPage = 1;
   final int _limit = 15;
   bool _hasMore = true;
+  int _listGeneration = 0;
   bool isLoadMoreLoading = false;
+
+  bool get hasMore => pageState == PageState.loaded && _hasMore;
 
   // لودر خاص بعملية إلغاء الحظر لكل مستخدم على حدة (Map مشان ما يلفوا كلهم)
   final Map<String, bool> unblockLoaders = {};
@@ -28,6 +31,7 @@ class BlockedUsersProvider extends ChangeNotifier {
     : _serviceHelper = serviceHelper;
 
   void reset() {
+    _listGeneration++;
     blockedUsers.clear();
     pageState = PageState.loading;
     error = null;
@@ -40,12 +44,14 @@ class BlockedUsersProvider extends ChangeNotifier {
   /// جلب قائمة المحظورين (الصفحة الأولى)
   Future<void> fetchBlockedUsers() async {
     reset();
+    final generation = _listGeneration;
     notifyListeners();
 
     ApiStatus response = await _serviceHelper.getHelper(
       target: "/v1/users/blocked?page=$_currentPage&limit=$_limit",
       token: "provider",
     );
+    if (generation != _listGeneration) return;
 
     if (response is Success) {
       final decodedData = jsonDecode(response.data);
@@ -71,20 +77,20 @@ class BlockedUsersProvider extends ChangeNotifier {
   }
 
   /// جلب المزيد من البيانات عند السحب لأسفل (Load More)
-  Future<void> loadMoreBlockedUsers() async {
-    if (isLoadMoreLoading || !_hasMore) return;
+  Future<bool> loadMoreBlockedUsers() async {
+    if (isLoadMoreLoading || !hasMore) return false;
 
+    final generation = _listGeneration;
+    final nextPage = _currentPage + 1;
     isLoadMoreLoading = true;
     notifyListeners();
 
-    _currentPage++;
-
-    ApiStatus response = await _serviceHelper.getHelper(
-      target: "/v1/users/blocked?page=$_currentPage&limit=$_limit",
-      token: "provider",
-    );
-
-    if (response is Success) {
+    try {
+      final response = await _serviceHelper.getHelper(
+        target: "/v1/users/blocked?page=$nextPage&limit=$_limit",
+        token: "provider",
+      );
+      if (generation != _listGeneration || response is! Success) return false;
       final decodedData = jsonDecode(response.data);
       final List<dynamic> dataList = decodedData['data'] ?? [];
 
@@ -92,19 +98,19 @@ class BlockedUsersProvider extends ChangeNotifier {
           .map((json) => BlockedUser.fromJson(json))
           .toList();
 
-      if (newUsers.isEmpty) {
-        _hasMore = false;
-      } else {
-        blockedUsers.addAll(newUsers);
-        int total = decodedData['total'] ?? 0;
-        _hasMore = blockedUsers.length < total;
+      final int total = decodedData['total'] ?? 0;
+      _currentPage = nextPage;
+      blockedUsers.addAll(newUsers);
+      _hasMore = newUsers.isNotEmpty && blockedUsers.length < total;
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      if (generation == _listGeneration) {
+        isLoadMoreLoading = false;
+        notifyListeners();
       }
-    } else if (response is Failure) {
-      _currentPage--; // تراجع عن زيادة الصفحة إذا فشل الطلب
     }
-
-    isLoadMoreLoading = false;
-    notifyListeners();
   }
 
   /// إلغاء حظر مستخدم

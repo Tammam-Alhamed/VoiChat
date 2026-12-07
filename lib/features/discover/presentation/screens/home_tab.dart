@@ -13,13 +13,16 @@ import '../../../home/presentation/controllers/navigation_controller.dart';
 import '../widgets/home_tab_content.dart';
 import '../../../../core/widgets/sliver_app_bar_delegate.dart';
 import '../../../../core/themes/app_dark_colors.dart';
+import '../../../../core/themes/gradient_helper.dart';
 
 import '../../../session/presentation/controllers/session_controller.dart';
 import '../controllers/discover_controller.dart';
 import '../../../live/presentation/controllers/live_entry_controller.dart';
 
 class HomeTab extends StatefulWidget {
-  const HomeTab({super.key});
+  const HomeTab({super.key, this.onTabChanged});
+
+  final VoidCallback? onTabChanged;
 
   @override
   HomeTabState createState() => HomeTabState();
@@ -28,7 +31,12 @@ class HomeTab extends StatefulWidget {
 class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
   int index = 0;
 
-  final List<String> _tabs = ["Home", "Live", "Online", "Country"];
+  static const _tabs = {
+    'Home': 'home',
+    'Live': 'live',
+    'Online': 'online',
+    'Country': 'country',
+  };
 
   late final TabController _tabController;
   final GlobalKey<RefreshIndicatorState> _homeRefreshKey =
@@ -59,21 +67,20 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
     _tabController = TabController(length: _tabs.length, vsync: this);
 
     _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        setState(() {
-          index = _tabController.index;
-        });
+      final selectedIndex = _tabController.index;
+      if (index == selectedIndex) return;
+      index = selectedIndex;
+      widget.onTabChanged?.call();
 
-        // Each sub-tab loads its own data the first time it's opened
-        // (guarded by TabStatus.idle), instead of all four firing at once.
-        Get.find<DiscoverController>().fetchTabIfIdle(_tabs[index]);
-      }
+      // Start the first request as soon as the tab is selected.
+      Get.find<DiscoverController>().fetchTabIfIdle(_tabs.keys.elementAt(index));
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       // Only load the tab that's actually visible on entry;
       // the rest load lazily as the user switches to them.
-      Get.find<DiscoverController>().fetchTabIfIdle(_tabs[index]);
+      Get.find<DiscoverController>().fetchTabIfIdle(_tabs.keys.elementAt(index));
     });
   }
 
@@ -104,7 +111,10 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
             // otherwise opens the pre-live setup screen (goal, filters,
             // share) — the broadcast only starts from its Go Live button.
             onTap: () => Get.find<LiveEntryController>().openGoLive(),
-            child: SvgPicture.asset(AssetsManager.liveVideoButton),
+            child: SvgPicture.asset(
+              AssetsManager.liveVideoButton,
+              colorMapper: const _LiveButtonColorMapper(),
+            ),
           ),
 
           backgroundColor: context.shellBackground,
@@ -164,7 +174,7 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                                         width: 28,
                                         height: 28,
                                         child: Image.asset(
-                                          "assets/moke/coin.png",
+                                          AssetsManager.coin,
                                           fit: BoxFit.cover,
                                         ),
                                       ),
@@ -301,7 +311,15 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                               Colors.transparent,
                             ),
 
-                            tabs: _tabs.map((t) => Tab(text: t)).toList(),
+                            tabs: [
+                              for (final label in _tabs.values)
+                                Tab(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(label.tr, maxLines: 1),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ),
@@ -348,5 +366,27 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
       // filter or just went back.
       viewModel.setCountryFilter(countryCode);
     });
+  }
+}
+
+class _LiveButtonColorMapper extends ColorMapper {
+  const _LiveButtonColorMapper();
+
+  @override
+  Color substitute(
+    String? id,
+    String elementName,
+    String attributeName,
+    Color color,
+  ) {
+    final colors = GradientHelper.primaryButton.colors;
+    if (attributeName == 'stop-color') {
+      if (id == 'button-gradient-start') return colors.first;
+      if (id == 'button-gradient-end') return colors.last;
+    }
+    if (id == 'camera-detail' && attributeName == 'fill') {
+      return Color.lerp(colors.first, colors.last, 0.4)!;
+    }
+    return color;
   }
 }

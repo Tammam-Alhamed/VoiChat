@@ -111,7 +111,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
           child: AppSearchField(
             controller: _searchController,
             autofocus: true,
-            hintText: "Search by ID",
+            hintText: 'search_by_id'.tr,
             textInputAction: TextInputAction.search,
             onSubmitted: _performSearch,
             suffixIcon: _showClearIcon
@@ -148,7 +148,8 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
             Icon(Icons.search_rounded, size: 80, color: Colors.grey.shade300),
             const SizedBox(height: 16),
             Text(
-              "Search users by their 8-digit unique ID",
+              'search_by_id_description'.tr,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
                 color: Colors.grey.shade500,
@@ -172,7 +173,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              "Oops, no results found",
+              'no_results_found'.tr,
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w500,

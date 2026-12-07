@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../../../show_next_dialog.dart';
 import '../../../core/themes/app_dark_colors.dart';
@@ -117,7 +119,7 @@ class SVIPMembershipScreen extends StatelessWidget {
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
-                          iconPath: "assets/icons/monthly_coins.png",
+                          iconPath: AssetsManager.coin,
                           title: "Monthly Coins Bonus",
                           description: "Receive 1,500 bonus coins every month.",
                         ),
@@ -188,9 +190,7 @@ class SVIPMembershipScreen extends StatelessWidget {
               height: 58.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(50.r),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                ),
+                gradient: GradientHelper.primaryButton,
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF7247EF).withOpacity(0.3),

@@ -3,17 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
-import 'package:shoeebapk/core/country_helper.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import 'package:shoeebapk/core/widgets/app_state_view.dart';
 import 'package:shoeebapk/features/settings/account_center_screen.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../../../../../testlivekit/test_livekit_screen.dart';
 import '../../../shared/widgets/add_photo_or_video_sheet.dart';
 import '../viewmodel/profile_tab_viewmodel.dart';
 
 import '../../../../follow/following_followers.dart';
+import '../../../../profile/profile_location_label.dart';
 import '../../../../../core/themes/app_dark_colors.dart';
 import 'state_item.dart';
 
@@ -42,16 +43,6 @@ class ProfileLoadedContent extends StatelessWidget {
     required this.onEditPhotoTap,
     required this.onPostLongPress,
   });
-  int calculateAge(DateTime birthDate) {
-    final today = DateTime.now();
-    int age = today.year - birthDate.year;
-    if (today.month < birthDate.month ||
-        (today.month == birthDate.month && today.day < birthDate.day)) {
-      age--;
-    }
-    return age;
-  }
-
   String _formatNumber(int num) {
     if (num >= 1000000) {
       return '${(num / 1000000).toStringAsFixed(1)} M';
@@ -78,28 +69,34 @@ class ProfileLoadedContent extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      StatItem(
-                        number: WalletHelper.format(
-                          provider.profile!.data!.totalEarnings,
-                        ),
-                        label: "Earned",
-                      ),
-                      InkWell(
-                        onTap: () => Get.to(FollowingScreen()),
+                      Flexible(
                         child: StatItem(
-                          number: _formatNumber(
-                            provider.profile!.data!.followersCount,
+                          number: WalletHelper.format(
+                            provider.profile!.data!.totalEarnings,
                           ),
-                          label: "Followers",
+                          label: 'profile_earned'.tr,
                         ),
                       ),
-                      InkWell(
-                        onTap: () => Get.to(FollowingScreen()),
-                        child: StatItem(
-                          number: _formatNumber(
-                            provider.profile!.data!.followingCount,
+                      Flexible(
+                        child: InkWell(
+                          onTap: () => Get.to(FollowingScreen()),
+                          child: StatItem(
+                            number: _formatNumber(
+                              provider.profile!.data!.followersCount,
+                            ),
+                            label: 'followers'.tr,
                           ),
-                          label: "Following",
+                        ),
+                      ),
+                      Flexible(
+                        child: InkWell(
+                          onTap: () => Get.to(FollowingScreen()),
+                          child: StatItem(
+                            number: _formatNumber(
+                              provider.profile!.data!.followingCount,
+                            ),
+                            label: 'following'.tr,
+                          ),
                         ),
                       ),
                     ],
@@ -134,7 +131,9 @@ class ProfileLoadedContent extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            'ID: ${provider.profile!.data!.profileId}',
+            'profile_id_label'.trParams({
+              'id': '${provider.profile!.data!.profileId}',
+            }),
             style: const TextStyle(
               color: Color(0xFF7A7A7A),
               fontSize: 18,
@@ -161,7 +160,7 @@ class ProfileLoadedContent extends StatelessWidget {
           const SizedBox(width: 18),
           SvgPicture.asset(
             AssetsManager.share,
-            semanticsLabel: 'share',
+            semanticsLabel: 'share'.tr,
             width: 20,
             height: 20,
             colorFilter: context.isAppDarkMode
@@ -173,7 +172,7 @@ class ProfileLoadedContent extends StatelessWidget {
             onTap: () => Get.to(() => const AccountCenterScreen()),
             child: SvgPicture.asset(
               AssetsManager.setting,
-              semanticsLabel: 'setting',
+              semanticsLabel: 'settings'.tr,
               width: 20,
               height: 20,
               colorFilter: context.isAppDarkMode
@@ -230,7 +229,7 @@ class ProfileLoadedContent extends StatelessWidget {
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xff872EDF),
+                            color: Color(0xD32B2B2B),
                           ),
                           child: const Icon(
                             Icons.add,
@@ -280,11 +279,16 @@ class ProfileLoadedContent extends StatelessWidget {
                           child: Image.asset("assets/icons/location.png"),
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          "${CountryHelper.getCountryNameFromCountryCode(provider.profile!.data!.country!)}, ${provider.profile!.data!.birthdate == null ? "Unknown" : calculateAge(DateTime.parse(provider.profile!.data!.birthdate!))} y.o.",
-                          style: const TextStyle(
-                            color: Color(0xFF7A7A7A),
-                            fontSize: 14,
+                        Flexible(
+                          child: Text(
+                            profileLocationLabel(
+                              provider.profile!.data!.country,
+                              provider.profile!.data!.birthdate,
+                            ),
+                            style: const TextStyle(
+                              color: Color(0xFF7A7A7A),
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                       ],
@@ -303,7 +307,7 @@ class ProfileLoadedContent extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Text(
-        provider.profile!.data!.bio ?? "This person hasn’t added a bio yet.",
+        provider.profile!.data!.bio ?? 'profile_no_bio'.tr,
         style: TextStyle(
           color: context.shellTextPrimary,
           fontSize: 14,
@@ -320,19 +324,22 @@ class ProfileLoadedContent extends StatelessWidget {
         child: Container(
           width: 235,
           height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-            ),
+            gradient: GradientHelper.primaryButton,
             borderRadius: BorderRadius.circular(50),
           ),
           alignment: Alignment.center,
-          child: const Text(
-            'Add Post',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'profile_add_post'.tr,
+              maxLines: 1,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),
@@ -356,7 +363,7 @@ class ProfileLoadedContent extends StatelessWidget {
 
   Widget _buildTabItem({required String iconPath, required int index}) {
     final isSelected = selectedTabIndex == index;
-    const activeColor = Color(0xFF7247EF);
+    const activeColor = Color(0xFF222222);
     const inactiveColor = Colors.grey;
 
     return GestureDetector(
@@ -387,9 +394,7 @@ class ProfileLoadedContent extends StatelessWidget {
   Widget _buildPhotosGrid(BuildContext context) {
     final posts = provider.posts;
     if (posts.isEmpty) {
-      return AppStateView.illustratedEmpty(
-        icon: Icons.image_outlined,
-        iconAsset: 'assets/icons/empty_photo.svg',
+      return AppStateView.centeredEmpty(
         title: 'no_photos_yet'.tr,
         message: 'photos_will_appear_here'.tr,
       );
@@ -437,9 +442,7 @@ class ProfileLoadedContent extends StatelessWidget {
   }
 
   Widget _buildNoVideosPlaceholder() {
-    return AppStateView.illustratedEmpty(
-      icon: Icons.video_camera_back_outlined,
-      iconAsset: 'assets/icons/empty_video.svg',
+    return AppStateView.centeredEmpty(
       title: 'no_videos_yet'.tr,
       message: 'videos_will_appear_here'.tr,
     );

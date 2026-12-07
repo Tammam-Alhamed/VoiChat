@@ -427,12 +427,6 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SvgPicture.asset(
-              'assets/icons/support_headset.svg',
-              width: 72,
-              height: 72,
-            ),
-            const SizedBox(height: 12),
             Text(
               'contact_support'.tr,
               textAlign: TextAlign.center,

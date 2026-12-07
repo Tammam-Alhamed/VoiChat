@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../features/session/presentation/controllers/session_controller.dart';
 
@@ -263,9 +264,7 @@ class TopViewersSheet extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              gradient: const LinearGradient(
-                colors: [Color(0xff7247EF), Color(0xffB862E1)],
-              ),
+              gradient: GradientHelper.primaryButton,
             ),
             child: const Text(
               "Send Gift",

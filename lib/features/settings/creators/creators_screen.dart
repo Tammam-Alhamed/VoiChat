@@ -25,7 +25,10 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ManageCreatorsProvider>().fetchCreators();
+      if (!mounted) return;
+      final provider = context.read<ManageCreatorsProvider>();
+      provider.searchCreatorsLocally(_searchController.text);
+      provider.fetchCreators();
     });
   }
 
@@ -158,6 +161,9 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
   // Material 3 Creator Card
   // ==========================================
   Widget _buildCreatorCard(CreatorModel creator) {
+    final shortId = creator.id.length > 6
+        ? creator.id.substring(0, 6)
+        : creator.id;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -225,7 +231,7 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'ID: ${creator.profileId.isNotEmpty ? creator.profileId : creator.id.substring(0, 6)}',
+                        'ID: ${creator.profileId.isNotEmpty ? creator.profileId : shortId}',
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 12,

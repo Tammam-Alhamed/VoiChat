@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
 import 'package:shoeebapk/core/extentions.dart';
 
@@ -69,10 +68,10 @@ class _FollowTabState extends State<FollowTab>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Followings").fs22.bold,
+          Text('following'.tr).fs22.bold,
           const SizedBox(height: 8),
           AppSearchField(
-            hintText: "Search following...",
+            hintText: 'search_following'.tr,
             onChanged: (v) => setState(() => searchQuery = v),
           ),
           const SizedBox(height: 8),
@@ -112,9 +111,7 @@ class _FollowTabState extends State<FollowTab>
                 children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: AppStateView.illustratedEmpty(
-                      icon: Icons.people_outline_rounded,
-                      iconAsset: 'assets/icons/empty_followings.svg',
+                    child: AppStateView.centeredEmpty(
                       title: searchQuery.isEmpty
                           ? 'no_followings_yet'.tr
                           : 'no_results_found'.tr,
@@ -127,15 +124,11 @@ class _FollowTabState extends State<FollowTab>
           );
         }
 
-        // 3. Loading (Skeletonizer) & 4. Loaded States
-        final isLoading = provider.pageState == PageState.loading;
-
-        return Skeletonizer(
-          enabled: isLoading,
-          child: RefreshIndicator(
-            onRefresh: () => provider.getUserFollowings(),
-            child: _buildGrid(isLoading ? _dummyFollowings() : filteredItems),
-          ),
+        return RefreshIndicator(
+          onRefresh: () => provider.getUserFollowings(),
+          child: provider.pageState == PageState.loading
+              ? const PremiumGridSkeleton()
+              : _buildGrid(filteredItems),
         );
       },
     );
@@ -146,13 +139,8 @@ class _FollowTabState extends State<FollowTab>
       physics: const ClampingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
-      padding: const EdgeInsets.all(2),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.6,
-        crossAxisSpacing: 2,
-        mainAxisSpacing: 2,
-      ),
+      padding: PremiumGridCard.gridPadding,
+      gridDelegate: PremiumGridCard.gridDelegate,
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
@@ -210,22 +198,6 @@ class _FollowTabState extends State<FollowTab>
           ),
         );
       },
-    );
-  }
-
-  // Generates mocking instances to form skeleton shapes during async calls
-  List<ClientUser> _dummyFollowings() {
-    return List.generate(
-      6,
-      (index) => ClientUser(
-        id: 'dummy_$index',
-        name: 'Loading Name...',
-        profileImage: '',
-        followersCount: 0,
-        isLive: false,
-        isOnline: false,
-        streams: [],
-      ),
     );
   }
 }

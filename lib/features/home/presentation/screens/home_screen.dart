@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,7 +36,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late PageController _pageController;
   final GlobalKey<HomeTabState> _homeTabKey = GlobalKey<HomeTabState>();
-  DateTime? _lastHomeRefreshBack;
+  Timer? _exitHintTimer;
 
   // Bottom-nav tabs load on demand: a tab's real widget (and its data
   // fetch) is only constructed the first time the user actually opens it.
@@ -81,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Keeps the visible page and the selected tab the same even when the tab
   /// is changed from elsewhere (e.g. the live room's Chat button).
   void _syncPageWithNav() {
-    if (_navProvider.currentIndex != 0) _lastHomeRefreshBack = null;
+    if (_navProvider.currentIndex != 0) _clearExitHint();
     if (!mounted || !_pageController.hasClients) return;
     final index = _navProvider.currentIndex;
     if (_pageController.page?.round() == index) return;
@@ -91,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _exitHintTimer?.cancel();
     _navProvider.removeListener(_syncPageWithNav);
     DeepLinkService.instance.onHomeDisposed();
     _pageController.dispose();
@@ -100,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Returns to the main Home feed on a single back press.
   void _goToHomeTab(NavigationController navProvider) {
-    _lastHomeRefreshBack = null;
+    _clearExitHint();
     _markVisited(0);
     if (_pageController.hasClients) _pageController.jumpToPage(0);
     navProvider.updateIndex(0);
@@ -124,6 +127,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _clearExitHint() {
+    if (_exitHintTimer == null) return;
+    _exitHintTimer?.cancel();
+    setState(() => _exitHintTimer = null);
+  }
+
   void _handleBackPress(NavigationController navProvider) {
     if (navProvider.currentIndex != 0 ||
         (_homeTabKey.currentState?.index ?? 0) != 0) {
@@ -131,14 +140,15 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final now = DateTime.now();
-    if (_lastHomeRefreshBack != null &&
-        now.difference(_lastHomeRefreshBack!) < const Duration(seconds: 2)) {
+    if (_exitHintTimer != null) {
+      _clearExitHint();
       SystemNavigator.pop();
       return;
     }
 
-    _lastHomeRefreshBack = now;
+    setState(() {
+      _exitHintTimer = Timer(const Duration(seconds: 2), _clearExitHint);
+    });
     _refreshHomeWithIndicator();
   }
 
@@ -162,23 +172,48 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: context.shellBackground,
         body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: (index) {
-                    navProvider.updateIndex(index);
-                    _markVisited(index);
-                  },
-                  children: [
-                    _buildTab(0, HomeTab(key: _homeTabKey)),
-                    _buildTab(1, const MessagesTab()),
-                    _buildTab(2, const FollowTab()),
-                    _buildTab(3, const RecentCallsTab()),
-                    _buildTab(4, const ProfileTab()),
-                  ],
+                child: Builder(
+                  builder: (context) => MediaQuery.removePadding(
+                    context: context,
+                    // The bottom navigation already reserves this inset.
+                    removeBottom: true,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        PageView(
+                          controller: _pageController,
+                          physics: const NeverScrollableScrollPhysics(),
+                          onPageChanged: (index) {
+                            navProvider.updateIndex(index);
+                            _markVisited(index);
+                          },
+                          children: [
+                            _buildTab(
+                              0,
+                              HomeTab(
+                                key: _homeTabKey,
+                                onTabChanged: _clearExitHint,
+                              ),
+                            ),
+                            _buildTab(1, const MessagesTab()),
+                            _buildTab(2, const FollowTab()),
+                            _buildTab(3, const RecentCallsTab()),
+                            _buildTab(4, const ProfileTab()),
+                          ],
+                        ),
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          bottom: 12,
+                          child: _buildExitHint(context),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
 
@@ -197,56 +232,99 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildBottomNavItem(
-                      "home".tr,
-                      0,
-                      navProvider,
-                      svg: "assets/icons/home.svg",
-                      svgFilled: "assets/icons/home_filled.svg",
-                    ),
-                    _buildBottomNavItem(
-                      "message".tr,
-                      1,
-                      navProvider,
-                      badgeText: _badge(
-                        Get.find<SessionController>().session?.unReadMessages,
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _buildBottomNavItem(
+                        "home".tr,
+                        0,
+                        navProvider,
+                        svg: "assets/icons/home.svg",
+                        svgFilled: "assets/icons/home_filled.svg",
                       ),
-                      svg: "assets/icons/messages.svg",
-                      svgFilled: "assets/icons/messages_filled.svg",
-                    ),
-                    _buildBottomNavItem(
-                      "following".tr,
-                      2,
-                      navProvider,
-                      svg: "assets/icons/followers_followings.svg",
-                      svgFilled: "assets/icons/follwings_followers_filled.svg",
-                    ),
-                    _buildBottomNavItem(
-                      "recent".tr,
-                      3,
-                      navProvider,
-                      badgeText: _badge(
-                        Get.find<SessionController>().session?.unseen,
+                      _buildBottomNavItem(
+                        "message".tr,
+                        1,
+                        navProvider,
+                        badgeText: _badge(
+                          Get.find<SessionController>().session?.unReadMessages,
+                        ),
+                        svg: "assets/icons/messages.svg",
+                        svgFilled: "assets/icons/messages_filled.svg",
                       ),
-                      svg: "assets/icons/calls.svg",
-                      svgFilled: "assets/icons/call_filled.svg",
-                    ),
-                    _buildBottomNavItem(
-                      "profile".tr,
-                      4,
-                      navProvider,
-                      svg: "assets/icons/profile.svg",
-                      svgFilled: "assets/icons/profile_filled.svg",
-                    ),
-                  ],
+                      _buildBottomNavItem(
+                        "following".tr,
+                        2,
+                        navProvider,
+                        svg: "assets/icons/followers_followings.svg",
+                        svgFilled: "assets/icons/follwings_followers_filled.svg",
+                      ),
+                      _buildBottomNavItem(
+                        "recent".tr,
+                        3,
+                        navProvider,
+                        badgeText: _badge(
+                          Get.find<SessionController>().session?.unseen,
+                        ),
+                        svg: "assets/icons/calls.svg",
+                        svgFilled: "assets/icons/call_filled.svg",
+                      ),
+                      _buildBottomNavItem(
+                        "profile".tr,
+                        4,
+                        navProvider,
+                        svg: "assets/icons/profile.svg",
+                        svgFilled: "assets/icons/profile_filled.svg",
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildExitHint(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.4),
+            end: Offset.zero,
+          ).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: _exitHintTimer == null
+            ? null
+            : Semantics(
+                liveRegion: true,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.themedColor(
+                      const Color(0xFF24242B),
+                      AppDarkColors.card,
+                    ),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    'tap_again_to_exit'.tr,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -274,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Expanded(
       child: InkWell(
         onTap: () {
-          _lastHomeRefreshBack = null;
+          _clearExitHint();
           _markVisited(index);
           _pageController.jumpToPage(index);
           navProvider.updateIndex(index);

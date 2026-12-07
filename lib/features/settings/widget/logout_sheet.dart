@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 
 class LogOutBottomSheet extends StatefulWidget {
@@ -56,9 +57,7 @@ class _LogOutBottomSheetState extends State<LogOutBottomSheet> {
             width: double.infinity,
             height: 55,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-              ),
+              gradient: GradientHelper.primaryButton,
               borderRadius: BorderRadius.circular(50),
             ),
             child: Material(

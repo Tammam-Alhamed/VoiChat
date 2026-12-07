@@ -88,11 +88,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       );
 
       if (response is Failure) {
-        ToastHelper.showErrorToast(message: 'Failed to save privacy setting');
         return;
       }
-
-      ToastHelper.showSuccessToast(message: "privacy_settings_updated".tr);
     } catch (_) {
       ToastHelper.showErrorToast(message: 'Failed to save privacy setting');
     } finally {

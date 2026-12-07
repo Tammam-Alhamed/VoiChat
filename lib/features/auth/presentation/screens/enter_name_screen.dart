@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import 'birthday_select_screen.dart';
 
@@ -111,17 +112,9 @@ class _YourNameScreenState extends State<YourNameScreen> {
                         height: 55.h,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30.r),
-                          gradient: LinearGradient(
-                            colors: _isButtonEnabled
-                                ? [
-                                    const Color(0xFF7247EF),
-                                    const Color(0xFFB862E1),
-                                  ]
-                                : [
-                                    const Color(0xFF7247EF).withOpacity(0.4),
-                                    const Color(0xFFB862E1).withOpacity(0.4),
-                                  ],
-                          ),
+                          gradient: _isButtonEnabled
+                              ? GradientHelper.primaryButton
+                              : GradientHelper.primaryButton.scale(0.4),
                         ),
                         alignment: Alignment.center,
                         child: Text(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../themes/app_dark_colors.dart';
 
@@ -10,14 +9,13 @@ import '../themes/app_dark_colors.dart';
 /// factories so every screen gets the same icon + same button by default,
 /// instead of every screen inventing its own.
 class AppStateView extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String title;
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
   final Color? iconColor;
-  final bool illustratedEmpty;
-  final String? iconAsset;
+  final bool _contentStyle;
 
   const AppStateView({
     super.key,
@@ -27,9 +25,8 @@ class AppStateView extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.iconColor,
-    this.illustratedEmpty = false,
-    this.iconAsset,
-  });
+    bool contentStyle = false,
+  }) : _contentStyle = contentStyle;
 
   /// A failed request — same icon and "Retry" button everywhere.
   factory AppStateView.error({
@@ -52,7 +49,7 @@ class AppStateView extends StatelessWidget {
   /// list, pass onGoBack for a dead-end screen (banned/blocked/not found).
   factory AppStateView.empty({
     Key? key,
-    IconData icon = Icons.inbox_rounded,
+    IconData? icon = Icons.inbox_rounded,
     String? title,
     String? message,
     String? actionLabel,
@@ -68,23 +65,18 @@ class AppStateView extends StatelessWidget {
     );
   }
 
-  /// The centered icon/title/description layout used by content-only empty
-  /// areas. Existing error and empty states keep their original appearance.
-  factory AppStateView.illustratedEmpty({
+  /// Centers the title and message in an empty content area.
+  factory AppStateView.centeredEmpty({
     Key? key,
-    required IconData icon,
     required String title,
     required String message,
-    String? iconAsset,
   }) {
     return AppStateView(
       key: key,
-      icon: icon,
+      icon: null,
       title: title,
       message: message,
-      iconColor: const Color(0xFF8629F3),
-      illustratedEmpty: true,
-      iconAsset: iconAsset,
+      contentStyle: true,
     );
   }
 
@@ -92,20 +84,11 @@ class AppStateView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(illustratedEmpty ? 24 : 32),
+        padding: EdgeInsets.all(_contentStyle ? 24 : 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (illustratedEmpty)
-              iconAsset == null
-                  ? Icon(icon, size: 64, color: iconColor)
-                  : SvgPicture.asset(
-                      iconAsset!,
-                      width: 64,
-                      height: 64,
-                      colorFilter: ColorFilter.mode(iconColor!, BlendMode.srcIn),
-                    )
-            else
+            if (icon != null) ...[
               Container(
                 width: 88,
                 height: 88,
@@ -115,26 +98,27 @@ class AppStateView extends StatelessWidget {
                 ),
                 child: Icon(icon, size: 40, color: iconColor ?? Colors.black),
               ),
-            SizedBox(height: illustratedEmpty ? 24 : 20),
+              const SizedBox(height: 20),
+            ],
             Text(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: illustratedEmpty ? 22 : 17,
-                fontWeight: illustratedEmpty ? FontWeight.w400 : FontWeight.bold,
-                color: illustratedEmpty
+                fontSize: _contentStyle ? 20 : 17,
+                fontWeight: _contentStyle ? FontWeight.w400 : FontWeight.bold,
+                color: _contentStyle
                     ? context.shellTextPrimary
                     : Colors.black87,
               ),
             ),
             if (message != null) ...[
-              SizedBox(height: illustratedEmpty ? 12 : 8),
+              SizedBox(height: _contentStyle ? 11 : 8),
               Text(
                 message!,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: illustratedEmpty ? 16 : 13,
-                  color: illustratedEmpty
+                  fontSize: _contentStyle ? 14 : 13,
+                  color: _contentStyle
                       ? context.shellTextSecondary
                       : Colors.grey.shade600,
                 ),

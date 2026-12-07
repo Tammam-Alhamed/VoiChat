@@ -182,7 +182,7 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 SizedBox(
-                  height: MediaQuery.of(context).size.height * .6,
+                  height: MediaQuery.of(context).size.height * .7,
                   child: _buildEmpty(emptyTitle, emptyText),
                 ),
               ],
@@ -344,20 +344,20 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
-                color: _accent.withOpacity(0.08),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.mark_chat_unread_outlined,
-                size: 36,
-                color: _accent,
-              ),
-            ),
-            const SizedBox(height: 20),
+            // Container(
+            //   width: 84,
+            //   height: 84,
+            //   decoration: BoxDecoration(
+            //     color: _accent.withOpacity(0.08),
+            //     shape: BoxShape.circle,
+            //   ),
+            //   child: const Icon(
+            //     Icons.mark_chat_unread_outlined,
+            //     size: 36,
+            //     color: _accent,
+            //   ),
+            // ),
+
             Text(
               title,
               style: TextStyle(

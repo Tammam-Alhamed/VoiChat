@@ -6,6 +6,7 @@ import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/helpers/store_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/app/di/injection_container.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 // A single sendable gift, loaded from the real catalog (GET
 // /v1/gifts/with-gifts) rather than hardcoded — `id` is what actually gets
@@ -335,7 +336,7 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                                   ),
                                 ),*/
                                     Image.asset(
-                                      "assets/icons/sm-coin.png",
+                                      AssetsManager.coin,
                                       width: 18,
                                     ),
                                     const SizedBox(width: 3),
@@ -375,24 +376,17 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                     child: Container(
                       height: 44,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF4D8D), Color(0xFFFF2D6B)],
-                        ),
+                        gradient: GradientHelper.primaryButton,
                         borderRadius: BorderRadius.circular(22),
                       ),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
+                          Image.asset(
+                            AssetsManager.coin,
                             width: 16,
                             height: 16,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: RadialGradient(
-                                colors: [Color(0xFFFFD700), Color(0xFFFF8C00)],
-                              ),
-                            ),
                           ),
                           const SizedBox(width: 6),
                           Text(

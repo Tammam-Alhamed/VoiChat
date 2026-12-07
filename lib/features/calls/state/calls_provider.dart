@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:get/get.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:provider/provider.dart';
@@ -972,10 +973,10 @@ class _GiftsDialogState extends State<GiftsDialog> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.monetization_on,
-                            size: 14,
-                            color: Colors.amber,
+                          Image.asset(
+                            AssetsManager.coin,
+                            width: 14,
+                            height: 14,
                           ),
                           const SizedBox(width: 2),
                           Text(

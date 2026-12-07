@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
 import 'package:shoeebapk/core/helpers/image_crop_helper.dart';
 import 'package:shoeebapk/core/widgets/action_bottom_sheet.dart';
@@ -77,8 +79,8 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
       context,
       options: [
         ActionSheetOption(
-          icon: Icons.photo_camera,
-          text: "Take Photo",
+          icon: Icons.photo_camera_outlined,
+          text: 'take_photo'.tr,
           onTap: () async {
             // Instagram-style flow: pan/zoom inside a circular crop frame
             // before the photo is uploaded anywhere.
@@ -91,8 +93,8 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
           },
         ),
         ActionSheetOption(
-          icon: Icons.photo_library,
-          text: "Choose from Gallery",
+          iconAsset: AssetsManager.addPhoto,
+          text: 'choose_from_gallery'.tr,
           onTap: () async {
             final cropped = await ImageCropHelper.pickAndCropProfileImage(
               ImageSource.gallery,
@@ -107,8 +109,8 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
         // avatar is already the default makes no sense.
         if (hasRealPhoto)
           ActionSheetOption(
-            icon: Icons.delete,
-            text: "Remove Photo",
+            icon: Icons.delete_outline,
+            text: 'remove_photo'.tr,
             color: Colors.red,
             onTap: () => provider.removeProfileImage(),
           ),
@@ -120,7 +122,7 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
-      barrierLabel: "Preview",
+      barrierLabel: 'photo_preview'.tr,
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (context, animation, secondaryAnimation) =>
@@ -157,15 +159,15 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Delete Post?',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                Text(
+                  'profile_delete_post_title'.tr,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Are you sure you want to remove this post? This action cannot be undone.',
+                Text(
+                  'profile_delete_post_message'.tr,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                  style: const TextStyle(color: Colors.grey, fontSize: 14),
                 ),
                 const SizedBox(height: 32),
                 Row(
@@ -176,9 +178,9 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
+                        child: Text(
+                          'cancel'.tr,
+                          style: const TextStyle(
                             color: Colors.grey,
                             fontWeight: FontWeight.w600,
                           ),
@@ -201,9 +203,9 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
-                        child: const Text(
-                          'Delete',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        child: Text(
+                          'delete'.tr,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -229,7 +231,7 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
 
             case PageState.error:
               return ProfileErrorView(
-                message: provider.error ?? 'Failed to load your profile.',
+                message: provider.error ?? 'profile_load_failed'.tr,
                 onRetry: provider.retry,
               );
 

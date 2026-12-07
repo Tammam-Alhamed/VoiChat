@@ -1,5 +1,9 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../../core/themes/app_dark_colors.dart';
+import 'payout_widgets.dart';
+import '../../session/presentation/controllers/session_controller.dart';
 import 'package:shoeebapk/core/country_helper.dart';
 // Note: Ensure you have your CountryFlag package imported if you are using it.
 // import 'package:country_flag/country_flag.dart';
@@ -8,6 +12,7 @@ import '../../../core/helpers/store_helper.dart';
 import '../../../core/helpers/toast_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/utils/api_status.dart';
+import 'payout_success_screen.dart';
 import '../../../app/di/injection_container.dart';
 
 // (Truncated list for brevity - keep your full _kCountries list here)
@@ -18,8 +23,13 @@ List<Country> _kCountries = CountryHelper.countries;
 // ─────────────────────────────────────────────────────────────
 class BankTransferBottomSheet extends StatefulWidget {
   final double amount;
+  final Future<String?> Function(double amount) validateAmount;
 
-  const BankTransferBottomSheet({super.key, required this.amount});
+  const BankTransferBottomSheet({
+    super.key,
+    required this.amount,
+    required this.validateAmount,
+  });
 
   @override
   State<BankTransferBottomSheet> createState() =>
@@ -78,7 +88,7 @@ class _BankTransferBottomSheetState extends State<BankTransferBottomSheet> {
       builder: (context) => _CountryPickerSheet(selected: _selectedCountry),
     );
 
-    if (result != null) {
+    if (mounted && result != null) {
       setState(() {
         _selectedCountry = result;
       });
@@ -90,8 +100,44 @@ class _BankTransferBottomSheetState extends State<BankTransferBottomSheet> {
     if (!_isButtonActive || _isSubmitting) return;
 
     setState(() => _isSubmitting = true);
+    final userId = Get.find<SessionController>().session?.user?.id;
+    final paymentDetails = <String, dynamic>{
+      'fullName': _nameController.text.trim(),
+      'country': _selectedCountry!.name,
+      'iban': _ibanController.text.trim(),
+    };
+    final rows = <PayoutDetail>[
+      (
+        icon: const PayoutOutlineIcon(PayoutIconType.user),
+        label: 'payout_full_name'.tr,
+        value: paymentDetails['fullName'] as String,
+      ),
+      (
+        icon: ClipOval(
+          child: CountryFlag.fromCountryCode(
+            _selectedCountry!.code,
+            theme: const ImageTheme(width: 24, height: 24),
+          ),
+        ),
+        label: 'payout_country'.tr,
+        value: _selectedCountry!.name,
+      ),
+      (
+        icon: const PayoutOutlineIcon(PayoutIconType.bank),
+        label: 'payout_iban'.tr,
+        value: paymentDetails['iban'] as String,
+      ),
+    ];
 
     try {
+      final confirmed = await confirmPayout(context, bank: true, rows: rows);
+      if (!mounted || !confirmed) return;
+      final error = await widget.validateAmount(widget.amount);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (error != null) {
+        ToastHelper.showErrorToast(message: error);
+        return;
+      }
       final token = _storeHelper.getAccessToken();
       final response = await _serviceHelper.postHelper(
         target: '/v1/wallet/withdraw',
@@ -99,263 +145,109 @@ class _BankTransferBottomSheetState extends State<BankTransferBottomSheet> {
         data: {
           'amount': widget.amount,
           'paymentMethod': 'bank',
-          'paymentDetails': {
-            'fullName': _nameController.text.trim(),
-            'country': _selectedCountry?.name,
-            'iban': _ibanController.text.trim(),
-          },
+          'paymentDetails': paymentDetails,
         },
       );
 
       if (response is Failure) {
         final message = response.errorResponse?.toString().isNotEmpty == true
             ? response.errorResponse.toString()
-            : 'Failed to submit withdrawal request';
+            : 'payout_request_failed'.tr;
         ToastHelper.showErrorToast(message: message);
         return;
       }
 
-      if (mounted) {
-        Navigator.pop(context, true);
-        ToastHelper.showSuccessToast(
-          message: 'Withdrawal request submitted successfully',
+      if (mounted &&
+          response is Success &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        final receipt = PayoutReceipt.fromSubmission(
+          response.data,
+          'bank',
+          details: rows,
         );
+        if (receipt == null) {
+          ToastHelper.showErrorToast(message: 'payout_request_failed'.tr);
+          return;
+        }
+        await receipt.cacheRecipient(
+          _storeHelper,
+          userId,
+          paymentDetails,
+          countryCode: _selectedCountry!.code,
+        );
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        Navigator.pop(context, (receipt: receipt));
       }
     } catch (_) {
-      ToastHelper.showErrorToast(
-        message: 'Failed to submit withdrawal request',
-      );
+      ToastHelper.showErrorToast(message: 'payout_request_failed'.tr);
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Container(
-      height: screenHeight * 0.85,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
-        ),
+  Widget build(BuildContext context) => PayoutFormPage(
+    title: 'payout_bank_transfer'.tr,
+    children: [
+      PayoutField(
+        label: 'payout_full_name'.tr,
+        child: _input(_nameController, 'payout_enter_name'.tr),
       ),
-      child: Column(
-        children: [
-          // Drag Handle
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 12, bottom: 16),
-              width: 48,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(10),
-              ),
+      PayoutField(
+        label: 'payout_country'.tr,
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: context.shellTextPrimary,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Bank Transfer',
-                  style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
+          onPressed: _isSubmitting ? null : _openCountryPicker,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _selectedCountry?.name ?? 'select_country'.tr,
+                  style: const TextStyle(fontSize: 16),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.maybePop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.black54),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.grey.shade100,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 8),
-          Divider(height: 1, color: Colors.grey.shade200),
-
-          // Scrollable Form Content
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildInputField(
-                    hint: 'Full Name',
-                    controller: _nameController,
-                    icon: Icons.person_outline_rounded,
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Interactive Country Selector
-                  GestureDetector(
-                    onTap: _openCountryPicker,
-                    child: Container(
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
-                        border: Border.all(color: Colors.grey.shade200),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.public,
-                            color: Colors.grey.shade400,
-                            size: 22,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _selectedCountry?.name ?? 'Select Country',
-                              style: TextStyle(
-                                color: _selectedCountry != null
-                                    ? Colors.black87
-                                    : Colors.grey.shade500,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: Colors.grey.shade400,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  _buildInputField(
-                    hint: 'IBAN',
-                    controller: _ibanController,
-                    icon: Icons.account_balance_wallet_outlined,
-                  ),
-
-                  SizedBox(height: screenHeight * 0.1),
-
-                  // Apply Button
-                  InkWell(
-                    onTap: _isButtonActive && !_isSubmitting ? _submit : null,
-                    borderRadius: BorderRadius.circular(16),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      height: 56,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: _isButtonActive
-                            ? const LinearGradient(
-                                colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
-                              )
-                            : null,
-                        color: _isButtonActive ? null : Colors.grey.shade300,
-                        boxShadow: _isButtonActive
-                            ? [
-                                BoxShadow(
-                                  color: const Color(
-                                    0xFF7247EF,
-                                  ).withOpacity(0.3),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 6),
-                                ),
-                              ]
-                            : [],
-                      ),
-                      alignment: Alignment.center,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              'Apply',
-                              style: TextStyle(
-                                color: _isButtonActive
-                                    ? Colors.white
-                                    : Colors.grey.shade500,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                  Text(
-                    'Funds will be transferred within 1–3 business days',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
               ),
-            ),
+              const Icon(Icons.keyboard_arrow_down),
+            ],
           ),
-        ],
+        ),
       ),
-    );
-  }
+      PayoutField(
+        label: 'payout_iban'.tr,
+        child: _input(_ibanController, 'payout_enter_iban'.tr),
+      ),
+      const SizedBox(height: 30),
+      PayoutButton(
+        label: 'apply'.tr,
+        busy: _isSubmitting,
+        onPressed: _isButtonActive ? _submit : null,
+      ),
+      const SizedBox(height: 18),
+      Text(
+        'payout_bank_footer'.tr,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 14, color: context.shellTextSecondary),
+      ),
+    ],
+  );
 
-  Widget _buildInputField({
-    required String hint,
-    required TextEditingController controller,
-    required IconData icon,
-  }) {
-    return Container(
-      height: 60,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        border: Border.all(color: Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      alignment: Alignment.center,
-      child: TextField(
-        controller: controller,
-        style: const TextStyle(
-          color: Colors.black87,
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-        ),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.grey.shade400, size: 22),
-          hintText: hint,
-          hintStyle: TextStyle(
-            color: Colors.grey.shade400,
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 18,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _input(TextEditingController controller, String hint) => TextField(
+    controller: controller,
+    enabled: !_isSubmitting,
+    textCapitalization: controller == _nameController
+        ? TextCapitalization.words
+        : TextCapitalization.characters,
+    decoration: InputDecoration(
+      hintText: hint,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+  );
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -424,9 +316,9 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
             ),
           ),
 
-          const Text(
-            'Select Country',
-            style: TextStyle(
+          Text(
+            'select_country'.tr,
+            style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -448,7 +340,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
                   prefixIcon: Icon(Icons.search, color: Colors.grey.shade400),
-                  hintText: 'Search country',
+                  hintText: 'search_country_or_code'.tr,
                   hintStyle: TextStyle(color: Colors.grey.shade400),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),

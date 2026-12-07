@@ -2,8 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:shoeebapk/core/country_helper.dart';
 import 'package:shoeebapk/features/chat/chat_screen.dart';
+import 'package:shoeebapk/features/profile/profile_location_label.dart';
 import 'package:shoeebapk/features/profile/state/profile_page_state.dart';
 import 'package:shoeebapk/features/profile/state/target_profile_provider.dart';
 import 'package:shoeebapk/features/profile/widgets/block_user_dialog.dart';
@@ -68,16 +68,6 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     });
   }
 
-  int _calculateAge(DateTime birthDate) {
-    final today = DateTime.now();
-    int age = today.year - birthDate.year;
-    if (today.month < birthDate.month ||
-        (today.month == birthDate.month && today.day < birthDate.day)) {
-      age--;
-    }
-    return age;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<TargetProfileProvider>(
@@ -97,20 +87,20 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
   Widget _buildBody(TargetProfileProvider provider) {
     if (provider.pageState == ProfilePageState.banned) {
       return _buildMessageState(
-        provider.banReason ?? 'This account has been suspended',
+        provider.banReason ?? 'profile_suspended_message'.tr,
       );
     }
     if (provider.pageState == ProfilePageState.blocked) {
-      return _buildMessageState('You have blocked this user');
+      return _buildMessageState('profile_blocked_message'.tr);
     }
     if (provider.pageState == ProfilePageState.error) {
       return _buildMessageState(
-        provider.error ?? 'Unknown error',
+        provider.error ?? 'profile_load_failed'.tr,
         onRetry: provider.retry,
       );
     }
     if (provider.pageState == ProfilePageState.empty) {
-      return _buildMessageState('User not found');
+      return _buildMessageState('profile_user_not_found'.tr);
     }
 
     final isLoading = provider.pageState == ProfilePageState.loading;
@@ -203,9 +193,12 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                           const SizedBox(height: 4),
                           Text(
                             isLoading
-                                ? 'Loading...'
-                                : '${CountryHelper.getCountryNameFromCountryCode(profile?.country ?? '')}'
-                                      '${profile?.birthdate != null ? ', ${_calculateAge(DateTime.parse(profile!.birthdate!))} y.o.' : ''}',
+                                ? 'loading'.tr
+                                : profileLocationLabel(
+                                    profile?.country,
+                                    profile?.birthdate,
+                                    showUnknownAge: false,
+                                  ),
                             style: const TextStyle(
                               color: Color(0xFFB0B0B0),
                               fontSize: 12,
@@ -213,6 +206,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                           ),
                           const SizedBox(height: 14),
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _statItem(
                                 isLoading
@@ -220,17 +214,17 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                                     : WalletHelper.format(
                                         profile!.totalEarnings,
                                       ),
-                                'Earned',
+                                'profile_earned'.tr,
                               ),
                               const SizedBox(width: 20),
                               _statItem(
                                 isLoading ? '--' : '${profile!.followersCount}',
-                                'Followers',
+                                'followers'.tr,
                               ),
                               const SizedBox(width: 20),
                               _statItem(
                                 isLoading ? '--' : '${profile!.followingCount}',
-                                'Following',
+                                'following'.tr,
                               ),
                             ],
                           ),
@@ -249,7 +243,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                       ? ''
                       : (profile?.bio?.isNotEmpty == true
                             ? profile!.bio!
-                            : 'This person has no bio yet.'),
+                             : 'profile_no_bio'.tr),
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
                 const SizedBox(height: 20),
@@ -260,8 +254,8 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                         label: isLoading
                             ? '...'
                             : (profile?.isFollowing == true
-                                  ? 'Message'
-                                  : '+ Follow'),
+                                  ? 'message'.tr
+                                  : '+ ${'follow'.tr}'),
                         onTap: isLoading
                             ? null
                             : () {
@@ -301,9 +295,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                 ),
                 const SizedBox(height: 20),
                 if (!isLoading && (profile?.posts.isNotEmpty ?? false)) ...[
-                  const Text(
-                    'Posts',
-                    style: TextStyle(
+                  Text(
+                    'profile_posts'.tr,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -352,22 +346,24 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
   }
 
   Widget _statItem(String value, String label) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
+    return Flexible(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-        ),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white54, fontSize: 11),
-        ),
-      ],
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+        ],
+      ),
     );
   }
 
@@ -429,7 +425,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 8),
-              TextButton(onPressed: onRetry, child: const Text('Retry')),
+              TextButton(onPressed: onRetry, child: Text('retry'.tr)),
             ],
           ],
         ),
@@ -450,9 +446,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.flag_outlined, color: Colors.orange),
-              title: const Text(
-                'Report User',
-                style: TextStyle(color: Colors.white),
+               title: Text(
+                 'report_user'.tr,
+                 style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -466,9 +462,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.block, color: Colors.redAccent),
-              title: const Text(
-                'Block User',
-                style: TextStyle(color: Colors.redAccent),
+               title: Text(
+                 'profile_block_user'.tr,
+                 style: const TextStyle(color: Colors.redAccent),
               ),
               onTap: () {
                 Navigator.pop(ctx);
@@ -511,13 +507,13 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     if (response is Failure) {
       final message = response.errorResponse?.toString().isNotEmpty == true
           ? response.errorResponse.toString()
-          : 'Failed to send gift';
+           : 'profile_failed_send_gift'.tr;
       ToastHelper.showErrorToast(message: message);
       return;
     }
 
     ToastHelper.showSuccessToast(
-      message: '🎁 Gift sent to ${widget.userName}!',
+      message: 'profile_gift_sent'.trParams({'name': widget.userName}),
     );
   }
 }

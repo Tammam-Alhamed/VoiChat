@@ -78,7 +78,7 @@ class TargetProfileProvider extends ChangeNotifier {
 
       // ─── فحص حالات الحظر والبلوك وترتيب الأولوية ───
       if (profile!.isBanned == true) {
-        banReason = profile!.banReason ?? "This account has been suspended";
+        banReason = profile!.banReason;
         pageState = ProfilePageState.banned;
         notifyListeners();
         return;
@@ -185,7 +185,9 @@ class TargetProfileProvider extends ChangeNotifier {
       // منغير حالة الصفحة فوراً لـ blocked مشان الـ UI يتحدث وما يضل شايف بروفايل الشخص
       pageState = ProfilePageState.blocked;
 
-      ToastHelper.showSuccessToast(message: "تم حظر $userName بنجاح.");
+      ToastHelper.showSuccessToast(
+        message: 'profile_block_success'.trParams({'name': userName}),
+      );
     } else if (response is Failure) {
       ToastHelper.showErrorToast(message: response.errorResponse.toString());
     }
@@ -215,7 +217,7 @@ class TargetProfileProvider extends ChangeNotifier {
     if (response is Success) {
       Get.back(); // نسكر ديايلوج الإبلاغ
       ToastHelper.showSuccessToast(
-        message: "تم تقديم البلاغ ضد $userName بنجاح.",
+        message: 'profile_report_success'.trParams({'name': userName}),
       );
     } else if (response is Failure) {
       ToastHelper.showErrorToast(message: response.errorResponse.toString());

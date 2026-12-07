@@ -37,6 +37,7 @@ class StoreHelper {
   // ─────────────────────────────────────────────────────────────
 
   static const String _splashSnapshotKey = 'splash_snapshot';
+  static const String payoutRecipientDetailsKey = 'payout_recipient_details';
 
   void cacheSplashSnapshot(Map<String, dynamic> json) {
     box.write(_splashSnapshotKey, json);
@@ -64,6 +65,7 @@ class StoreHelper {
     'user',
     'is_login',
     _splashSnapshotKey,
+    payoutRecipientDetailsKey,
     // Cached "already uploaded" push token — must go so the next account
     // that signs in on this device registers it for itself.
     'fcm_token',

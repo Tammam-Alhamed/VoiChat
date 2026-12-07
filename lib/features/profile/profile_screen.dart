@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart'; // تأكد من استيراد مكتبة السكيلتونايزر هنا
-import 'package:shoeebapk/core/country_helper.dart';
 import 'package:shoeebapk/features/chat/chat_screen.dart';
 import 'package:shoeebapk/features/profile/state/target_profile_provider.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
@@ -13,6 +12,7 @@ import 'package:shoeebapk/core/widgets/app_state_view.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import '../calls/state/calls_provider.dart';
 import '../home/tabs/profile/widget/state_item.dart';
+import 'profile_location_label.dart';
 import 'state/profile_page_state.dart';
 import 'widgets/block_user_dialog.dart';
 import 'widgets/report_user_dialog.dart';
@@ -88,7 +88,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
 
   Widget _buildTabItem({required String iconPath, required int index}) {
     final isSelected = _selectedTabIndex == index;
-    const activeColor = Color(0xFF7247EF);
+    const activeColor = Color(0xFF222222);
     const inactiveColor = Colors.grey;
 
     return GestureDetector(
@@ -193,16 +193,6 @@ class _ProfileScreenState extends State<TargetProfileScreen>
     );
   }
 */
-  int calculateAge(DateTime birthDate) {
-    final today = DateTime.now();
-    int age = today.year - birthDate.year;
-    if (today.month < birthDate.month ||
-        (today.month == birthDate.month && today.day < birthDate.day)) {
-      age--;
-    }
-    return age;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Consumer<TargetProfileProvider>(
@@ -210,7 +200,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
         // فحص الستيتس الكبرى وتحويلها للويدجتس المنفصلة والنظيفة
         if (provider.pageState == ProfilePageState.banned) {
           return ProfileBannedWidget(
-            reason: provider.banReason ?? "",
+            reason: provider.banReason ?? 'profile_suspended_message'.tr,
             onBack: () => Get.back(),
           );
         }
@@ -222,7 +212,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
         }
         if (provider.pageState == ProfilePageState.error) {
           return ProfileErrorWidget(
-            error: provider.error ?? "Unknown Error",
+            error: provider.error ?? 'profile_load_failed'.tr,
             onRetry: provider.retry,
           );
         }
@@ -297,16 +287,16 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                 PopupMenuItem(
                                   value: 'share',
                                   child: Row(
-                                    children: const [
-                                      Icon(
+                                    children: [
+                                      const Icon(
                                         Icons.share,
                                         color: Colors.grey,
                                         size: 22,
                                       ),
-                                      SizedBox(width: 12),
+                                      const SizedBox(width: 12),
                                       Text(
-                                        'share user',
-                                        style: TextStyle(
+                                        'profile_share_user'.tr,
+                                        style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -318,16 +308,16 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                 PopupMenuItem(
                                   value: 'report',
                                   child: Row(
-                                    children: const [
-                                      Icon(
+                                    children: [
+                                      const Icon(
                                         Icons.flag_outlined,
                                         color: Colors.grey,
                                         size: 22,
                                       ),
-                                      SizedBox(width: 12),
+                                      const SizedBox(width: 12),
                                       Text(
-                                        'Report User',
-                                        style: TextStyle(
+                                        'report_user'.tr,
+                                        style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -339,16 +329,16 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                 PopupMenuItem(
                                   value: 'block',
                                   child: Row(
-                                    children: const [
-                                      Icon(
+                                    children: [
+                                      const Icon(
                                         Icons.block,
                                         color: Colors.red,
                                         size: 22,
                                       ),
-                                      SizedBox(width: 12),
+                                      const SizedBox(width: 12),
                                       Text(
-                                        'Block User',
-                                        style: TextStyle(
+                                        'profile_block_user'.tr,
+                                        style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w500,
                                           color: Colors.red,
@@ -462,13 +452,16 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        Text(
-                                          isLoading
-                                              ? "Loading Country, 00 y.o."
-                                              : "${CountryHelper.getCountryNameFromCountryCode(provider.profile!.country)}, ${provider.profile!.birthdate == null ? "Unknown" : calculateAge(DateTime.parse(provider.profile!.birthdate!))} y.o.",
-                                          style: const TextStyle(
-                                            color: Color(0xFF7A7A7A),
-                                            fontSize: 14,
+                                        Flexible(
+                                          child: Text(
+                                            profileLocationLabel(
+                                              provider.profile?.country,
+                                              provider.profile?.birthdate,
+                                            ),
+                                            style: const TextStyle(
+                                              color: Color(0xFF7A7A7A),
+                                              fontSize: 14,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -492,29 +485,35 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            StatItem(
-                              number: isLoading
-                                  ? "000"
-                                  : WalletHelper.format(
-                                      provider.profile!.totalEarnings,
-                                    ),
-                              label: "Earned",
+                            Flexible(
+                              child: StatItem(
+                                number: isLoading
+                                    ? "000"
+                                    : WalletHelper.format(
+                                        provider.profile!.totalEarnings,
+                                      ),
+                                label: 'profile_earned'.tr,
+                              ),
                             ),
-                            StatItem(
-                              number: isLoading
-                                  ? "000"
-                                  : provider.profile!.followersCount
-                                        .toString()
-                                        .replaceFirst(".00", ""),
-                              label: "Followers",
+                            Flexible(
+                              child: StatItem(
+                                number: isLoading
+                                    ? "000"
+                                    : provider.profile!.followersCount
+                                          .toString()
+                                          .replaceFirst(".00", ""),
+                                label: 'followers'.tr,
+                              ),
                             ),
-                            StatItem(
-                              number: isLoading
-                                  ? "000"
-                                  : provider.profile!.followingCount
-                                        .toString()
-                                        .replaceFirst(".00", ""),
-                              label: "Following",
+                            Flexible(
+                              child: StatItem(
+                                number: isLoading
+                                    ? "000"
+                                    : provider.profile!.followingCount
+                                          .toString()
+                                          .replaceFirst(".00", ""),
+                                label: 'following'.tr,
+                              ),
                             ),
                           ],
                         ),
@@ -531,7 +530,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 33),
                             child: Text(
-                              "Loading long user biography content goes here...",
+                            'profile_no_bio'.tr,
                               style: TextStyle(
                                 color: context.shellTextPrimary,
                                 fontSize: 14,
@@ -572,7 +571,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                       // unfollow (driven by isFollowing).
                                       child: Skeleton.ignore(
                                         child: _AnimatedActionButton(
-                                          text: "Unfollow",
+                            text: 'unfollow'.tr,
                                           textColor: Colors.black,
                                           bgColor: const Color(0xFFEDEDED),
                                           onTap: () => provider.unFollowUser(
@@ -584,7 +583,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                   : Expanded(
                                       child: Skeleton.ignore(
                                         child: _AnimatedActionButton(
-                                          text: "Follow",
+                            text: 'follow'.tr,
                                           textColor: Colors.white,
                                           bgColor: const Color(0xFFFF3C1F),
                                           onTap: () => provider.followUser(
@@ -597,7 +596,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                               Expanded(
                                 child: Skeleton.ignore(
                                   child: _AnimatedActionButton(
-                                    text: "Message",
+                            text: 'message'.tr,
                                     textColor: Colors.black,
                                     bgColor: const Color(0xFFEDEDED),
                                     onTap: () {
@@ -668,10 +667,8 @@ class _ProfileScreenState extends State<TargetProfileScreen>
     final posts = provider.profile?.posts ?? [];
 
     if (provider.pageState != ProfilePageState.loading && posts.isEmpty) {
-      return AppStateView.illustratedEmpty(
+      return AppStateView.centeredEmpty(
         key: const ValueKey('no_photos'),
-        icon: Icons.image_outlined,
-        iconAsset: 'assets/icons/empty_photo.svg',
         title: 'no_photos_yet'.tr,
         message: 'user_photos_will_appear_here'.tr,
       );
@@ -709,10 +706,8 @@ class _ProfileScreenState extends State<TargetProfileScreen>
   }
 
   Widget _buildNoVideosPlaceholder() {
-    return AppStateView.illustratedEmpty(
+    return AppStateView.centeredEmpty(
       key: const ValueKey('no_videos'),
-      icon: Icons.video_camera_back_outlined,
-      iconAsset: 'assets/icons/empty_video.svg',
       title: 'no_videos_yet'.tr,
       message: 'user_videos_will_appear_here'.tr,
     );
@@ -745,17 +740,22 @@ class _AnimatedActionButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: _height,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(_radius),
         ),
         alignment: Alignment.center,
-        child: Text(
-          text,
-          style: TextStyle(
-            color: textColor,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            maxLines: 1,
+            style: TextStyle(
+              color: textColor,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
@@ -763,10 +763,6 @@ class _AnimatedActionButton extends StatelessWidget {
   }
 }
 
-// Same gradient as the app's main purple-gradient buttons (Add Post, etc. —
-// see _buildAddPostButton in profile_loaded_content.dart) so "Video call"
-// reads as the same family of primary action, not a one-off color. Same
-// height/radius as the other three action buttons for a consistent row.
 class _AnimatedVideoCallButton extends StatelessWidget {
   final String userId;
   final String userName;
@@ -779,6 +775,8 @@ class _AnimatedVideoCallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const fontSize = 13.0;
+    final scale = MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
     return _HoverableButton(
       onTap: () {
         context.read<CallsProvider>().initiateCall(
@@ -790,34 +788,35 @@ class _AnimatedVideoCallButton extends StatelessWidget {
       },
       child: Container(
         height: _AnimatedActionButton._height,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(_AnimatedActionButton._radius),
-          // Matches _buildAddPostButton's gradient exactly.
-          gradient: const LinearGradient(
-            colors: [Color(0xFF7247EF), Color(0xFF7247EF)],
-          ),
+          color: AppDarkColors.accent,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 16,
-              height: 16,
-              child: Image.asset(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
                 "assets/icons/video_call.png",
+                width: 16 * scale,
+                height: 16 * scale,
                 color: Colors.white,
               ),
-            ),
-            const SizedBox(width: 4),
-            const Text(
-              "Video call",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
+              SizedBox(width: 4 * scale),
+              Text(
+                'video_call'.tr,
+                maxLines: 1,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

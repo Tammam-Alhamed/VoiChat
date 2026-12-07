@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import '../core/helpers/avatar_helper.dart';
 
 /// One "someone sent a gift" event, as parsed off the `live_gift_received`
@@ -395,9 +396,7 @@ class _ComboButton extends StatelessWidget {
               height: 50,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0xFFEC4C6B), Color(0xFFB6304A)],
-                ),
+                gradient: GradientHelper.primaryButton,
               ),
               alignment: Alignment.center,
               child: Column(
