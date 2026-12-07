@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'otp_screen.dart';
 
 import '../widgets/footer_widget.dart';
@@ -199,7 +200,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                       gradient: GradientHelper.primaryButton,
                     ),
                     alignment: Alignment.center,
-                    child: Text(
+                    child: ButtonLabel(
                       'continue'.tr,
                       style: TextStyle(
                         color: Colors.white,

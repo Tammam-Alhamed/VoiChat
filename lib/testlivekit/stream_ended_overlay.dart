@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/constants.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
@@ -266,7 +267,7 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                           color: const Color(0xFFFF3A54),
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: Text(
+                        child: ButtonLabel(
                           profileProvider.followLoader ? '...' : '+ Follow',
                           style: const TextStyle(
                             color: Colors.white,
@@ -307,44 +308,48 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.white30),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
+                        child: FixedButtonLayout(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.white30),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
                             ),
-                          ),
-                          onPressed: () {
-                            _timer?.cancel();
-                            Get.back();
-                          },
-                          child: const Text(
-                            'Go Home',
-                            style: TextStyle(color: Colors.white),
+                            onPressed: () {
+                              _timer?.cancel();
+                              Get.back();
+                            },
+                            child: const ButtonLabel(
+                              'Go Home',
+                              style: TextStyle(color: Colors.white),
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF8B3EE8),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
+                        child: FixedButtonLayout(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF8B3EE8),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
                             ),
-                          ),
-                          onPressed:
-                              (_lookingUpNext || _joining || _nextLive == null)
-                              ? null
-                              : () {
-                                  _timer?.cancel();
-                                  _advance();
-                                },
-                          child: Text(
-                            _joining ? 'Joining…' : 'Watch Now',
-                            style: const TextStyle(color: Colors.white),
+                            onPressed:
+                                (_lookingUpNext || _joining || _nextLive == null)
+                                ? null
+                                : () {
+                                    _timer?.cancel();
+                                    _advance();
+                                  },
+                            child: ButtonLabel(
+                              _joining ? 'Joining…' : 'Watch Now',
+                              style: const TextStyle(color: Colors.white),
+                            ),
                           ),
                         ),
                       ),

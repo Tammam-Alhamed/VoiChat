@@ -5,6 +5,7 @@ import '../../../core/themes/app_dark_colors.dart';
 import 'payout_widgets.dart';
 import '../../session/presentation/controllers/session_controller.dart';
 import 'package:shoeebapk/core/country_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 // Note: Ensure you have your CountryFlag package imported if you are using it.
 // import 'package:country_flag/country_flag.dart';
 
@@ -195,25 +196,28 @@ class _BankTransferBottomSheetState extends State<BankTransferBottomSheet> {
       ),
       PayoutField(
         label: 'payout_country'.tr,
-        child: OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: context.shellTextPrimary,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          onPressed: _isSubmitting ? null : _openCountryPicker,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _selectedCountry?.name ?? 'select_country'.tr,
-                  style: const TextStyle(fontSize: 16),
-                ),
+        child: FixedButtonLayout(
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: context.shellTextPrimary,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
               ),
-              const Icon(Icons.keyboard_arrow_down),
-            ],
+            ),
+            onPressed: _isSubmitting ? null : _openCountryPicker,
+            child: Row(
+              children: [
+                Expanded(
+                  child: ButtonLabel(
+                    _selectedCountry?.name ?? 'select_country'.tr,
+                    alignment: AlignmentDirectional.centerStart,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+                const Icon(Icons.keyboard_arrow_down),
+              ],
+            ),
           ),
         ),
       ),
@@ -377,8 +381,9 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                       ),
                     ),
                   ),
-                  title: Text(
+                  title: ButtonLabel(
                     country.name,
+                    alignment: AlignmentDirectional.centerStart,
                     style: TextStyle(
                       fontWeight: isSelected
                           ? FontWeight.bold

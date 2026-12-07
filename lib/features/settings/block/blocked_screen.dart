@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'blocked_users_provider.dart';
 import '../../../core/themes/app_dark_colors.dart';
@@ -212,14 +213,16 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                     style: const TextStyle(color: Colors.red),
                   ),
                   const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _refreshBlockedUsers,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7247EF),
-                    ),
-                    child: Text(
-                      "retry".tr,
-                      style: const TextStyle(color: Colors.white),
+                  FixedButtonLayout(
+                    child: ElevatedButton(
+                      onPressed: _refreshBlockedUsers,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF7247EF),
+                      ),
+                      child: ButtonLabel(
+                        "retry".tr,
+                        style: const TextStyle(color: Colors.white),
+                      ),
                     ),
                   ),
                 ],
@@ -272,9 +275,11 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
               if (index == users.length) {
                 if (retrySearch) {
                   return Center(
-                    child: TextButton(
-                      onPressed: _loadSearchPages,
-                      child: Text('retry'.tr),
+                    child: FixedButtonLayout(
+                      child: TextButton(
+                        onPressed: _loadSearchPages,
+                        child: ButtonLabel('retry'.tr),
+                      ),
                     ),
                   );
                 }
@@ -332,41 +337,43 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   ),
                   trailing: SizedBox(
                     height: 34,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(
-                          0xFFFFEBE8,
-                        ), // لون فاتح عصري للزر
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                    child: FixedButtonLayout(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(
+                            0xFFFFEBE8,
+                          ), // لون فاتح عصري للزر
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        onPressed: isUnblocking
+                            ? null
+                            : () => provider.unblockUser(
+                                userId: user.id,
+                                userName: user.name,
+                              ),
+                        child: isUnblocking
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFFFF3C1F),
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : ButtonLabel(
+                                "unblock".tr,
+                                style: const TextStyle(
+                                  color: Color(0xFFFF3C1F),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                       ),
-                      onPressed: isUnblocking
-                          ? null
-                          : () => provider.unblockUser(
-                              userId: user.id,
-                              userName: user.name,
-                            ),
-                      child: isUnblocking
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                color: Color(0xFFFF3C1F),
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(
-                              "unblock".tr,
-                              style: const TextStyle(
-                                color: Color(0xFFFF3C1F),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
                     ),
                   ),
                 ),

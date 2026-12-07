@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../core/constants.dart';
 import '../../../core/helpers/avatar_helper.dart';
 import '../state/calls_provider.dart';
@@ -432,7 +433,7 @@ class _CallActionButtonState extends State<_CallActionButton>
           ),
         ),
         const SizedBox(height: 10),
-        Text(
+        ButtonLabel(
           widget.label,
           style: const TextStyle(
             color: Colors.white70,

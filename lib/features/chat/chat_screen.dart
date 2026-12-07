@@ -9,11 +9,11 @@ import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:record/record.dart';
-import 'package:shoeebapk/core/extentions.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../app/di/injection_container.dart';
 import '../../core/themes/app_dark_colors.dart';
 import '../../core/helpers/toast_helper.dart';
@@ -465,23 +465,30 @@ class _ChatScreenState extends State<ChatScreen> {
             style: TextStyle(color: Colors.black87),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            FixedButtonLayout(
+              child: TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const ButtonLabel('Cancel', style: TextStyle(color: Colors.grey)),
+              ),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+            FixedButtonLayout(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _chatViewModel.deleteMessage(id);
+                  _clearSelection();
+                },
+                child: const ButtonLabel(
+                  'Delete',
+                  style: TextStyle(color: Colors.white),
                 ),
               ),
-              onPressed: () {
-                Navigator.pop(context);
-                _chatViewModel.deleteMessage(id);
-                _clearSelection();
-              },
-              child: const Text('Delete').white,
             ),
           ],
         );
@@ -1081,20 +1088,22 @@ class _ChatScreenState extends State<ChatScreen> {
     return SizedBox(
       width: 118,
       height: 38,
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF1A1A1A),
-          backgroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFFE2E2E2)),
-          padding: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(19),
+      child: FixedButtonLayout(
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF1A1A1A),
+            backgroundColor: Colors.white,
+            side: const BorderSide(color: Color(0xFFE2E2E2)),
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(19),
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          child: ButtonLabel(
+            label,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
     );
@@ -1114,15 +1123,19 @@ class _ChatScreenState extends State<ChatScreen> {
           '$name won\'t be able to message or call you, and this request will be deleted.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const ButtonLabel('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Block',
-              style: TextStyle(color: Colors.redAccent),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const ButtonLabel(
+                'Block',
+                style: TextStyle(color: Colors.redAccent),
+              ),
             ),
           ),
         ],
@@ -1171,15 +1184,19 @@ class _ChatScreenState extends State<ChatScreen> {
           'This request and its messages will be deleted. They won\'t be notified.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const ButtonLabel('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.redAccent),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const ButtonLabel(
+                'Delete',
+                style: TextStyle(color: Colors.redAccent),
+              ),
             ),
           ),
         ],
@@ -1204,46 +1221,50 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: () async {
-                final ok = await provider.unblockUser();
-                if (!mounted) return;
-                if (ok) {
-                  ToastHelper.showSuccessToast(message: 'User unblocked');
-                  provider.fetchMessages();
-                } else {
-                  ToastHelper.showErrorToast(message: 'Failed to unblock user');
-                }
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF6044FF),
-                side: const BorderSide(color: Color(0xFF6044FF)),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
+            child: FixedButtonLayout(
+              child: OutlinedButton(
+                onPressed: () async {
+                  final ok = await provider.unblockUser();
+                  if (!mounted) return;
+                  if (ok) {
+                    ToastHelper.showSuccessToast(message: 'User unblocked');
+                    provider.fetchMessages();
+                  } else {
+                    ToastHelper.showErrorToast(message: 'Failed to unblock user');
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF6044FF),
+                  side: const BorderSide(color: Color(0xFF6044FF)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
                 ),
-              ),
-              child: const Text(
-                'Unblock',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                child: const ButtonLabel(
+                  'Unblock',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: OutlinedButton(
-              onPressed: _confirmDeleteChat,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.redAccent,
-                side: const BorderSide(color: Colors.redAccent),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
+            child: FixedButtonLayout(
+              child: OutlinedButton(
+                onPressed: _confirmDeleteChat,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.redAccent,
+                  side: const BorderSide(color: Colors.redAccent),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
                 ),
-              ),
-              child: const Text(
-                'Delete Chat',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                child: const ButtonLabel(
+                  'Delete Chat',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ),
@@ -1283,15 +1304,19 @@ class _ChatScreenState extends State<ChatScreen> {
           'This will remove the conversation from your list. This action cannot be undone.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const ButtonLabel('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: Colors.redAccent),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const ButtonLabel(
+                'Delete',
+                style: TextStyle(color: Colors.redAccent),
+              ),
             ),
           ),
         ],
@@ -1907,7 +1932,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 Icons.photo_outlined,
                 color: Color(0xFF6044FF),
               ),
-              title: const Text('Photo'),
+              title: const ButtonLabel('Photo',
+                alignment: AlignmentDirectional.centerStart,
+              ),
               onTap: () => Navigator.pop(context, 'photo'),
             ),
             ListTile(
@@ -1915,7 +1942,9 @@ class _ChatScreenState extends State<ChatScreen> {
                 Icons.videocam_outlined,
                 color: Color(0xFF6044FF),
               ),
-              title: const Text('Video'),
+              title: const ButtonLabel('Video',
+                alignment: AlignmentDirectional.centerStart,
+              ),
               onTap: () => Navigator.pop(context, 'video'),
             ),
             const SizedBox(height: 8),

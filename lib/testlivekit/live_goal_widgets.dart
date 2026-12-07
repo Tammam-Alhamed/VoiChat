@@ -3,6 +3,7 @@ import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/helpers/toast_helper.dart';
 
@@ -345,19 +346,21 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
         SizedBox(
           width: double.infinity,
           height: 54,
-          child: ElevatedButton(
-            onPressed: _save,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _kPurple,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(27),
+          child: FixedButtonLayout(
+            child: ElevatedButton(
+              onPressed: _save,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _kPurple,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(27),
+                ),
               ),
-            ),
-            child: const Text(
-              'Save Goal',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              child: const ButtonLabel(
+                'Save Goal',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ),
@@ -380,7 +383,7 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
           color: selected ? const Color(0xFFE6DCFD) : const Color(0xFFEDECF2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(
+        child: ButtonLabel(
           label,
           style: TextStyle(
             color: selected ? _kPurple : const Color(0xFF55556A),
@@ -471,12 +474,14 @@ class _CurrentGoalDialog extends StatelessWidget {
                     size: 28,
                   ),
                   SizedBox(width: 12),
-                  Text(
-                    'Cancel Goal',
-                    style: TextStyle(
-                      color: Color(0xFFE5484D),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: ButtonLabel(
+                      'Cancel Goal',
+                      style: TextStyle(
+                        color: Color(0xFFE5484D),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

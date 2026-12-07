@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
@@ -266,7 +267,7 @@ class TopViewersSheet extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               gradient: GradientHelper.primaryButton,
             ),
-            child: const Text(
+              child: const ButtonLabel(
               "Send Gift",
               style: TextStyle(fontSize: 12, color: Colors.white),
             ),

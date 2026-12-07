@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../themes/app_dark_colors.dart';
 
@@ -122,8 +123,9 @@ class _ActionSheetTile extends StatelessWidget {
               )
             : Icon(option.icon, color: effectiveColor),
       ),
-      title: Text(
+      title: ButtonLabel(
         option.text,
+        alignment: AlignmentDirectional.centerStart,
         style: TextStyle(
           fontWeight: FontWeight.w500,
           fontSize: 15,

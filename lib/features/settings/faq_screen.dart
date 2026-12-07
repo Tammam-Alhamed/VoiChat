@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../core/widgets/settings_widgets.dart';
 import 'chat_with_support.dart';
@@ -225,16 +226,18 @@ class _FaqScreenState extends State<FaqScreen> {
           ),
         ),
         if (_query.isNotEmpty)
-          TextButton(
-            onPressed: () {
-              _searchController.clear();
-              setState(() => _query = '');
-            },
-            style: TextButton.styleFrom(
-              backgroundColor: const Color(0xFFF1ECFF),
-              foregroundColor: _purple,
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () {
+                _searchController.clear();
+                setState(() => _query = '');
+              },
+              style: TextButton.styleFrom(
+                backgroundColor: const Color(0xFFF1ECFF),
+                foregroundColor: _purple,
+              ),
+              child: ButtonLabel('clear'.tr),
             ),
-            child: Text('clear'.tr),
           ),
       ],
     ),
@@ -342,15 +345,16 @@ class _FaqScreenState extends State<FaqScreen> {
     padding: const EdgeInsets.fromLTRB(12, 25, 12, 8),
     child: Column(
       children: [
-        TextButton(
-          onPressed: () => Get.to(() => const SupportChatScreen()),
-          child: Text(
-            'faq_footer_support'.tr,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF7A7A7A),
-              fontSize: 12,
-              fontWeight: FontWeight.w400,
+        FixedButtonLayout(
+          child: TextButton(
+            onPressed: () => Get.to(() => const SupportChatScreen()),
+            child: ButtonLabel(
+              'faq_footer_support'.tr,
+              style: const TextStyle(
+                color: Color(0xFF7A7A7A),
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
             ),
           ),
         ),

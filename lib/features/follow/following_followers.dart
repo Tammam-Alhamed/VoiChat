@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../home/presentation/controllers/navigation_controller.dart';
 import '../../core/themes/app_dark_colors.dart';
 import '../../core/widgets/app_search_field.dart';
@@ -88,8 +89,8 @@ class _FollowingFragmentState extends State<FollowingScreen>
                               fontWeight: FontWeight.normal,
                             ),
                             tabs: [
-                              Tab(text: 'followers'.tr),
-                              Tab(text: 'following'.tr),
+                              Tab(child: ButtonLabel('followers'.tr)),
+                              Tab(child: ButtonLabel('following'.tr)),
                             ],
                           ),
                         ),
@@ -432,15 +433,19 @@ class FollowHeart extends StatelessWidget {
           ),
           content: Text('unfollow_confirmation'.trParams({'name': user.name})),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text('cancel'.tr, style: const TextStyle(color: Colors.grey)),
+            FixedButtonLayout(
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: ButtonLabel('cancel'.tr, style: const TextStyle(color: Colors.grey)),
+              ),
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(
-                'unfollow'.tr,
-                style: const TextStyle(color: Colors.redAccent),
+            FixedButtonLayout(
+              child: TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: ButtonLabel(
+                  'unfollow'.tr,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
               ),
             ),
           ],

@@ -8,6 +8,7 @@ import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/app/di/injection_container.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'gifts_bottom_sheet.dart';
 
@@ -84,18 +85,20 @@ Future<PremiumManageAction?> showPremiumManageSheet(
           SizedBox(
             width: double.infinity,
             height: 48,
-            child: TextButton(
-              onPressed: () =>
-                  Navigator.pop(context, PremiumManageAction.turnOff),
-              style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFFFF5A6E),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+            child: FixedButtonLayout(
+              child: TextButton(
+                onPressed: () =>
+                    Navigator.pop(context, PremiumManageAction.turnOff),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFFFF5A6E),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
                 ),
-              ),
-              child: const Text(
-                'Turn off Premium',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                child: const ButtonLabel(
+                  'Turn off Premium',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
               ),
             ),
           ),
@@ -142,7 +145,7 @@ Widget _primaryButton({
                   strokeWidth: 2.4,
                 ),
               )
-            : Text(
+            : ButtonLabel(
                 label,
                 style: const TextStyle(
                   color: Colors.white,
@@ -394,9 +397,11 @@ class _EntryGiftSheetState extends State<_EntryGiftSheet> {
               style: const TextStyle(color: Colors.white70),
             ),
             if (_failed)
-              TextButton(
-                onPressed: _load,
-                child: const Text('Retry', style: TextStyle(color: _kPurple)),
+              FixedButtonLayout(
+                child: TextButton(
+                  onPressed: _load,
+                  child: const ButtonLabel('Retry', style: TextStyle(color: _kPurple)),
+                ),
               ),
           ],
         ),
@@ -444,10 +449,8 @@ class _EntryGiftSheetState extends State<_EntryGiftSheet> {
                         ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                ButtonLabel(
                   gift.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white, fontSize: 11),
                 ),
                 const SizedBox(height: 2),
@@ -456,12 +459,14 @@ class _EntryGiftSheetState extends State<_EntryGiftSheet> {
                   children: [
                     Image.asset(AssetsManager.coin, width: 11),
                     const SizedBox(width: 3),
-                    Text(
-                      gift.price.toInt().toString(),
-                      style: const TextStyle(
-                        color: Color(0xFFFFC23A),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: ButtonLabel(
+                        gift.price.toInt().toString(),
+                        style: const TextStyle(
+                          color: Color(0xFFFFC23A),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],

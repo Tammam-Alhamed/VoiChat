@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
@@ -301,33 +302,35 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _isStartingLive ? null : _startLiveStream,
-                      icon: _isStartingLive
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.sensors, color: Colors.white),
-                      label: Text(
-                        _isStartingLive ? "Starting Room..." : "GO LIVE NOW",
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                    FixedButtonLayout(
+                      child: ElevatedButton.icon(
+                        onPressed: _isStartingLive ? null : _startLiveStream,
+                        icon: _isStartingLive
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.sensors, color: Colors.white),
+                        label: ButtonLabel(
+                          _isStartingLive ? "Starting Room..." : "GO LIVE NOW",
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8B3EE8),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF8B3EE8),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 4,
                         ),
-                        elevation: 4,
                       ),
                     ),
                   ],
@@ -414,12 +417,14 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
             style: GoogleFonts.outfit(color: Colors.white70, fontSize: 15),
           ),
           const SizedBox(height: 16),
-          TextButton.icon(
-            onPressed: _fetchActiveStreams,
-            icon: const Icon(Icons.refresh, color: Colors.deepPurpleAccent),
-            label: const Text(
-              "Refresh List",
-              style: TextStyle(color: Colors.deepPurpleAccent),
+          FixedButtonLayout(
+            child: TextButton.icon(
+              onPressed: _fetchActiveStreams,
+              icon: const Icon(Icons.refresh, color: Colors.deepPurpleAccent),
+              label: const ButtonLabel(
+                "Refresh List",
+                style: TextStyle(color: Colors.deepPurpleAccent),
+              ),
             ),
           ),
         ],
@@ -461,15 +466,14 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
           title: Row(
             children: [
               Expanded(
-                child: Text(
+                child: ButtonLabel(
                   title,
+                  alignment: AlignmentDirectional.centerStart,
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               Container(
@@ -518,17 +522,19 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
               ],
             ),
           ),
-          trailing: ElevatedButton(
-            onPressed: () => _joinLiveStream(stream),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+          trailing: FixedButtonLayout(
+            child: ElevatedButton(
+              onPressed: () => _joinLiveStream(stream),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2E7D32),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: const ButtonLabel("JOIN"),
             ),
-            child: const Text("JOIN"),
           ),
         ),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../../../core/themes/app_dark_colors.dart';
 import '../../../../../core/helpers/avatar_helper.dart';
@@ -495,34 +496,36 @@ class MessagesTabState extends State<MessagesTab>
                                     ),
                                     if (searchQuery.isNotEmpty) ...[
                                       const SizedBox(height: 24),
-                                      TextButton.icon(
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          setState(() => searchQuery = '');
-                                        },
-                                        icon: const Icon(
-                                          Icons.clear_all,
-                                          color: Color(0xFF7B13E2),
-                                        ),
-                                        label: const Text(
-                                          'Clear Search',
-                                          style: TextStyle(
+                                      FixedButtonLayout(
+                                        child: TextButton.icon(
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            setState(() => searchQuery = '');
+                                          },
+                                          icon: const Icon(
+                                            Icons.clear_all,
                                             color: Color(0xFF7B13E2),
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600,
                                           ),
-                                        ),
-                                        style: TextButton.styleFrom(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                            vertical: 12,
+                                          label: const ButtonLabel(
+                                            'Clear Search',
+                                            style: TextStyle(
+                                              color: Color(0xFF7B13E2),
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
-                                          backgroundColor: const Color(
-                                            0xFF7B13E2,
-                                          ).withOpacity(0.08),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              30,
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 20,
+                                              vertical: 12,
+                                            ),
+                                            backgroundColor: const Color(
+                                              0xFF7B13E2,
+                                            ).withOpacity(0.08),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(
+                                                30,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -646,9 +649,8 @@ class MessagesTabState extends State<MessagesTab>
                           width: 1.5,
                         ),
                       ),
-                      child: Text(
+                      child: ButtonLabel(
                         count > 99 ? '99+' : '$count',
-                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10,

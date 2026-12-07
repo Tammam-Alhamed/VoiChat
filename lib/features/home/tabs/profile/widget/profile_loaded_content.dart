@@ -250,12 +250,14 @@ class ProfileLoadedContent extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text(
-                          provider.profile!.data!.name,
-                          style: TextStyle(
-                            color: context.shellTextPrimary,
-                            fontSize: context.width * .045,
-                            fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Text(
+                            provider.profile!.data!.name,
+                            style: TextStyle(
+                              color: context.shellTextPrimary,
+                              fontSize: context.width * .045,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -271,27 +273,11 @@ class ProfileLoadedContent extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: 13,
-                          height: 13,
-                          child: Image.asset("assets/icons/location.png"),
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            profileLocationLabel(
-                              provider.profile!.data!.country,
-                              provider.profile!.data!.birthdate,
-                            ),
-                            style: const TextStyle(
-                              color: Color(0xFF7A7A7A),
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ],
+                    ProfileLocationCaption(
+                      profileLocationLabel(
+                        provider.profile!.data!.country,
+                        provider.profile!.data!.birthdate,
+                      ),
                     ),
                   ],
                 ),
@@ -334,6 +320,7 @@ class ProfileLoadedContent extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               'profile_add_post'.tr,
+              textScaler: TextScaler.noScaling,
               maxLines: 1,
               style: const TextStyle(
                 color: Colors.white,

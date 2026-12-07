@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../core/helpers/toast_helper.dart';
 import '../state/calls_provider.dart';
@@ -111,55 +112,57 @@ class _RateCallBottomSheetState extends State<RateCallBottomSheet> {
           SizedBox(
             width: double.infinity,
             height: 55,
-            child: ElevatedButton(
-              onPressed: loading || rating == 0
-                  ? null
-                  : () async {
-                      setState(() {
-                        loading = true;
-                      });
+            child: FixedButtonLayout(
+              child: ElevatedButton(
+                onPressed: loading || rating == 0
+                    ? null
+                    : () async {
+                        setState(() {
+                          loading = true;
+                        });
 
-                      try {
-                        await provider.rateCall(
-                          widget.callId,
-                          rating,
-                          comment.text.trim(),
-                        );
+                        try {
+                          await provider.rateCall(
+                            widget.callId,
+                            rating,
+                            comment.text.trim(),
+                          );
 
-                        Get.back();
+                          Get.back();
 
-                        ToastHelper.showSuccessToast(
-                          message: "Your rating has been submitted.",
-                        );
-                      } catch (e) {
-                        ToastHelper.showErrorToast(message: e.toString());
-                      }
+                          ToastHelper.showSuccessToast(
+                            message: "Your rating has been submitted.",
+                          );
+                        } catch (e) {
+                          ToastHelper.showErrorToast(message: e.toString());
+                        }
 
-                      setState(() {
-                        loading = false;
-                      });
-                    },
-              style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                        setState(() {
+                          loading = false;
+                        });
+                      },
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
+                child: loading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const ButtonLabel(
+                        "Submit Rating",
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
-              child: loading
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Text(
-                      "Submit Rating",
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
             ),
           ),
         ],

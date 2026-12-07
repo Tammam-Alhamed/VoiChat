@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../core/themes/app_dark_colors.dart';
 import '../../../core/widgets/settings_app_bar.dart';
@@ -245,40 +246,42 @@ class PayoutButton extends StatelessWidget {
       color: solid ? const Color(0xFF6900C8) : null,
       gradient: solid ? null : GradientHelper.primaryButton,
     ),
-    child: TextButton(
-      onPressed: busy ? null : onPressed,
-      style: TextButton.styleFrom(
-        minimumSize: Size(double.infinity, solid ? 44 : 50),
-        tapTargetSize: solid ? MaterialTapTargetSize.shrinkWrap : null,
-        foregroundColor: Colors.white,
-        disabledForegroundColor: Colors.white60,
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: Colors.transparent,
-        padding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: solid ? 10 : 12,
+    child: FixedButtonLayout(
+      child: TextButton(
+        onPressed: busy ? null : onPressed,
+        style: TextButton.styleFrom(
+          minimumSize: Size(double.infinity, solid ? 44 : 50),
+          tapTargetSize: solid ? MaterialTapTargetSize.shrinkWrap : null,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white60,
+          splashFactory: NoSplash.splashFactory,
+          overlayColor: Colors.transparent,
+          padding: EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: solid ? 10 : 12,
+          ),
         ),
+        child: busy
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              )
+            : ButtonLabel(
+                label,
+                style: TextStyle(
+                  fontSize: solid ? 18 : 20,
+                  fontFamily: solid && Get.locale?.languageCode != 'ar'
+                      ? 'Roboto'
+                      : null,
+                  height: solid ? 1.2 : null,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
       ),
-      child: busy
-          ? const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-          : Text(
-              label,
-              style: TextStyle(
-                fontSize: solid ? 18 : 20,
-                fontFamily: solid && Get.locale?.languageCode != 'ar'
-                    ? 'Roboto'
-                    : null,
-                height: solid ? 1.2 : null,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
     ),
   );
 }
@@ -366,26 +369,28 @@ Future<bool> confirmPayout(
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: secondary,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  minimumSize: const Size(0, 44),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 10,
+                              child: FixedButtonLayout(
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: secondary,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    minimumSize: const Size(0, 44),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10,
+                                    ),
+                                    side: BorderSide(color: secondary, width: .8),
+                                    shape: const StadiumBorder(),
+                                    textStyle: TextStyle(
+                                      fontFamily: fontFamily,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                  side: BorderSide(color: secondary, width: .8),
-                                  shape: const StadiumBorder(),
-                                  textStyle: TextStyle(
-                                    fontFamily: fontFamily,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  onPressed: () => Navigator.pop(context, false),
+                                  child: ButtonLabel('cancel'.tr),
                                 ),
-                                onPressed: () => Navigator.pop(context, false),
-                                child: Text('cancel'.tr),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -395,27 +400,29 @@ Future<bool> confirmPayout(
                                   borderRadius: BorderRadius.circular(40),
                                   color: const Color(0xFF8000D5),
                                 ),
-                                child: TextButton(
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    minimumSize: const Size(0, 44),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 10,
+                                child: FixedButtonLayout(
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                      minimumSize: const Size(0, 44),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 10,
+                                      ),
+                                      shape: const StadiumBorder(),
+                                      splashFactory: NoSplash.splashFactory,
+                                      overlayColor: Colors.transparent,
+                                      textStyle: TextStyle(
+                                        fontFamily: fontFamily,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
-                                    shape: const StadiumBorder(),
-                                    splashFactory: NoSplash.splashFactory,
-                                    overlayColor: Colors.transparent,
-                                    textStyle: TextStyle(
-                                      fontFamily: fontFamily,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    onPressed: () => Navigator.pop(context, true),
+                                    child: ButtonLabel('payout_confirm'.tr),
                                   ),
-                                  onPressed: () => Navigator.pop(context, true),
-                                  child: Text('payout_confirm'.tr),
                                 ),
                               ),
                             ),

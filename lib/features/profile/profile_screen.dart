@@ -10,6 +10,7 @@ import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/widgets/profile_photo_viewer.dart';
 import 'package:shoeebapk/core/widgets/app_state_view.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../calls/state/calls_provider.dart';
 import '../home/tabs/profile/widget/state_item.dart';
 import 'profile_location_label.dart';
@@ -252,6 +253,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
+                              clipBehavior: Clip.antiAlias,
                               elevation: 8,
                               color: Colors.white,
                               onSelected: (value) {
@@ -283,69 +285,22 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                     break;
                                 }
                               },
-                              itemBuilder: (context) => [
-                                PopupMenuItem(
+                              itemBuilder: (_) => [
+                                _profileMenuItem(
                                   value: 'share',
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.share,
-                                        color: Colors.grey,
-                                        size: 22,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        'profile_share_user'.tr,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  icon: Icons.share,
+                                  label: 'profile_share_user'.tr,
                                 ),
-
-                                PopupMenuItem(
+                                _profileMenuItem(
                                   value: 'report',
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.flag_outlined,
-                                        color: Colors.grey,
-                                        size: 22,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        'report_user'.tr,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  icon: Icons.flag_outlined,
+                                  label: 'report_user'.tr,
                                 ),
-
-                                PopupMenuItem(
+                                _profileMenuItem(
                                   value: 'block',
-                                  child: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.block,
-                                        color: Colors.red,
-                                        size: 22,
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Text(
-                                        'profile_block_user'.tr,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.red,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  icon: Icons.block,
+                                  label: 'profile_block_user'.tr,
+                                  color: Colors.red,
                                 ),
                               ],
                             ),
@@ -401,17 +356,19 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
                                     children: [
-                                      Hero(
-                                        tag:
-                                            'profile_name_${widget.userName}_${widget.index}',
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: Text(
-                                            widget.userName,
-                                            style: TextStyle(
-                                              color: context.shellTextPrimary,
-                                              fontSize: context.width * .045,
-                                              fontWeight: FontWeight.bold,
+                                      Flexible(
+                                        child: Hero(
+                                          tag:
+                                              'profile_name_${widget.userName}_${widget.index}',
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            child: Text(
+                                              widget.userName,
+                                              style: TextStyle(
+                                                color: context.shellTextPrimary,
+                                                fontSize: context.width * .045,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -442,29 +399,11 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                   // استخدام الـ Skeletonizer لتغطية الأجزاء التي تطلب تحميل من السيرفر فقط
                                   Skeletonizer(
                                     enabled: isLoading,
-                                    child: Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 13,
-                                          height: 13,
-                                          child: Image.asset(
-                                            "assets/icons/location.png",
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Flexible(
-                                          child: Text(
-                                            profileLocationLabel(
-                                              provider.profile?.country,
-                                              provider.profile?.birthdate,
-                                            ),
-                                            style: const TextStyle(
-                                              color: Color(0xFF7A7A7A),
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                    child: ProfileLocationCaption(
+                                      profileLocationLabel(
+                                        provider.profile?.country,
+                                        provider.profile?.birthdate,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -663,6 +602,34 @@ class _ProfileScreenState extends State<TargetProfileScreen>
     );
   }
 
+  PopupMenuItem<String> _profileMenuItem({
+    required String value,
+    required IconData icon,
+    required String label,
+    Color? color,
+  }) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, color: color ?? Colors.grey, size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ButtonLabel(
+              label,
+              alignment: AlignmentDirectional.centerStart,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildPhotosGrid(TargetProfileProvider provider) {
     final posts = provider.profile?.posts ?? [];
 
@@ -746,16 +713,12 @@ class _AnimatedActionButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(_radius),
         ),
         alignment: Alignment.center,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            text,
-            maxLines: 1,
-            style: TextStyle(
-              color: textColor,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-            ),
+        child: ButtonLabel(
+          text,
+          style: TextStyle(
+            color: textColor,
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ),
@@ -775,8 +738,6 @@ class _AnimatedVideoCallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const fontSize = 13.0;
-    final scale = MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
     return _HoverableButton(
       onTap: () {
         context.read<CallsProvider>().initiateCall(
@@ -801,17 +762,18 @@ class _AnimatedVideoCallButton extends StatelessWidget {
             children: [
               Image.asset(
                 "assets/icons/video_call.png",
-                width: 16 * scale,
-                height: 16 * scale,
+                width: 16,
+                height: 16,
                 color: Colors.white,
               ),
-              SizedBox(width: 4 * scale),
+              const SizedBox(width: 4),
               Text(
                 'video_call'.tr,
+                textScaler: TextScaler.noScaling,
                 maxLines: 1,
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: fontSize,
+                  fontSize: 13,
                   fontWeight: FontWeight.bold,
                 ),
               ),

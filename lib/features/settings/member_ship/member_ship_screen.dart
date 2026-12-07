@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../show_next_dialog.dart';
 import '../../../core/themes/app_dark_colors.dart';
@@ -200,7 +201,7 @@ class SVIPMembershipScreen extends StatelessWidget {
                 ],
               ),
               alignment: Alignment.center,
-              child: Text(
+              child: ButtonLabel(
                 "Upgrade to SVIP",
                 style: TextStyle(
                   color: Colors.white,

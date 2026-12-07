@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:shoeebapk/features/settings/state/account_setting_provider.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../core/helpers/toast_helper.dart';
 import '../../core/localization/localization_service.dart';
@@ -260,74 +261,75 @@ class AccountSettingScreen extends StatelessWidget {
                         final bool loading = provider.isUpdating;
                         return SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: loading
-                                ? null
-                                : () async {
-                                    final code = referralCode.trim();
-                                    if (code.isEmpty) {
-                                      ToastHelper.showErrorToast(
-                                        message: "enter_valid_referral_code".tr,
-                                      );
-                                      return;
-                                    }
+                          child: FixedButtonLayout(
+                            child: ElevatedButton(
+                              onPressed: loading
+                                  ? null
+                                  : () async {
+                                      final code = referralCode.trim();
+                                      if (code.isEmpty) {
+                                        ToastHelper.showErrorToast(
+                                          message: "enter_valid_referral_code".tr,
+                                        );
+                                        return;
+                                      }
 
-                                    final bool success = await accountProvider
-                                        .joinAgency(agentId: code);
+                                      final bool success = await accountProvider
+                                          .joinAgency(agentId: code);
 
-                                    if (success &&
-                                        sheetContext.mounted &&
-                                        ModalRoute.of(
-                                              sheetContext,
-                                            )?.isCurrent ==
-                                            true) {
-                                      Navigator.pop(sheetContext);
-                                    }
-                                  },
-                            style: ElevatedButton.styleFrom(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: Colors.transparent,
-                              disabledBackgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50),
+                                      if (success &&
+                                          sheetContext.mounted &&
+                                          ModalRoute.of(
+                                                sheetContext,
+                                              )?.isCurrent ==
+                                              true) {
+                                        Navigator.pop(sheetContext);
+                                      }
+                                    },
+                              style: ElevatedButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                backgroundColor: Colors.transparent,
+                                disabledBackgroundColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(50),
+                                ),
                               ),
-                            ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 60),
-                              child: Ink(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: loading
-                                      ? GradientHelper.disabledButton
-                                      : GradientHelper.primaryButton,
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(50),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 60),
+                                child: Ink(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 12,
                                   ),
-                                ),
-                                child: Center(
-                                  heightFactor: 1,
-                                  child: loading
-                                      ? const SizedBox(
-                                          width: 24,
-                                          height: 24,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2.5,
-                                            color: Colors.white,
+                                  decoration: BoxDecoration(
+                                    gradient: loading
+                                        ? GradientHelper.disabledButton
+                                        : GradientHelper.primaryButton,
+                                    borderRadius: const BorderRadius.all(
+                                      Radius.circular(50),
+                                    ),
+                                  ),
+                                  child: Center(
+                                    heightFactor: 1,
+                                    child: loading
+                                        ? const SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : ButtonLabel(
+                                            "join_agency".tr,
+                                            style: const TextStyle(
+                                              fontSize: 20,
+                                              fontFamily: 'Open Sans',
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
                                           ),
-                                        )
-                                      : Text(
-                                          "join_agency".tr,
-                                          textAlign: TextAlign.center,
-                                          style: const TextStyle(
-                                            fontSize: 20,
-                                            fontFamily: 'Open Sans',
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.white,
-                                          ),
-                                        ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -439,27 +441,28 @@ class AccountSettingScreen extends StatelessWidget {
                     gradient: GradientHelper.primaryButton,
                     borderRadius: BorderRadius.all(Radius.circular(50)),
                   ),
-                  child: TextButton(
-                    onPressed: () {
-                      // TODO: Implement delete account functionality
-                      Navigator.pop(context);
-                      ToastHelper.showInfoToast(
-                        message: "delete_account_coming_soon".tr,
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 60),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
+                  child: FixedButtonLayout(
+                    child: TextButton(
+                      onPressed: () {
+                        // TODO: Implement delete account functionality
+                        Navigator.pop(context);
+                        ToastHelper.showInfoToast(
+                          message: "delete_account_coming_soon".tr,
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 60),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
+                        shape: const StadiumBorder(),
+                        textStyle: buttonTextStyle,
                       ),
-                      shape: const StadiumBorder(),
-                      textStyle: buttonTextStyle,
-                    ),
-                    child: Text(
-                      "confirm_account_deletion".tr,
-                      textAlign: TextAlign.center,
+                      child: ButtonLabel(
+                        "confirm_account_deletion".tr,
+                      ),
                     ),
                   ),
                 ),
@@ -467,24 +470,25 @@ class AccountSettingScreen extends StatelessWidget {
               const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.black,
-                    minimumSize: const Size(0, 60),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
+                child: FixedButtonLayout(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.black,
+                      minimumSize: const Size(0, 60),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      side: const BorderSide(color: Color(0xFFBBBBBB)),
+                      shape: const StadiumBorder(),
+                      textStyle: buttonTextStyle,
                     ),
-                    side: const BorderSide(color: Color(0xFFBBBBBB)),
-                    shape: const StadiumBorder(),
-                    textStyle: buttonTextStyle,
-                  ),
-                  child: Text(
-                    "cancel".tr,
-                    textAlign: TextAlign.center,
+                    child: ButtonLabel(
+                      "cancel".tr,
+                    ),
                   ),
                 ),
               ),
@@ -610,19 +614,21 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                         gradient: GradientHelper.primaryButton,
                         borderRadius: BorderRadius.all(Radius.circular(30)),
                       ),
-                      child: TextButton(
-                        onPressed: () =>
-                            Navigator.pop(context, _languages[_selected]),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: const StadiumBorder(),
-                          textStyle: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                      child: FixedButtonLayout(
+                        child: TextButton(
+                          onPressed: () =>
+                              Navigator.pop(context, _languages[_selected]),
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(double.infinity, 48),
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
+                          child: ButtonLabel('apply'.tr),
                         ),
-                        child: Text('apply'.tr),
                       ),
                     ),
                   ),
@@ -697,9 +703,8 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                             ),
                           ),
                         Center(
-                          child: Text(
+                          child: ButtonLabel(
                             _languages[index],
-                            textAlign: TextAlign.center,
                             style: TextStyle(
                               color: selected
                                   ? context.shellTextPrimary

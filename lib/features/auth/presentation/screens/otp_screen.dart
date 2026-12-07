@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'enter_name_screen.dart';
 import '../widgets/footer_widget.dart';
@@ -221,55 +222,59 @@ class _OTPScreenState extends State<OTPScreen> {
                           : null,
                       color: showGradient ? null : const Color(0xFF565660),
                     ),
-                    child: TextButton(
-                      onPressed: canVerify ? _handleVerifyOtp : null,
-                      style: TextButton.styleFrom(
-                        shape: shape,
-                        foregroundColor: Colors.white,
-                        disabledForegroundColor: Colors.white70,
-                        textStyle: TextStyle(
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.w600,
+                    child: FixedButtonLayout(
+                      child: TextButton(
+                        onPressed: canVerify ? _handleVerifyOtp : null,
+                        style: TextButton.styleFrom(
+                          shape: shape,
+                          foregroundColor: Colors.white,
+                          disabledForegroundColor: Colors.white70,
+                          textStyle: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
+                        child: isVerifying
+                            ? const SizedBox.square(
+                                dimension: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : ButtonLabel('verify'.tr),
                       ),
-                      child: isVerifying
-                          ? const SizedBox.square(
-                              dimension: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2.5,
-                              ),
-                            )
-                          : Text('verify'.tr),
                     ),
                   ),
                 );
               },
             ),
             SizedBox(height: 30.h),
-            TextButton(
-              onPressed: canResend ? _handleResend : null,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white38,
-                backgroundColor: resendColor.withValues(alpha: 0.2),
-                disabledBackgroundColor: resendColor.withValues(alpha: 0.2),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20.r),
-                  side: BorderSide(color: resendColor),
+            FixedButtonLayout(
+              child: TextButton(
+                onPressed: canResend ? _handleResend : null,
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: Colors.white38,
+                  backgroundColor: resendColor.withValues(alpha: 0.2),
+                  disabledBackgroundColor: resendColor.withValues(alpha: 0.2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                    side: BorderSide(color: resendColor),
+                  ),
+                  textStyle: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: canResend ? FontWeight.bold : FontWeight.normal,
+                  ),
                 ),
-                textStyle: TextStyle(
-                  fontSize: 13.sp,
-                  fontWeight: canResend ? FontWeight.bold : FontWeight.normal,
+                child: ButtonLabel(
+                  _countdown > 0
+                      ? 'resend_in'.trParams({
+                          'time': '00:${_countdown.toString().padLeft(2, '0')}',
+                        })
+                      : 'resend_code'.tr,
                 ),
-              ),
-              child: Text(
-                _countdown > 0
-                    ? 'resend_in'.trParams({
-                        'time': '00:${_countdown.toString().padLeft(2, '0')}',
-                      })
-                    : 'resend_code'.tr,
               ),
             ),
           ],

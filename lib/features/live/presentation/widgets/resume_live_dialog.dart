@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 /// Asks the host whether to go back to a live that is still running.
 /// Pops with true (resume) or false (end it).
@@ -18,20 +19,24 @@ class ResumeLiveDialog extends StatelessWidget {
         'You were disconnected from your live stream. Go back to it? Your goal and progress are saved.',
       ),
       actions: [
-        TextButton(
-          onPressed: () => Get.back(result: false),
-          child: const Text(
-            'End live',
-            style: TextStyle(color: Colors.redAccent),
+        FixedButtonLayout(
+          child: TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const ButtonLabel(
+              'End live',
+              style: TextStyle(color: Colors.redAccent),
+            ),
           ),
         ),
-        TextButton(
-          onPressed: () => Get.back(result: true),
-          child: const Text(
-            'Resume',
-            style: TextStyle(
-              color: Color(0xFF6A3BF5),
-              fontWeight: FontWeight.bold,
+        FixedButtonLayout(
+          child: TextButton(
+            onPressed: () => Get.back(result: true),
+            child: const ButtonLabel(
+              'Resume',
+              style: TextStyle(
+                color: Color(0xFF6A3BF5),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),

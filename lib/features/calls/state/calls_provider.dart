@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:get/get.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -960,9 +961,13 @@ class _GiftsDialogState extends State<GiftsDialog> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       else
-                        Text(gift.emoji, style: const TextStyle(fontSize: 34)),
+                        Text(
+                          gift.emoji,
+                          textScaler: TextScaler.noScaling,
+                          style: const TextStyle(fontSize: 34),
+                        ),
                       const SizedBox(height: 8),
-                      Text(
+                      ButtonLabel(
                         gift.name,
                         style: const TextStyle(
                           fontSize: 13,
@@ -979,11 +984,13 @@ class _GiftsDialogState extends State<GiftsDialog> {
                             height: 14,
                           ),
                           const SizedBox(width: 2),
-                          Text(
-                            '${gift.coinCost}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
+                          Flexible(
+                            child: ButtonLabel(
+                              '${gift.coinCost}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
                             ),
                           ),
                         ],

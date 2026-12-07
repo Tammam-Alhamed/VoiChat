@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/constants.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/helpers/avatar_helper.dart';
 import '../core/helpers/store_helper.dart';
@@ -472,7 +473,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                     strokeWidth: 2.5,
                   ),
                 )
-              : const Text(
+              : const ButtonLabel(
                   'Join now',
                   style: TextStyle(
                     color: Colors.white,
@@ -493,7 +494,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
           await Get.to(() => const RechargeCenterScreen());
           if (mounted) setState(() => _insufficient = false);
         },
-        child: const Text(
+        child: const ButtonLabel(
           'Not enough coins · Recharge',
           style: TextStyle(
             color: Color(0xFFFFC23A),

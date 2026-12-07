@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../core/themes/theme_service.dart';
 import '../../core/themes/app_dark_colors.dart';
@@ -84,7 +85,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Text(
+                  child: ButtonLabel(
                     'display_ok'.tr,
                     style: const TextStyle(
                       color: Colors.white,
@@ -198,10 +199,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
           SizedBox(
             height: 44,
             child: Center(
-              child: Text(
+              child: ButtonLabel(
                 label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.shellTextPrimary,
                   fontSize: 16,

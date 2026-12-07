@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../core/helpers/store_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/utils/api_status.dart';
@@ -505,9 +506,11 @@ class _PayoutScreenState extends State<PayoutScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(color: context.shellTextSecondary),
                           ),
-                          TextButton(
-                            onPressed: _fetchWallet,
-                            child: Text('retry'.tr),
+                          FixedButtonLayout(
+                            child: TextButton(
+                              onPressed: _fetchWallet,
+                              child: ButtonLabel('retry'.tr),
+                            ),
                           ),
                         ],
                         const SizedBox(height: 56),
@@ -646,7 +649,7 @@ class _PayoutScreenState extends State<PayoutScreen> {
                         borderRadius: BorderRadius.circular(50),
                       ),
                       alignment: Alignment.center,
-                      child: Text(
+                      child: ButtonLabel(
                         'payout_withdraw'.tr,
                         style: const TextStyle(
                           color: Colors.white,
@@ -785,8 +788,9 @@ class _PayoutScreenState extends State<PayoutScreen> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
+              child: ButtonLabel(
                 title,
+                alignment: AlignmentDirectional.centerStart,
                 style: TextStyle(
                   color: context.shellTextPrimary,
                   fontSize: 20,

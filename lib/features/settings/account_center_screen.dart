@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:get/get.dart';
 import 'package:get/route_manager.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
@@ -343,8 +344,9 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
               Icon(icon, size: 24, color: iconColor ?? context.shellTextPrimary),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(
+                child: ButtonLabel(
                   title,
+                  alignment: AlignmentDirectional.centerStart,
                   style: TextStyle(
                     color: titleColor ?? context.shellTextPrimary,
                     fontSize: 18,

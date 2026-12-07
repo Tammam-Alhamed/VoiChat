@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../../core/themes/app_dark_colors.dart';
 import '../../../../core/utils/age_policy.dart';
@@ -186,7 +187,7 @@ class _BirthdatePickerSheetState extends State<_BirthdatePickerSheet> {
                   gradient: GradientHelper.primaryButton,
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: ButtonLabel(
                   'continue'.tr,
                   style: TextStyle(
                     color: Colors.white,

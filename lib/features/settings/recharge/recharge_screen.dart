@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../show_next_dialog.dart';
 import '../../../core/assets_manager.dart';
@@ -261,7 +262,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                     ),
                   ),
                 ),
-                Text(
+                ButtonLabel(
                   baseCoins,
                   style: const TextStyle(
                     color: Colors.black,
@@ -270,7 +271,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                   ),
                 ),
                 // البونص الإضافي
-                Text(
+                ButtonLabel(
                   bonusCoins,
                   style: const TextStyle(
                     color: Colors.orange,
@@ -295,7 +296,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                     ),
                   ),
                   alignment: Alignment.center,
-                  child: Text(
+                  child: ButtonLabel(
                     price,
                     style: TextStyle(
                       color: isSelected ? Colors.white : Colors.black,
@@ -323,7 +324,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                       : const Color(0xFF7B13E2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
+                child: ButtonLabel(
                   tag,
                   style: const TextStyle(
                     color: Colors.white,
@@ -366,20 +367,23 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
           const SizedBox(width: 16),
 
           // اسم طريقة الدفع
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: ButtonLabel(
+              title,
+              alignment: AlignmentDirectional.centerStart,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
 
-          const Spacer(),
+          const SizedBox(width: 8),
 
           // السعر المعروض
           if (oldPrice != null) ...[
-            Text(
+            ButtonLabel(
               oldPrice,
               style: const TextStyle(
                 color: Colors.grey,
@@ -391,7 +395,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
             const SizedBox(width: 8),
           ],
 
-          Text(
+          ButtonLabel(
             price,
             style: const TextStyle(
               color: Colors.black,

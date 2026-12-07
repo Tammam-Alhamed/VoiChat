@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../../../core/helpers/avatar_helper.dart';
 import '../../../../../core/helpers/toast_helper.dart';
@@ -87,15 +88,19 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
               : 'The request from ${conv.otherUser.name} and its messages will be deleted. They won\'t be notified.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Back', style: TextStyle(color: Colors.grey)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const ButtonLabel('Back', style: TextStyle(color: Colors.grey)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              sent ? 'Cancel request' : 'Delete',
-              style: const TextStyle(color: Colors.redAccent),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: ButtonLabel(
+                sent ? 'Cancel request' : 'Delete',
+                style: const TextStyle(color: Colors.redAccent),
+              ),
             ),
           ),
         ],
@@ -126,12 +131,14 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
             tabs: [
               Consumer<MessagesTabViewModel>(
                 builder: (context, vm, _) => Tab(
-                  text: vm.requestsCount > 0
-                      ? 'Received (${vm.requestsCount})'
-                      : 'Received',
+                  child: ButtonLabel(
+                    vm.requestsCount > 0
+                        ? 'Received (${vm.requestsCount})'
+                        : 'Received',
+                  ),
                 ),
               ),
-              const Tab(text: 'Sent'),
+              const Tab(child: ButtonLabel('Sent')),
             ],
           ),
         ),
@@ -282,12 +289,14 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
             ),
             const SizedBox(width: 8),
             if (sent)
-              TextButton(
-                onPressed: () => _remove(conv, sent: true),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.shellTextSecondary,
+              FixedButtonLayout(
+                child: TextButton(
+                  onPressed: () => _remove(conv, sent: true),
+                  style: TextButton.styleFrom(
+                    foregroundColor: context.shellTextSecondary,
+                  ),
+                  child: const ButtonLabel('Cancel'),
                 ),
-                child: const Text('Cancel'),
               )
             else ...[
               _roundAction(

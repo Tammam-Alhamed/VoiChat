@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../themes/app_dark_colors.dart';
 
 /// One consistent look for every "nothing to show" or "something went
@@ -140,7 +141,7 @@ class AppStateView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(30),
                       onTap: onAction,
                       child: Center(
-                        child: Text(
+                        child: ButtonLabel(
                           actionLabel!,
                           style: const TextStyle(
                             color: Colors.white,

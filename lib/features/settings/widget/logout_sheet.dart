@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../auth/presentation/controllers/auth_controller.dart';
 
 class LogOutBottomSheet extends StatefulWidget {
@@ -75,7 +76,7 @@ class _LogOutBottomSheetState extends State<LogOutBottomSheet> {
                             strokeWidth: 2.5,
                           ),
                         )
-                      : const Text(
+                      : const ButtonLabel(
                           "Log Out",
                           style: TextStyle(
                             color: Colors.white,
@@ -91,22 +92,24 @@ class _LogOutBottomSheetState extends State<LogOutBottomSheet> {
           const SizedBox(height: 15),
 
           /// Cancel Button
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(double.infinity, 55),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(50),
+          FixedButtonLayout(
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 55),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(50),
+                ),
+                side: const BorderSide(color: Color(0xFFBBBBBB)),
               ),
-              side: const BorderSide(color: Color(0xFFBBBBBB)),
-            ),
-            onPressed: _isLoading
-                ? null
-                : () {
-                    Navigator.pop(context);
-                  },
-            child: const Text(
-              "Cancel",
-              style: TextStyle(color: Colors.black, fontSize: 18),
+              onPressed: _isLoading
+                  ? null
+                  : () {
+                      Navigator.pop(context);
+                    },
+              child: const ButtonLabel(
+                "Cancel",
+                style: TextStyle(color: Colors.black, fontSize: 18),
+              ),
             ),
           ),
         ],

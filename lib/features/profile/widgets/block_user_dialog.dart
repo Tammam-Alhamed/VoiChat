@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../state/target_profile_provider.dart'; // Adjust the path according to your project
 import '../../../core/themes/app_dark_colors.dart';
 
@@ -62,62 +63,66 @@ class BlockUserDialog extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      child: FixedButtonLayout(
+                        child: TextButton(
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            backgroundColor: context.themedColor(
+                              const Color(0xFFEDEDED),
+                              AppDarkColors.card,
+                            ),
                           ),
-                          backgroundColor: context.themedColor(
-                            const Color(0xFFEDEDED),
-                            AppDarkColors.card,
-                          ),
-                        ),
-                        onPressed: provider.blockLoader
-                            ? null
-                            : () => Get.back(),
-                        child: Text(
-                          "cancel".tr,
-                          style: TextStyle(
-                            color: context.shellTextPrimary,
-                            fontWeight: FontWeight.w600,
+                          onPressed: provider.blockLoader
+                              ? null
+                              : () => Get.back(),
+                          child: ButtonLabel(
+                            "cancel".tr,
+                            style: TextStyle(
+                              color: context.shellTextPrimary,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      child: FixedButtonLayout(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            backgroundColor: const Color(0xFFFF3C1F),
+                            elevation: 0,
                           ),
-                          backgroundColor: const Color(0xFFFF3C1F),
-                          elevation: 0,
+                          onPressed: provider.blockLoader
+                              ? null
+                              : () => provider.blockUser(
+                                  userId: userId,
+                                  userName: userName,
+                                ),
+                          child: provider.blockLoader
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : ButtonLabel(
+                                  "confirm_block".tr,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                         ),
-                        onPressed: provider.blockLoader
-                            ? null
-                            : () => provider.blockUser(
-                                userId: userId,
-                                userName: userName,
-                              ),
-                        child: provider.blockLoader
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                "confirm_block".tr,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
                       ),
                     ),
                   ],

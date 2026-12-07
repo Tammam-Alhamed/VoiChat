@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'birthday_select_screen.dart';
 
@@ -117,7 +118,7 @@ class _YourNameScreenState extends State<YourNameScreen> {
                               : GradientHelper.primaryButton.scale(0.4),
                         ),
                         alignment: Alignment.center,
-                        child: Text(
+                        child: ButtonLabel(
                           'continue'.tr,
                           style: TextStyle(
                             color: Colors.white,

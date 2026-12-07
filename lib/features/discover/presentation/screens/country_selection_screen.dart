@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_search_field.dart';
 
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../session/presentation/controllers/session_controller.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/usecase/usecase.dart';
@@ -370,7 +371,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
             borderRadius: BorderRadius.circular(30),
           ),
           child: Center(
-            child: Text(
+            child: ButtonLabel(
               (selectedCountries.isEmpty ? 'clear_filter' : 'apply').tr,
               style: const TextStyle(
                 color: Colors.white,
@@ -418,8 +419,9 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text(
+              child: ButtonLabel(
                 _countryName(country),
+                alignment: AlignmentDirectional.centerStart,
                 style: TextStyle(
                   fontSize: 16,
                   color: context.shellTextPrimary,
@@ -437,7 +439,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
+              ButtonLabel(
                 _formatCount(count),
                 style: TextStyle(
                   fontSize: 12,

@@ -1,5 +1,6 @@
 import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:get/get.dart';
 
 import '../country_helper.dart';
@@ -142,14 +143,15 @@ class _PhoneCountryPickerSheetState extends State<PhoneCountryPickerSheet> {
                               theme: const ImageTheme(width: 32, height: 32),
                             ),
                           ),
-                          title: Text(
+                          title: ButtonLabel(
                             country.name,
+                            alignment: AlignmentDirectional.centerStart,
                             style: TextStyle(color: foreground),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
+                              ButtonLabel(
                                 country.dial,
                                 textDirection: TextDirection.ltr,
                                 style: TextStyle(color: secondary),

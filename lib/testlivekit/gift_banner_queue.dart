@@ -3,6 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../core/helpers/avatar_helper.dart';
 
 /// One "someone sent a gift" event, as parsed off the `live_gift_received`
@@ -403,7 +404,7 @@ class _ComboButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  ButtonLabel(
                     'live_gift_combo'.tr,
                     style: const TextStyle(
                       color: Colors.white,
@@ -411,7 +412,7 @@ class _ComboButton extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
+                  ButtonLabel(
                     '×$combo',
                     style: const TextStyle(
                       color: Colors.white,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 /// Shared building blocks for the settings-style screens (Account, Privacy,
 /// Notifications, Account Center...). One source of truth for row spacing,
@@ -142,8 +143,9 @@ class SettingsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  ButtonLabel(
                     title,
+                    alignment: AlignmentDirectional.centerStart,
                     style: titleStyle ?? defaultTitleStyle,
                   ),
                   if (subtitle != null) ...[

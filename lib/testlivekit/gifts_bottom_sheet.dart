@@ -7,6 +7,7 @@ import 'package:shoeebapk/core/helpers/store_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/app/di/injection_container.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 // A single sendable gift, loaded from the real catalog (GET
 // /v1/gifts/with-gifts) rather than hardcoded — `id` is what actually gets
@@ -305,15 +306,13 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                                 ),
 
                                 // Gift name
-                                Text(
+                                ButtonLabel(
                                   gift.name,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w400,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                 ),
 
                                 const SizedBox(height: 3),
@@ -340,12 +339,14 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                                       width: 18,
                                     ),
                                     const SizedBox(width: 3),
-                                    Text(
-                                      '${gift.price}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
+                                    Flexible(
+                                      child: ButtonLabel(
+                                        '${gift.price}',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -389,12 +390,14 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                             height: 16,
                           ),
                           const SizedBox(width: 6),
-                          Text(
-                            'Send  ${_selectedGift!.price}  •  ${_selectedGift!.name}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                          Flexible(
+                            child: ButtonLabel(
+                              'Send  ${_selectedGift!.price}  •  ${_selectedGift!.name}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                         ],
@@ -432,7 +435,7 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
               splashFactory: NoSplash.splashFactory,
               overlayColor: WidgetStateProperty.all(Colors.transparent),
               tabs: _categories
-                  .map((c) => Tab(text: c.name, height: 44))
+                  .map((c) => Tab(height: 44, child: ButtonLabel(c.name)))
                   .toList(),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../data/report_user_enum.dart';
 import '../state/target_profile_provider.dart'; // Make sure the provider path is correct
 import '../../../core/themes/app_dark_colors.dart';
@@ -99,7 +100,9 @@ class ReportUserDialog extends StatelessWidget {
                                   : FontWeight.w400,
                             ),
                             leading: Icon(option.icon, size: 20),
-                            title: Text(option.titleKey.tr),
+                            title: ButtonLabel(option.titleKey.tr,
+                              alignment: AlignmentDirectional.centerStart,
+                            ),
                             trailing: isSelected
                                 ? const Icon(Icons.check_rounded, size: 20)
                                 : null,
@@ -184,8 +187,9 @@ class ReportUserDialog extends StatelessWidget {
                             size: 20,
                             color: _reasonAccent(context),
                           ),
-                          title: Text(
+                          title: ButtonLabel(
                             currentReason.titleKey.tr,
+                            alignment: AlignmentDirectional.centerStart,
                             style: TextStyle(
                               fontSize: 14,
                               color: context.shellTextPrimary,
@@ -231,74 +235,78 @@ class ReportUserDialog extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: TextButton(
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        child: FixedButtonLayout(
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              backgroundColor: context.themedColor(
+                                const Color(0xFFEDEDED),
+                                AppDarkColors.card,
+                              ),
                             ),
-                            backgroundColor: context.themedColor(
-                              const Color(0xFFEDEDED),
-                              AppDarkColors.card,
-                            ),
-                          ),
-                          onPressed: provider.reportLoader
-                              ? null
-                              : () => Get.back(),
-                          child: Text(
-                            'cancel'.tr,
-                            style: TextStyle(
-                              color: context.shellTextPrimary,
-                              fontWeight: FontWeight.w600,
+                            onPressed: provider.reportLoader
+                                ? null
+                                : () => Get.back(),
+                            child: ButtonLabel(
+                              'cancel'.tr,
+                              style: TextStyle(
+                                color: context.shellTextPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        child: FixedButtonLayout(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              backgroundColor: const Color(0xFF7247EF),
+                              elevation: 0,
                             ),
-                            backgroundColor: const Color(0xFF7247EF),
-                            elevation: 0,
+                            onPressed: provider.reportLoader
+                                ? null
+                                : () {
+                                    // Passing the string value required by the API directly from the Extension
+                                    final reason = selectedReason.value;
+                                    final details = descController.text.trim();
+                                    final description =
+                                        reason.value == 'other' &&
+                                            reason != ReportReason.other
+                                        ? '${reason.titleKey.tr}${details.isEmpty ? '' : ': $details'}'
+                                        : details;
+                                    provider.reportUser(
+                                      userId: userId,
+                                      userName: userName,
+                                      reason: reason.value,
+                                      description: description,
+                                    );
+                                  },
+                            child: provider.reportLoader
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : ButtonLabel(
+                                    'report_submit'.tr,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
-                          onPressed: provider.reportLoader
-                              ? null
-                              : () {
-                                  // Passing the string value required by the API directly from the Extension
-                                  final reason = selectedReason.value;
-                                  final details = descController.text.trim();
-                                  final description =
-                                      reason.value == 'other' &&
-                                          reason != ReportReason.other
-                                      ? '${reason.titleKey.tr}${details.isEmpty ? '' : ': $details'}'
-                                      : details;
-                                  provider.reportUser(
-                                    userId: userId,
-                                    userName: userName,
-                                    reason: reason.value,
-                                    description: description,
-                                  );
-                                },
-                          child: provider.reportLoader
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : Text(
-                                  'report_submit'.tr,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
                         ),
                       ),
                     ],

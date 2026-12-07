@@ -19,6 +19,7 @@ import 'package:intl/intl.dart';
 
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -520,15 +521,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           }),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('cancel'.tr, style: const TextStyle(color: Colors.grey)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: ButtonLabel('cancel'.tr, style: const TextStyle(color: Colors.grey)),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'change'.tr,
-              style: const TextStyle(color: Color(0xFF6044FF)),
+          FixedButtonLayout(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: ButtonLabel(
+                'change'.tr,
+                style: const TextStyle(color: Color(0xFF6044FF)),
+              ),
             ),
           ),
         ],
@@ -682,9 +687,8 @@ class DiscardChangesBottomSheet extends StatelessWidget {
                 gradient: GradientHelper.primaryButton,
               ),
               alignment: Alignment.center,
-              child: Text(
+              child: ButtonLabel(
                 'profile_discard_changes'.tr,
-                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -705,9 +709,8 @@ class DiscardChangesBottomSheet extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFBBBBBB), width: 1),
               ),
               alignment: Alignment.center,
-              child: Text(
+              child: ButtonLabel(
                 'profile_continue_editing'.tr,
-                textAlign: TextAlign.center,
                 style: const TextStyle(
                   color: Colors.black,
                   fontSize: 18,

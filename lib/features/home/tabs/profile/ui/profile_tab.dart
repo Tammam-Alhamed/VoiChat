@@ -6,6 +6,7 @@ import 'package:shoeebapk/core/helpers/image_crop_helper.dart';
 import 'package:shoeebapk/core/widgets/action_bottom_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../../../core/themes/app_dark_colors.dart';
 import '../../../../../core/helpers/avatar_helper.dart';
@@ -173,39 +174,43 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
                 Row(
                   children: [
                     Expanded(
-                      child: TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        child: Text(
-                          'cancel'.tr,
-                          style: const TextStyle(
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w600,
+                      child: FixedButtonLayout(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          child: ButtonLabel(
+                            'cancel'.tr,
+                            style: const TextStyle(
+                              color: Colors.grey,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          provider.deletePost(postId);
-                          Navigator.pop(context);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                      child: FixedButtonLayout(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            provider.deletePost(postId);
+                            Navigator.pop(context);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        child: Text(
-                          'delete'.tr,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          child: ButtonLabel(
+                            'delete'.tr,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
                     ),

@@ -5,6 +5,7 @@ import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
@@ -135,8 +136,8 @@ class _RankingSheetState extends State<RankingSheet>
                   indicatorColor: Colors.black,
                   indicatorSize: TabBarIndicatorSize.label,
                   tabs: const [
-                    Tab(text: "Daily Ranking"),
-                    Tab(text: "Top Creators"),
+                    Tab(child: ButtonLabel("Daily Ranking")),
+                    Tab(child: ButtonLabel("Top Creators")),
                   ],
                 ),
               ),
@@ -322,7 +323,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
           color: active ? null : const Color(0xFFF2F2F2),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Text(
+        child: ButtonLabel(
           label,
           style: TextStyle(
             color: active ? Colors.white : const Color(0xFF7A7A7A),
@@ -461,7 +462,9 @@ class RankingListView extends StatelessWidget {
           children: [
             Text(error!, style: const TextStyle(color: Color(0xFF7A7A7A))),
             const SizedBox(height: 8),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            FixedButtonLayout(
+              child: TextButton(onPressed: onRetry, child: const ButtonLabel('Retry')),
+            ),
           ],
         ),
       );

@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:record/record.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/features/home/tabs/messages/viewmodel/messages_tab_viewmodel.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../../core/themes/app_dark_colors.dart';
 import '../controllers/navigation_controller.dart';
 import '../../../discover/presentation/screens/home_tab.dart';
@@ -421,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: const Color(0xFF7B13E2),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(
+                      child: ButtonLabel(
                         badgeText,
                         style: const TextStyle(
                           color: Colors.white,
@@ -434,9 +435,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
+            ButtonLabel(
               title,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: isActive
                     ? context.shellTextPrimary

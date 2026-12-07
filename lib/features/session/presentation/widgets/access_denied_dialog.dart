@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 /// Non-dismissible dialog shown when the account or device is banned. The
 /// only action closes the app.
@@ -26,13 +27,15 @@ class AccessDeniedDialog extends StatelessWidget {
       ),
       content: Text(message),
       actions: [
-        TextButton(
-          onPressed: () => exit(0),
-          child: Text(
-            'exit_app'.tr,
-            style: const TextStyle(
-              color: Colors.red,
-              fontWeight: FontWeight.bold,
+        FixedButtonLayout(
+          child: TextButton(
+            onPressed: () => exit(0),
+            child: ButtonLabel(
+              'exit_app'.tr,
+              style: const TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),

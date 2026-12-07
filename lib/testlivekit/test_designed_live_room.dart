@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
@@ -1198,7 +1199,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               ),
             ),
             const SizedBox(height: 4),
-            Text(
+            ButtonLabel(
               label,
               style: TextStyle(
                 color: Colors.white,
@@ -1232,7 +1233,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               child: icon,
             ),
             const SizedBox(height: 4),
-            Text(
+            ButtonLabel(
               label,
               style: TextStyle(
                 color: color,
@@ -1383,20 +1384,22 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B3EE8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: FixedButtonLayout(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF8B3EE8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'End Stream',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                    child: const ButtonLabel(
+                      'End Stream',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -1405,17 +1408,19 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.08),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: FixedButtonLayout(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.08),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(color: Colors.white70, fontSize: 15),
+                    child: const ButtonLabel(
+                      'Continue',
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                    ),
                   ),
                 ),
               ),
@@ -1476,20 +1481,22 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B3EE8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: FixedButtonLayout(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF8B3EE8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Leave',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                    child: const ButtonLabel(
+                      'Leave',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -1498,17 +1505,19 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.08),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
+                child: FixedButtonLayout(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white.withOpacity(0.08),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
                     ),
-                  ),
-                  child: const Text(
-                    'Continue',
-                    style: TextStyle(color: Colors.white70, fontSize: 15),
+                    child: const ButtonLabel(
+                      'Continue',
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                    ),
                   ),
                 ),
               ),
@@ -1725,25 +1734,29 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               ),
               const SizedBox(height: 20),
               if (widget.isHost)
-                ElevatedButton.icon(
-                  onPressed: () async {
-                    await _forceEndLive();
-                    Get.back();
-                  },
-                  icon: const Icon(Icons.stop_circle, color: Colors.white),
-                  label: const Text("Force End Live"),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
+                FixedButtonLayout(
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      await _forceEndLive();
+                      Get.back();
+                    },
+                    icon: const Icon(Icons.stop_circle, color: Colors.white),
+                    label: const ButtonLabel("Force End Live"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                    ),
                   ),
                 )
               else
-                ElevatedButton(
-                  onPressed: () => Get.back(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8B3EE8),
+                FixedButtonLayout(
+                  child: ElevatedButton(
+                    onPressed: () => Get.back(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF8B3EE8),
+                    ),
+                    child: const ButtonLabel("Go Back"),
                   ),
-                  child: const Text("Go Back"),
                 ),
             ],
           ),
@@ -2346,7 +2359,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                   color: const Color(0xFFFF3A54),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Text(
+                child: const ButtonLabel(
                   "+ Follow",
                   style: TextStyle(
                     color: Colors.white,
@@ -2581,14 +2594,20 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text("🔥", style: TextStyle(fontSize: 12)),
-                    SizedBox(width: 4),
                     Text(
-                      "Daily Ranking",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                      "🔥",
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    SizedBox(width: 4),
+                    Flexible(
+                      child: ButtonLabel(
+                        "Daily Ranking",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -2887,7 +2906,9 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: items.map(_buildToolbarItem).toList(),
+              children: items
+                  .map((item) => Flexible(child: _buildToolbarItem(item)))
+                  .toList(),
             ),
           );
   }
@@ -2923,7 +2944,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                         color: const Color(0xFFFF3A54),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Text(
+                      child: ButtonLabel(
                         '${data.badgeCount}',
                         style: const TextStyle(
                           color: Colors.white,
@@ -2936,7 +2957,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               ],
             ),
             const SizedBox(height: 3),
-            Text(
+            ButtonLabel(
               data.label,
               style: const TextStyle(color: Colors.white70, fontSize: 10),
             ),

@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:provider/provider.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../core/constants.dart';
 import '../../../core/helpers/toast_helper.dart';
 import '../../../core/helpers/avatar_helper.dart';
@@ -467,7 +468,7 @@ class _EndCallButtonState extends State<_EndCallButton>
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        const ButtonLabel(
           'End Call',
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../../core/country_helper.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/widgets/phone_country_picker_sheet.dart';
@@ -140,7 +141,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                               ),
                             ),
                             SizedBox(width: 8.w),
-                            Text(
+                            ButtonLabel(
                               _selectedCountry.dial,
                               style: TextStyle(
                                 color: Colors.white,
@@ -206,7 +207,7 @@ class _PhoneLoginScreenState extends State<PhoneLoginScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : Text(
+                            : ButtonLabel(
                                 'continue'.tr,
                                 style: TextStyle(
                                   color: Colors.white,

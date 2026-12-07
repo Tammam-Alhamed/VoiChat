@@ -5,6 +5,7 @@ import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class InviteLinkScreen extends StatefulWidget {
@@ -336,12 +337,14 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                             size: 22,
                           ),
                           SizedBox(width: 12),
-                          Text(
-                            "Share Link",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                          Flexible(
+                            child: ButtonLabel(
+                              "Share Link",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ],

@@ -7,6 +7,7 @@ import 'package:shoeebapk/features/auth/presentation/screens/phone_login_screen.
 import 'package:shoeebapk/features/auth/presentation/screens/enter_name_screen.dart';
 import 'package:shoeebapk/features/auth/presentation/screens/email_login_screen.dart';
 import 'package:shoeebapk/features/auth/presentation/helpers/login_success_handler.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../controllers/auth_controller.dart';
 import '../../../session/presentation/controllers/session_controller.dart';
@@ -185,11 +186,14 @@ class AuthScreenState extends State<AuthScreen> {
                   : Image.asset(iconPath),
             ),
             SizedBox(width: 32.w),
-            Text(
-              text,
-              style: TextStyle(
-                color: isSvg ? const Color(0xFF7A7A7A) : Colors.black,
-                fontSize: 16.sp,
+            Flexible(
+              child: ButtonLabel(
+                text,
+                alignment: AlignmentDirectional.centerStart,
+                style: TextStyle(
+                  color: isSvg ? const Color(0xFF7A7A7A) : Colors.black,
+                  fontSize: 16.sp,
+                ),
               ),
             ),
           ],

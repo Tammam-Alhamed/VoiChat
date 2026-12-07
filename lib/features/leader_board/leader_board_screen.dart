@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../core/helpers/store_helper.dart';
 import '../../core/helpers/wallet_helper.dart';
@@ -74,9 +75,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                     indicatorColor: context.shellTextPrimary,
                     indicatorSize: TabBarIndicatorSize.label,
                     tabs: const [
-                      Tab(text: "Daily"),
-                      Tab(text: "Weekly"),
-                      Tab(text: "Trending"),
+                      Tab(child: ButtonLabel("Daily")),
+                      Tab(child: ButtonLabel("Weekly")),
+                      Tab(child: ButtonLabel("Trending")),
                     ],
                   ),
                 ),

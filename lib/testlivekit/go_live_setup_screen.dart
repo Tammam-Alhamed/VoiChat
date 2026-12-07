@@ -6,6 +6,7 @@ import 'package:livekit_client/livekit_client.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/constants.dart';
 import '../core/helpers/toast_helper.dart';
@@ -283,9 +284,11 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
               style: TextStyle(color: Colors.white70, height: 1.4),
             ),
             const SizedBox(height: 12),
-            TextButton(
-              onPressed: _startPreview,
-              child: const Text('Retry', style: TextStyle(color: Colors.white)),
+            FixedButtonLayout(
+              child: TextButton(
+                onPressed: _startPreview,
+                child: const ButtonLabel('Retry', style: TextStyle(color: Colors.white)),
+              ),
             ),
           ],
         ),
@@ -408,7 +411,7 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  ButtonLabel(
                     e.value,
                     style: TextStyle(
                       color: Colors.white,
@@ -463,12 +466,14 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                   const SizedBox(width: 14),
                   Container(width: 1, height: 26, color: Colors.white54),
                   const SizedBox(width: 14),
-                  const Text(
-                    'Go Live',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: const ButtonLabel(
+                      'Go Live',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],

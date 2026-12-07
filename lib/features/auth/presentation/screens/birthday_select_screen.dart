@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../helpers/login_success_handler.dart';
 import '../widgets/birthdate_picker_sheet.dart';
@@ -142,7 +143,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       color: Colors.white.withOpacity(0.05),
                     ),
                     alignment: Alignment.centerLeft,
-                    child: Text(
+                    child: ButtonLabel(
                       _formattedDate,
                       style: TextStyle(
                         color: _selectedDate == null
@@ -216,7 +217,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   strokeWidth: 2.5,
                 ),
               )
-            : Text(
+            : ButtonLabel(
                 'continue'.tr,
                 style: TextStyle(
                   color: isEnabled ? Colors.white : Colors.white54,

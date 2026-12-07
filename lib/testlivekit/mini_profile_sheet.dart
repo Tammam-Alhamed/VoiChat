@@ -8,6 +8,7 @@ import 'package:shoeebapk/features/profile/state/profile_page_state.dart';
 import 'package:shoeebapk/features/profile/state/target_profile_provider.dart';
 import 'package:shoeebapk/features/profile/widgets/block_user_dialog.dart';
 import 'package:shoeebapk/features/profile/widgets/report_user_dialog.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/helpers/store_helper.dart';
 import '../core/helpers/toast_helper.dart';
@@ -191,7 +192,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          ProfileLocationCaption(
                             isLoading
                                 ? 'loading'.tr
                                 : profileLocationLabel(
@@ -199,6 +200,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                                     profile?.birthdate,
                                     showUnknownAge: false,
                                   ),
+                            showLocationIcon: false,
                             style: const TextStyle(
                               color: Color(0xFFB0B0B0),
                               fontSize: 12,
@@ -381,7 +383,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
           color: color,
           borderRadius: BorderRadius.circular(21),
         ),
-        child: Text(
+        child: ButtonLabel(
           label,
           style: const TextStyle(
             color: Colors.white,
@@ -425,7 +427,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 8),
-              TextButton(onPressed: onRetry, child: Text('retry'.tr)),
+              FixedButtonLayout(
+                child: TextButton(onPressed: onRetry, child: ButtonLabel('retry'.tr)),
+              ),
             ],
           ],
         ),
@@ -446,8 +450,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
           children: [
             ListTile(
               leading: const Icon(Icons.flag_outlined, color: Colors.orange),
-               title: Text(
+               title: ButtonLabel(
                  'report_user'.tr,
+                 alignment: AlignmentDirectional.centerStart,
                  style: const TextStyle(color: Colors.white),
               ),
               onTap: () {
@@ -462,8 +467,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
             ),
             ListTile(
               leading: const Icon(Icons.block, color: Colors.redAccent),
-               title: Text(
+               title: ButtonLabel(
                  'profile_block_user'.tr,
+                 alignment: AlignmentDirectional.centerStart,
                  style: const TextStyle(color: Colors.redAccent),
               ),
               onTap: () {

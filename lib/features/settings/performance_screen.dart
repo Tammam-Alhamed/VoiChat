@@ -11,6 +11,7 @@ import '../../core/themes/app_dark_colors.dart';
 import 'state/performance_state_provider.dart';
 
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class PerformanceScreen extends StatefulWidget {
@@ -287,7 +288,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                       : [],
                 ),
                 alignment: Alignment.center,
-                child: Text(
+                child: ButtonLabel(
                   option,
                   style: TextStyle(
                     color: isSelected

@@ -9,6 +9,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../core/helpers/store_helper.dart';
 import '../../../core/helpers/toast_helper.dart';
@@ -375,39 +376,40 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final filter = _buildPeriodFilter();
-                final download = OutlinedButton.icon(
-                  onPressed:
-                      _isLoading ||
-                          _hasError ||
-                          _isExporting ||
-                          _filteredEntries.isEmpty
-                      ? null
-                      : _downloadPdf,
-                  icon: _isExporting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.picture_as_pdf_outlined, size: 24),
-                  label: Text(
-                    'payout_download_pdf'.tr,
-                    textAlign: TextAlign.center,
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: context.shellTextPrimary,
-                    side: BorderSide(color: context.shellTextSecondary),
-                    minimumSize: const Size(0, 44),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 12,
+                final download = FixedButtonLayout(
+                  child: OutlinedButton.icon(
+                    onPressed:
+                        _isLoading ||
+                            _hasError ||
+                            _isExporting ||
+                            _filteredEntries.isEmpty
+                        ? null
+                        : _downloadPdf,
+                    icon: _isExporting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.picture_as_pdf_outlined, size: 24),
+                    label: ButtonLabel(
+                      'payout_download_pdf'.tr,
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.shellTextPrimary,
+                      side: BorderSide(color: context.shellTextSecondary),
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 );
@@ -458,7 +460,12 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
               ),
               child: Row(
                 children: [
-                  Expanded(child: Text(period.label.tr)),
+                  Expanded(
+                    child: ButtonLabel(
+                      period.label.tr,
+                      alignment: AlignmentDirectional.centerStart,
+                    ),
+                  ),
                   if (period == _period) const Icon(Icons.check, size: 20),
                 ],
               ),
@@ -477,8 +484,9 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: ButtonLabel(
               _period.label.tr,
+              alignment: AlignmentDirectional.centerStart,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

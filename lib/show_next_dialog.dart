@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 void showPaymentGateAlert() {
   Get.dialog(
@@ -86,7 +87,7 @@ void showPaymentGateAlert() {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: const ButtonLabel(
                   "حسناً، فهمت",
                   style: TextStyle(
                     color: Colors.white,

@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../app/di/injection_container.dart';
 import '../../../core/country_helper.dart';
@@ -287,29 +288,34 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
     final country = _phoneCountry;
     return Tooltip(
       message: country == null ? 'select_country'.tr : country.name,
-      child: TextButton(
-        onPressed: enabled ? _openPhoneCountryPicker : null,
-        style: TextButton.styleFrom(
-          foregroundColor: const Color(0xFF452B76),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          minimumSize: const Size(0, 48),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (country == null)
-              const Icon(Icons.public, size: 20)
-            else
-              ClipOval(
-                child: CountryFlag.fromCountryCode(
-                  country.code,
-                  theme: const ImageTheme(width: 20, height: 20),
+      child: FixedButtonLayout(
+        child: TextButton(
+          onPressed: enabled ? _openPhoneCountryPicker : null,
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF452B76),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 48),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (country == null)
+                const Icon(Icons.public, size: 20)
+              else
+                ClipOval(
+                  child: CountryFlag.fromCountryCode(
+                    country.code,
+                    theme: const ImageTheme(width: 20, height: 20),
+                  ),
                 ),
+              const SizedBox(width: 6),
+              ButtonLabel(
+                country?.dial ?? '+',
+                textDirection: TextDirection.ltr,
               ),
-            const SizedBox(width: 6),
-            Text(country?.dial ?? '+', textDirection: TextDirection.ltr),
-            const Icon(Icons.arrow_drop_down, size: 19),
-          ],
+              const Icon(Icons.arrow_drop_down, size: 19),
+            ],
+          ),
         ),
       ),
     );
@@ -441,29 +447,33 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  TextButton(
-                    onPressed: loading
-                        ? null
-                        : () => setState(() {
-                            _codeSent = false;
-                          _phoneSendErrorKey = null;
-                            _timer?.cancel();
-                            _resendIn = 0;
-                          }),
-                    child: Text(
-                      isPhone ? 'Change number' : 'Change email',
-                      style: const TextStyle(color: Color(0xFF7A7A7A)),
+                  FixedButtonLayout(
+                    child: TextButton(
+                      onPressed: loading
+                          ? null
+                          : () => setState(() {
+                              _codeSent = false;
+                            _phoneSendErrorKey = null;
+                              _timer?.cancel();
+                              _resendIn = 0;
+                            }),
+                      child: ButtonLabel(
+                        isPhone ? 'Change number' : 'Change email',
+                        style: const TextStyle(color: Color(0xFF7A7A7A)),
+                      ),
                     ),
                   ),
                   const Spacer(),
-                  TextButton(
-                    onPressed: (loading || _resendIn > 0) ? null : _sendCode,
-                    child: Text(
-                      _resendIn > 0 ? 'Resend in ${_resendIn}s' : 'Resend code',
-                      style: TextStyle(
-                        color: _resendIn > 0
-                            ? const Color(0xFFBBBBBB)
-                            : const Color(0xFF7247EF),
+                  FixedButtonLayout(
+                    child: TextButton(
+                      onPressed: (loading || _resendIn > 0) ? null : _sendCode,
+                      child: ButtonLabel(
+                        _resendIn > 0 ? 'Resend in ${_resendIn}s' : 'Resend code',
+                        style: TextStyle(
+                          color: _resendIn > 0
+                              ? const Color(0xFFBBBBBB)
+                              : const Color(0xFF7247EF),
+                        ),
                       ),
                     ),
                   ),
@@ -496,42 +506,44 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
     return SizedBox(
       width: double.infinity,
       height: 60,
-      child: ElevatedButton(
-        onPressed: active ? onPressed : null,
-        style: ElevatedButton.styleFrom(
-          padding: EdgeInsets.zero,
-          backgroundColor: Colors.transparent,
-          disabledBackgroundColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
+      child: FixedButtonLayout(
+        child: ElevatedButton(
+          onPressed: active ? onPressed : null,
+          style: ElevatedButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: Colors.transparent,
+            disabledBackgroundColor: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50),
+            ),
           ),
-        ),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: active
-                ? GradientHelper.primaryButton
-                : GradientHelper.disabledButton,
-            borderRadius: const BorderRadius.all(Radius.circular(50)),
-          ),
-          child: Center(
-            child: loading
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: active
+                  ? GradientHelper.primaryButton
+                  : GradientHelper.disabledButton,
+              borderRadius: const BorderRadius.all(Radius.circular(50)),
+            ),
+            child: Center(
+              child: loading
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : ButtonLabel(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontFamily: 'Open Sans',
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
-                  )
-                : Text(
-                    label,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Open Sans',
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
+            ),
           ),
         ),
       ),
