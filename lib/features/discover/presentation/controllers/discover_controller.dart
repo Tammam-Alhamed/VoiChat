@@ -4,7 +4,7 @@ import '../../../../core/domain/entities/client_user.dart';
 import '../../domain/repositories/discover_repository.dart';
 import '../../domain/usecases/get_clients.dart';
 
-enum TabStatus { idle, loading, loaded, error }
+enum TabStatus { idle, loading, loaded, error, offline }
 
 /// Loading state and items of one Home sub-tab.
 class TabState {
@@ -51,6 +51,8 @@ class DiscoverController extends GetxController {
 
   List<ClientUser> dataForTab(String tab) => _stateOf(tab)?.items ?? [];
 
+  TabStatus? statusForTab(String tab) => _stateOf(tab)?.status;
+
   TabState? _stateOf(String tab) {
     switch (tab) {
       case 'Home':
@@ -95,17 +97,21 @@ class DiscoverController extends GetxController {
     return Future.value();
   }
 
-  Future<List<ClientUser>> _load(ClientsQuery query) async {
+  Future<TabState> _load(ClientsQuery query) async {
     final result = await _getClients(query);
-    return result.dataOrNull ?? [];
+    return result.fold(
+      (failure) => TabState(
+        status: failure.isNoInternet ? TabStatus.offline : TabStatus.error,
+      ),
+      (items) => TabState(status: TabStatus.loaded, items: items),
+    );
   }
 
   Future<void> fetchHomeClients({int page = 1, int limit = 20}) async {
     if (_home.isLoading) return;
     _home = _home.copyWith(status: TabStatus.loading);
     update();
-    final items = await _load(ClientsQuery(page: page, limit: limit));
-    _home = TabState(status: TabStatus.loaded, items: items);
+    _home = await _load(ClientsQuery(page: page, limit: limit));
     update();
   }
 
@@ -113,10 +119,9 @@ class DiscoverController extends GetxController {
     if (_live.isLoading) return;
     _live = _live.copyWith(status: TabStatus.loading);
     update();
-    final items = await _load(
+    _live = await _load(
       ClientsQuery(page: page, limit: limit, isLive: true),
     );
-    _live = TabState(status: TabStatus.loaded, items: items);
     update();
   }
 
@@ -124,10 +129,9 @@ class DiscoverController extends GetxController {
     if (_online.isLoading) return;
     _online = _online.copyWith(status: TabStatus.loading);
     update();
-    final items = await _load(
+    _online = await _load(
       ClientsQuery(page: page, limit: limit, isOnline: true),
     );
-    _online = TabState(status: TabStatus.loaded, items: items);
     update();
   }
 
@@ -135,10 +139,9 @@ class DiscoverController extends GetxController {
     if (_country.isLoading) return;
     _country = _country.copyWith(status: TabStatus.loading);
     update();
-    final items = await _load(
+    _country = await _load(
       ClientsQuery(page: page, limit: limit, country: _selectedCountry),
     );
-    _country = TabState(status: TabStatus.loaded, items: items);
     update();
   }
 

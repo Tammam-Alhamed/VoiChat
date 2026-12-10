@@ -66,15 +66,12 @@ class AccountSettingScreen extends StatelessWidget {
                   title: "Google", // brand name — not translated
                   subtitle:
                       Get.find<SessionController>().session!.user!.email!,
-                  // The account's email can't be changed.
                   trailing: const Icon(
                     Icons.lock_outline,
                     size: 18,
                     color: Color(0xFF7A7A7A),
                   ),
-                  onTap: () => ToastHelper.showInfoToast(
-                    message: "Your account's email can't be changed",
-                  ),
+                  onTap: () => showUpdateFieldSheet(context, isPhone: false),
                 )
               : SettingsRow(
                   leadingIcon: Icons.mail_outline,
@@ -91,9 +88,6 @@ class AccountSettingScreen extends StatelessWidget {
           SettingsRow(
             title: "join_an_agency".tr,
             trailing: const SettingsChevron(),
-            titleStyle: const TextStyle(
-              fontSize: 16.0,
-            ),
             onTap: () {
               if (Get.find<SessionController>()
                       .session!
@@ -112,9 +106,6 @@ class AccountSettingScreen extends StatelessWidget {
                 "(${Get.find<SessionController>().session?.linkedDevices.length ?? 0})",
             subtitle: "see_all_devices_desc".tr,
             trailing: const SettingsChevron(),
-            titleStyle: const TextStyle(
-              fontSize: 16.0,
-            ),
             onTap: () {
               Get.to(const LinkedDeviceScreen());
             },
@@ -122,17 +113,11 @@ class AccountSettingScreen extends StatelessWidget {
           SettingsRow(
             title: "language_settings".tr,
             trailing: const SettingsChevron(),
-            titleStyle: const TextStyle(
-              fontSize: 16.0,
-            ),
             onTap: () => _showLanguageSheet(context),
           ),
           SettingsRow(
             title: "delete_account".tr,
             trailing: const SettingsChevron(),
-            titleStyle: const TextStyle(
-              fontSize: 16.0,
-            ),
             onTap: () {
               showDeleteAccountSheet(context);
             },
@@ -144,16 +129,32 @@ class AccountSettingScreen extends StatelessWidget {
 
   // --- Change phone / add email (confirmed with a one-time code) ---
   void showUpdateFieldSheet(BuildContext context, {required bool isPhone}) {
+    final currentUser = Get.find<SessionController>().session!.user!;
+    if (!isPhone && currentUser.email != null) {
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'account_email_cannot_be_changed'.tr,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Colors.white,
+              ),
+            ),
+            backgroundColor: const Color(0xFF24242B),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      return;
+    }
+
     final accountProvider = context.read<AccountSettingProvider>();
     if (accountProvider.isUpdating) {
       ToastHelper.showInfoToast(message: "update_in_progress".tr);
-      return;
-    }
-    final currentUser = Get.find<SessionController>().session!.user!;
-    if (!isPhone && currentUser.email != null) {
-      ToastHelper.showInfoToast(
-        message: "Your account's email can't be changed",
-      );
       return;
     }
     ContactVerifySheet.show(
@@ -214,28 +215,20 @@ class AccountSettingScreen extends StatelessWidget {
                     ),
                     Text(
                       "enter_referral_code".tr,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Open Sans',
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 10),
                     Text(
                       "referral_code_desc".tr,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Open Sans',
-                      ),
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 25),
                     TextField(
                       onChanged: (value) => referralCode = value,
                       decoration: InputDecoration(
                         hintText: "enter_code".tr,
-                        hintStyle: const TextStyle(
+                        hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Color(0xFF7A7A7A),
-                          fontSize: 18,
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 20,
@@ -322,10 +315,7 @@ class AccountSettingScreen extends StatelessWidget {
                                           )
                                         : ButtonLabel(
                                             "join_agency".tr,
-                                            style: const TextStyle(
-                                              fontSize: 20,
-                                              fontFamily: 'Open Sans',
-                                              fontWeight: FontWeight.w600,
+                                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
                                               color: Colors.white,
                                             ),
                                           ),
@@ -355,10 +345,7 @@ class AccountSettingScreen extends StatelessWidget {
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        final buttonTextStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        );
+        final buttonTextStyle = Theme.of(context).textTheme.labelLarge;
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
           decoration: const BoxDecoration(
@@ -386,17 +373,13 @@ class AccountSettingScreen extends StatelessWidget {
               Text(
                 "delete_this_account".tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               Text(
                 "delete_account_desc".tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, fontFamily: 'Open Sans'),
+                style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 16),
               Text.rich(
@@ -404,28 +387,22 @@ class AccountSettingScreen extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: "${"all_word".tr} ",
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'Open Sans',
                         color: Colors.black,
                       ),
                     ),
                     TextSpan(
                       text: "personal_data".tr,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'Open Sans',
                         color: Color(0xFF7B13E2),
                       ),
                     ),
                     TextSpan(
                       text: " ${"will_be_removed".tr}",
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w600,
-                        fontFamily: 'Open Sans',
                         color: Colors.black,
                       ),
                     ),
@@ -589,19 +566,16 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                   Text(
                     'select_language'.tr,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       color: context.shellTextPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'choose_preferred_language'.tr,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: context.shellTextSecondary,
-                      fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -622,10 +596,7 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                             foregroundColor: Colors.white,
                             minimumSize: const Size(double.infinity, 48),
                             shape: const StadiumBorder(),
-                            textStyle: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            textStyle: Theme.of(context).textTheme.labelLarge,
                           ),
                           child: ButtonLabel('apply'.tr),
                         ),
@@ -705,11 +676,10 @@ class _LanguagePickerSheetState extends State<_LanguagePickerSheet> {
                         Center(
                           child: ButtonLabel(
                             _languages[index],
-                            style: TextStyle(
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: selected
                                   ? context.shellTextPrimary
                                   : context.shellTextSecondary,
-                              fontSize: 20,
                               fontWeight: selected
                                   ? FontWeight.w800
                                   : FontWeight.w400,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../../../core/themes/app_dark_colors.dart';
@@ -18,11 +19,9 @@ class RecentCallsSkeleton extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 28, bottom: 18, left: 21),
             child: Text(
-              "Today",
-              style: TextStyle(
+              'period_today'.tr,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: context.shellTextPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
               ),
             ),
           ),

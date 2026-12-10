@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../core/helpers/store_helper.dart';
@@ -11,20 +13,43 @@ class NotificationsSettingsScreen extends StatefulWidget {
   const NotificationsSettingsScreen({super.key});
 
   @override
-  State<NotificationsSettingsScreen> createState() => _Done62State();
+  State<NotificationsSettingsScreen> createState() =>
+      _NotificationsSettingsScreenState();
 }
 
-class _Done62State extends State<NotificationsSettingsScreen> {
+class _NotificationsSettingsScreenState
+    extends State<NotificationsSettingsScreen> {
+  static const _settingsChannel = MethodChannel('com.voi.chat/settings');
   final StoreHelper _storeHelper = sl<StoreHelper>();
 
-  bool inAppSound = false;
-  bool vibrations = false;
+  late bool _inAppSound;
+  late bool _vibrations;
 
   @override
   void initState() {
     super.initState();
-    inAppSound = _storeHelper.getInAppSoundEnabled();
-    vibrations = _storeHelper.getVibrationsEnabled();
+    _inAppSound = _storeHelper.getInAppSoundEnabled();
+    _vibrations = _storeHelper.getVibrationsEnabled();
+  }
+
+  Future<void> _openNotificationSettings() async {
+    bool opened;
+    try {
+      opened =
+          await _settingsChannel.invokeMethod<bool>(
+            'openNotificationSettings',
+          ) ??
+          false;
+    } on PlatformException {
+      opened = false;
+    } on MissingPluginException {
+      opened = false;
+    }
+
+    if (opened || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('device_notification_settings_error'.tr)),
+    );
   }
 
   @override
@@ -32,24 +57,23 @@ class _Done62State extends State<NotificationsSettingsScreen> {
     return Scaffold(
       backgroundColor: context.shellBackground,
       appBar: SettingsAppBar(title: "notifications".tr),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SettingsMetrics.pagePadding),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SettingsMetrics.pagePadding,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
 
-            /// Live Stream Section
-            SettingsSectionHeader(title: "live_stream".tr),
-            const SizedBox(height: 6),
-
-            SettingsRow(
-              title: "live_notification".tr,
-              subtitle: "live_notification_desc".tr,
-              trailing: const SettingsChevron(),
-            ),
-
-            const SizedBox(height: 25),
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+              SettingsRow(
+                title: 'device_notification_settings'.tr,
+                trailing: const SettingsChevron(),
+                onTap: _openNotificationSettings,
+              ),
+              const SizedBox(height: 25),
+            ],
 
             /// Other Section
             SettingsSectionHeader(title: "other".tr),
@@ -58,11 +82,9 @@ class _Done62State extends State<NotificationsSettingsScreen> {
             /// In-App Sound
             _settingSwitchRow(
               title: "in_app_sound".tr,
-              value: inAppSound,
+              value: _inAppSound,
               onChanged: (value) {
-                setState(() {
-                  inAppSound = value;
-                });
+                setState(() => _inAppSound = value);
                 _storeHelper.setInAppSoundEnabled(value);
               },
             ),
@@ -70,11 +92,9 @@ class _Done62State extends State<NotificationsSettingsScreen> {
             /// Vibrations
             _settingSwitchRow(
               title: "in_app_vibrations".tr,
-              value: vibrations,
+              value: _vibrations,
               onChanged: (value) {
-                setState(() {
-                  vibrations = value;
-                });
+                setState(() => _vibrations = value);
                 _storeHelper.setVibrationsEnabled(value);
               },
             ),
@@ -89,24 +109,10 @@ class _Done62State extends State<NotificationsSettingsScreen> {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: SettingsMetrics.rowVerticalPadding,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: SettingsMetrics.rowTitleSize,
-              ),
-            ),
-          ),
-          const SizedBox(width: SettingsMetrics.iconTextGap),
-          SettingsSwitch(value: value, onChanged: onChanged),
-        ],
-      ),
+    return SettingsRow(
+      title: title,
+      onTap: () => onChanged(!value),
+      trailing: SettingsSwitch(value: value, onChanged: onChanged),
     );
   }
 }

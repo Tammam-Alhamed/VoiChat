@@ -24,9 +24,9 @@ class CallRatingStateProvider extends ChangeNotifier {
     getRatingSummary();
   }
 
-  void setErrorState(String error) {
+  void setErrorState(String error, {bool isOffline = false}) {
     this.error = error;
-    pageState = PageState.error;
+    pageState = isOffline ? PageState.offline : PageState.error;
     notifyListeners();
   }
 
@@ -53,7 +53,10 @@ class CallRatingStateProvider extends ChangeNotifier {
       }
       notifyListeners();
     } else if (response is Failure) {
-      setErrorState(response.errorResponse.toString());
+      setErrorState(
+        response.errorResponse.toString(),
+        isOffline: response.isNoInternet,
+      );
     }
   }
 }

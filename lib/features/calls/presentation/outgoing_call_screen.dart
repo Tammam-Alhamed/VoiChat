@@ -118,11 +118,8 @@ class _OutgoingCallScreenState extends State<OutgoingCallScreen>
                   // Name
                   Text(
                     widget.name,
-                    style: const TextStyle(
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
                     ),
                   ),
 
@@ -136,7 +133,9 @@ class _OutgoingCallScreenState extends State<OutgoingCallScreen>
                   // Coins per minute
                   Text(
                     '${widget.coinsPerMinute} coins/min',
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
 
                   const SizedBox(height: 24),
@@ -149,9 +148,11 @@ class _OutgoingCallScreenState extends State<OutgoingCallScreen>
                       children: [
                         _EndCallButton(onTap: _onEndCall),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'Cancel',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.white70,
+                          ),
                         ),
                       ],
                     ),
@@ -186,10 +187,8 @@ class _OutgoingCallScreenState extends State<OutgoingCallScreen>
           const SizedBox(width: 6),
           Text(
             isVideo ? 'Video Call' : 'Voice Call',
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -307,11 +306,8 @@ class _ConnectingText extends StatelessWidget {
         final dots = '.' * dotCount;
         return Text(
           'Connecting$dots',
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Colors.white60,
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            letterSpacing: 0.3,
           ),
         );
       },

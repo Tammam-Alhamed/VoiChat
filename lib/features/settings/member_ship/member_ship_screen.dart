@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:shoeebapk/core/assets_manager.dart';
+import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
@@ -12,6 +13,7 @@ class SVIPMembershipScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: context.shellBackground,
       body: SafeArea(
@@ -38,19 +40,16 @@ class SVIPMembershipScreen extends StatelessWidget {
                       // SVIP Membership Title
                       Text(
                         "SVIP",
-                        style: TextStyle(
+                        style: textTheme.headlineSmall?.copyWith(
                           color: const Color(0xFFD6A22B),
-                          fontSize: 23.sp,
-                          fontWeight: FontWeight.w900,
                           letterSpacing: 1.2,
                         ),
                       ),
                       Text(
-                        "Membership",
-                        style: TextStyle(
+                        'svip_membership_title'.tr,
+                        textAlign: TextAlign.center,
+                        style: textTheme.headlineSmall?.copyWith(
                           color: const Color(0xFFD6A22B),
-                          fontSize: 23.sp,
-                          fontWeight: FontWeight.w900,
                         ),
                       ),
 
@@ -78,11 +77,12 @@ class SVIPMembershipScreen extends StatelessWidget {
                           ],
                         ),
                         child: Text(
-                          "\$29.99 / Month",
-                          style: TextStyle(
+                          'svip_monthly_price'.trParams({
+                            'price': WalletHelper.formatUsd(29.99),
+                          }),
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleLarge?.copyWith(
                             color: Colors.black,
-                            fontSize: 22.sp,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -105,47 +105,45 @@ class SVIPMembershipScreen extends StatelessWidget {
                         _buildFeatureRow(
                           context,
                           iconPath: "assets/icons/svip_crown_badge.png",
-                          title: "SVIP Crown Badge",
-                          description:
-                              "A distinct royal badge displayed beside your name.",
+                          title: 'svip_crown_badge'.tr,
+                          description: 'svip_crown_badge_desc'.tr,
                         ),
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
                           iconPath: "assets/icons/unlimited_messages.png",
-                          title: "Unlimited Private Messages",
-                          description:
-                              "Send private messages freely without limits.",
+                          title: 'svip_unlimited_messages'.tr,
+                          description: 'svip_unlimited_messages_desc'.tr,
                         ),
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
-                          iconPath: AssetsManager.coin,
-                          title: "Monthly Coins Bonus",
-                          description: "Receive 1,500 bonus coins every month.",
+                          iconPath: 'assets/icons/monthly_coins.png',
+                          title: 'svip_monthly_coins'.tr,
+                          description: 'svip_monthly_coins_desc'.trParams({
+                            'coins': '1,500',
+                          }),
                         ),
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
                           iconPath: "assets/icons/exclusive_gifts.png",
-                          title: "Exclusive Gifts Access",
-                          description:
-                              "Unlock premium gifts exclusive to SVIP members.",
+                          title: 'svip_exclusive_gifts'.tr,
+                          description: 'svip_exclusive_gifts_desc'.tr,
                         ),
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
                           iconPath: "assets/icons/privacy_mode.png",
-                          title: "Privacy Mode",
-                          description:
-                              "Control which details appear on your profile.",
+                          title: 'svip_privacy_mode'.tr,
+                          description: 'svip_privacy_mode_desc'.tr,
                         ),
                         SizedBox(height: 28.h),
                         _buildFeatureRow(
                           context,
                           iconPath: "assets/icons/priority_support.png",
-                          title: "Priority Support",
-                          description: "Faster response times",
+                          title: 'vip_priority_support'.tr,
+                          description: 'svip_priority_support_desc'.tr,
                         ),
 
                         // Bottom padding so the last feature row never sits
@@ -189,6 +187,7 @@ class SVIPMembershipScreen extends StatelessWidget {
             child: Container(
               width: double.infinity,
               height: 58.h,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(50.r),
                 gradient: GradientHelper.primaryButton,
@@ -202,12 +201,9 @@ class SVIPMembershipScreen extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: ButtonLabel(
-                "Upgrade to SVIP",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                'svip_upgrade'.tr,
+                scaleWithSystem: true,
+                style: textTheme.labelLarge?.copyWith(color: Colors.white),
               ),
             ),
           ),
@@ -222,6 +218,7 @@ class SVIPMembershipScreen extends StatelessWidget {
     required String title,
     required String description,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -233,19 +230,15 @@ class SVIPMembershipScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(
+                style: textTheme.titleMedium?.copyWith(
                   color: context.shellTextPrimary,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
               SizedBox(height: 4.h),
               Text(
                 description,
-                style: TextStyle(
-                  color: const Color(0xFF7A7A7A),
-                  fontSize: 12.sp,
-                  height: 1.3, // لتحقيق تباعد الأسطر مثل التصميم
+                style: textTheme.bodyMedium?.copyWith(
+                  color: context.shellTextSecondary,
                 ),
               ),
             ],

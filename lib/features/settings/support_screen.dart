@@ -29,10 +29,6 @@ class SupportScreen extends StatelessWidget {
             title: 'help_faq'.tr,
             subtitle: 'help_faq_description'.tr,
             trailing: const SettingsChevron(),
-            titleStyle: TextStyle(
-              fontSize: 18,
-              color: context.shellTextPrimary,
-            ),
             onTap: () => Get.to(() => const FaqScreen(), duration: const Duration(milliseconds: 400)),
           ),
           const SizedBox(height: 24),
@@ -41,10 +37,6 @@ class SupportScreen extends StatelessWidget {
             title: 'support_chat'.tr,
             subtitle: 'support_chat_description'.tr,
             trailing: const SettingsChevron(),
-            titleStyle: TextStyle(
-              fontSize: 18,
-              color: context.shellTextPrimary,
-            ),
             onTap: () => Get.to(() => const SupportChatScreen()),
           ),
         ],

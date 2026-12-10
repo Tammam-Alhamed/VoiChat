@@ -6,6 +6,7 @@ import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import 'package:shoeebapk/core/widgets/app_state_view.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:shoeebapk/features/settings/account_center_screen.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
@@ -71,7 +72,7 @@ class ProfileLoadedContent extends StatelessWidget {
                     children: [
                       Flexible(
                         child: StatItem(
-                          number: WalletHelper.format(
+                          number: WalletHelper.formatAmount(
                             provider.profile!.data!.totalEarnings,
                           ),
                           label: 'profile_earned'.tr,
@@ -130,17 +131,17 @@ class ProfileLoadedContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
         children: [
-          Text(
-            'profile_id_label'.trParams({
-              'id': '${provider.profile!.data!.profileId}',
-            }),
-            style: const TextStyle(
-              color: Color(0xFF7A7A7A),
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              'profile_id_label'.trParams({
+                'id': provider.profile!.data!.profileId,
+              }),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: context.shellTextSecondary,
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
           if (provider.isBusy) ...[
             const SizedBox(
               width: 16,
@@ -253,11 +254,8 @@ class ProfileLoadedContent extends StatelessWidget {
                         Flexible(
                           child: Text(
                             provider.profile!.data!.name,
-                            style: TextStyle(
-                              color: context.shellTextPrimary,
-                              fontSize: context.width * .045,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(color: context.shellTextPrimary),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -274,10 +272,8 @@ class ProfileLoadedContent extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     ProfileLocationCaption(
-                      profileLocationLabel(
-                        provider.profile!.data!.country,
-                        provider.profile!.data!.birthdate,
-                      ),
+                      country: provider.profile!.data!.country,
+                      birthdate: provider.profile!.data!.birthdate,
                     ),
                   ],
                 ),
@@ -294,10 +290,8 @@ class ProfileLoadedContent extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Text(
         provider.profile!.data!.bio ?? 'profile_no_bio'.tr,
-        style: TextStyle(
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
           color: context.shellTextPrimary,
-          fontSize: 14,
-          height: 1.4,
         ),
       ),
     );
@@ -316,17 +310,11 @@ class ProfileLoadedContent extends StatelessWidget {
             borderRadius: BorderRadius.circular(50),
           ),
           alignment: Alignment.center,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              'profile_add_post'.tr,
-              textScaler: TextScaler.noScaling,
-              maxLines: 1,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
+          child: ButtonLabel(
+            'profile_add_post'.tr,
+            scaleWithSystem: true,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Colors.white,
             ),
           ),
         ),

@@ -37,9 +37,9 @@ class RecentCallsController extends GetxController {
     getRecentCall();
   }
 
-  void setErrorState(String error) {
+  void setErrorState(String error, {bool isOffline = false}) {
     this.error = error;
-    pageState = PageState.error;
+    pageState = isOffline ? PageState.offline : PageState.error;
     update();
   }
 
@@ -60,7 +60,7 @@ class RecentCallsController extends GetxController {
         pageState = PageState.loaded;
         update();
       case Err(:final failure):
-        setErrorState(failure.message);
+        setErrorState(failure.message, isOffline: failure.isNoInternet);
     }
   }
 

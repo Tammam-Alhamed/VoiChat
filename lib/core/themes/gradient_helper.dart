@@ -218,6 +218,12 @@ class GradientHelper {
     colors: [Color(0xFF7247EF), Color(0xFFB862E1)],
   );
 
+  static const LinearGradient rechargeButton = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0xFF6D09FC), Color(0xFFC21EFC)],
+  );
+
   static const LinearGradient disabledButton = LinearGradient(
     colors: [Color(0xFFBDBDBD), Color(0xFFE0E0E0)],
   );

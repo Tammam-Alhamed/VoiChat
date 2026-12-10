@@ -7,6 +7,7 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../../../../core/helpers/avatar_helper.dart';
 import '../../../../../core/helpers/toast_helper.dart';
 import '../../../../../core/themes/app_dark_colors.dart';
+import '../../../../../core/widgets/app_state_view.dart';
 import '../../../../../core/widgets/settings_app_bar.dart';
 import '../../../../chat/chat_screen.dart';
 import '../models/conversation_model.dart';
@@ -39,11 +40,11 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
     if (msg == null) return '';
     switch (msg.messageType) {
       case 'image':
-        return '📷 Photo';
+        return 'message_preview_photo'.tr;
       case 'video':
-        return '🎥 Video';
+        return 'message_preview_video'.tr;
       case 'audio':
-        return '🎙 Voice message';
+        return 'message_preview_voice'.tr;
       default:
         return msg.content ?? '';
     }
@@ -66,10 +67,12 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
     if (!mounted) return;
     if (ok) {
       ToastHelper.showSuccessToast(
-        message: 'You can now chat with ${conv.otherUser.name}',
+        message: 'message_request_accepted'.trParams({
+          'name': conv.otherUser.name,
+        }),
       );
     } else {
-      ToastHelper.showErrorToast(message: 'Failed to accept request');
+      ToastHelper.showErrorToast(message: 'message_request_accept_failed'.tr);
     }
   }
 
@@ -79,26 +82,28 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          sent ? 'Cancel request' : 'Delete request',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          (sent ? 'message_request_cancel' : 'message_request_delete').tr,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         content: Text(
-          sent
-              ? 'Your messages to ${conv.otherUser.name} will be deleted.'
-              : 'The request from ${conv.otherUser.name} and its messages will be deleted. They won\'t be notified.',
+          (sent ? 'message_request_cancel_desc' : 'message_request_delete_desc')
+              .trParams({'name': conv.otherUser.name}),
         ),
         actions: [
           FixedButtonLayout(
             child: TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const ButtonLabel('Back', style: TextStyle(color: Colors.grey)),
+              child: ButtonLabel(
+                'go_back'.tr,
+                style: const TextStyle(color: Colors.grey),
+              ),
             ),
           ),
           FixedButtonLayout(
             child: TextButton(
               onPressed: () => Navigator.pop(context, true),
               child: ButtonLabel(
-                sent ? 'Cancel request' : 'Delete',
+                (sent ? 'message_request_cancel' : 'delete').tr,
                 style: const TextStyle(color: Colors.redAccent),
               ),
             ),
@@ -112,7 +117,7 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
       conv.id,
     );
     if (!mounted) return;
-    if (!ok) ToastHelper.showErrorToast(message: 'Something went wrong');
+    if (!ok) ToastHelper.showErrorToast(message: 'something_went_wrong'.tr);
   }
 
   @override
@@ -122,23 +127,31 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
       child: Scaffold(
         backgroundColor: context.shellBackground,
         appBar: SettingsAppBar(
-          title: 'Message requests',
+          title: 'message_requests_title'.tr,
           bottom: TabBar(
             indicatorColor: _accent,
             labelColor: _accent,
             unselectedLabelColor: context.shellTextSecondary,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+            labelStyle: Theme.of(context).textTheme.labelLarge,
             tabs: [
               Consumer<MessagesTabViewModel>(
                 builder: (context, vm, _) => Tab(
                   child: ButtonLabel(
                     vm.requestsCount > 0
-                        ? 'Received (${vm.requestsCount})'
-                        : 'Received',
+                        ? 'message_requests_received_count'.trParams({
+                            'count': '${vm.requestsCount}',
+                          })
+                        : 'message_requests_received'.tr,
+                    scaleWithSystem: true,
                   ),
                 ),
               ),
-              const Tab(child: ButtonLabel('Sent')),
+              Tab(
+                child: ButtonLabel(
+                  'message_requests_sent'.tr,
+                  scaleWithSystem: true,
+                ),
+              ),
             ],
           ),
         ),
@@ -150,17 +163,15 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
                   vm,
                   vm.receivedRequests,
                   sent: false,
-                  emptyTitle: 'No message requests',
-                  emptyText:
-                      'When someone you don\'t chat with yet messages you, it shows up here.',
+                  emptyTitle: 'message_requests_received_empty'.tr,
+                  emptyText: 'message_requests_received_empty_desc'.tr,
                 ),
                 _buildList(
                   vm,
                   vm.sentRequests,
                   sent: true,
-                  emptyTitle: 'No pending requests',
-                  emptyText:
-                      'Messages you send to new people wait here until they accept.',
+                  emptyTitle: 'message_requests_sent_empty'.tr,
+                  emptyText: 'message_requests_sent_empty_desc'.tr,
                 ),
               ],
             );
@@ -177,6 +188,9 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
     required String emptyTitle,
     required String emptyText,
   }) {
+    if (vm.requestsOffline) {
+      return AppStateView.offline(onRetry: vm.fetchRequests);
+    }
     if (vm.requestsLoading && items.isEmpty) {
       return const Center(child: CircularProgressIndicator(color: _accent));
     }
@@ -185,14 +199,21 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
       color: _accent,
       onRefresh: vm.fetchRequests,
       child: items.isEmpty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * .7,
-                  child: _buildEmpty(emptyTitle, emptyText),
-                ),
-              ],
+          ? LayoutBuilder(
+              builder: (context, constraints) => ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: AppStateView.centeredEmpty(
+                      title: emptyTitle,
+                      message: emptyText,
+                    ),
+                  ),
+                ],
+              ),
             )
           : ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -211,15 +232,17 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
       child: Text(
-        sent
-            ? 'They\'ll see your messages in their requests. You can send up to 5 text messages until they accept.'
-            : 'Open a request to read it. They won\'t know you\'ve seen it until you accept or reply.',
-        style: TextStyle(color: context.shellTextSecondary, fontSize: 13),
+        (sent ? 'message_requests_sent_hint' : 'message_requests_received_hint')
+            .tr,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: context.shellTextSecondary,
+        ),
       ),
     );
   }
 
   Widget _buildRow(ConversationModel conv, {required bool sent}) {
+    final textTheme = Theme.of(context).textTheme;
     final user = conv.otherUser;
     final hasUnread = !sent && conv.unreadCount > 0;
 
@@ -250,10 +273,8 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
                     user.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: textTheme.titleMedium?.copyWith(
                       color: context.shellTextPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -261,26 +282,24 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
                     _preview(conv),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: textTheme.bodyMedium?.copyWith(
                       color: hasUnread
                           ? context.shellTextPrimary
-                          : context.themedColor(
-                              const Color(0xFF7A7A7A),
-                              AppDarkColors.textSecondary,
-                            ),
+                          : context.shellTextSecondary,
                       fontWeight: hasUnread
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                      fontSize: 14,
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                     ),
                   ),
                   if (conv.updatedAt != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      timeago.format(conv.updatedAt!, locale: 'en_short'),
-                      style: TextStyle(
+                      timeago.format(
+                        conv.updatedAt!,
+                        locale: '${Get.locale?.languageCode ?? 'en'}_short',
+                      ),
+                      style: textTheme.bodySmall?.copyWith(
                         color: context.shellTextSecondary,
-                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -295,21 +314,21 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: context.shellTextSecondary,
                   ),
-                  child: const ButtonLabel('Cancel'),
+                  child: ButtonLabel('cancel'.tr),
                 ),
               )
             else ...[
               _roundAction(
                 icon: Icons.close,
                 color: Colors.redAccent,
-                tooltip: 'Delete',
+                tooltip: 'delete'.tr,
                 onTap: () => _remove(conv, sent: false),
               ),
               const SizedBox(width: 8),
               _roundAction(
                 icon: Icons.check,
                 color: _accent,
-                tooltip: 'Accept',
+                tooltip: 'message_request_accept'.tr,
                 filled: true,
                 onTap: () => _accept(conv),
               ),
@@ -341,51 +360,6 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
             border: Border.all(color: color, width: 1.4),
           ),
           child: Icon(icon, size: 20, color: filled ? Colors.white : color),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmpty(String title, String text) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Container(
-            //   width: 84,
-            //   height: 84,
-            //   decoration: BoxDecoration(
-            //     color: _accent.withOpacity(0.08),
-            //     shape: BoxShape.circle,
-            //   ),
-            //   child: const Icon(
-            //     Icons.mark_chat_unread_outlined,
-            //     size: 36,
-            //     color: _accent,
-            //   ),
-            // ),
-
-            Text(
-              title,
-              style: TextStyle(
-                color: context.shellTextPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: context.shellTextSecondary,
-                fontSize: 14,
-                height: 1.4,
-              ),
-            ),
-          ],
         ),
       ),
     );

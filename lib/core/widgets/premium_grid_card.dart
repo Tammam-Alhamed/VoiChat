@@ -83,6 +83,7 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final textTheme = Theme.of(context).textTheme;
         final (:nameFontSize, :avatarRadius) = _profileCardMetrics(
           context,
           constraints.maxWidth,
@@ -228,12 +229,11 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                       children: [
                                         Text(
                                           widget.name,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: nameFontSize,
-                                            fontWeight: FontWeight.w500,
-                                            fontFamily: "Roboto",
-                                          ),
+                                          style: textTheme.titleMedium
+                                              ?.copyWith(
+                                                color: Colors.white,
+                                                fontSize: nameFontSize,
+                                              ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -245,13 +245,23 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                               color: Colors.grey.shade400,
                                             ),
                                             const SizedBox(width: 4),
-                                            Text(
-                                              widget.diamonds,
-                                              style: TextStyle(
-                                                color: const Color(0xFFBBBBBB),
-                                                fontSize:
-                                                    nameFontSize *
-                                                    _diamondTextScale,
+                                            Flexible(
+                                              child: Text(
+                                                widget.diamonds,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: textTheme.bodySmall
+                                                    ?.copyWith(
+                                                      color: const Color(
+                                                        0xFFBBBBBB,
+                                                      ),
+                                                      fontSize:
+                                                          nameFontSize *
+                                                          _diamondTextScale,
+                                                      fontFeatures: const [
+                                                        FontFeature.tabularFigures(),
+                                                      ],
+                                                    ),
                                               ),
                                             ),
                                           ],

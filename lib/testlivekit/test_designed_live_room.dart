@@ -718,14 +718,12 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 14),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
                 'Start 1:1 with a viewer',
-                style: TextStyle(
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
                 ),
               ),
             ),
@@ -1235,10 +1233,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
             const SizedBox(height: 4),
             ButtonLabel(
               label,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: color,
-                fontSize: 12,
-                fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
               ),
             ),
           ],
@@ -1354,12 +1350,10 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'End Stream?',
-                style: TextStyle(
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 24),
@@ -1369,7 +1363,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                   _endStreamStat(
                     icon: Icons.diamond_outlined,
                     iconColor: const Color(0xFF7ED6FF),
-                    value: WalletHelper.format(_sessionDiamonds),
+                    value: WalletHelper.formatAmount(_sessionDiamonds),
                   ),
                   _endStreamStat(
                     icon: Icons.access_time_rounded,
@@ -1393,12 +1387,10 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                    child: const ButtonLabel(
+                    child: ButtonLabel(
                       'End Stream',
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
                       ),
                     ),
                   ),
@@ -1417,9 +1409,11 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                    child: const ButtonLabel(
+                    child: ButtonLabel(
                       'Continue',
-                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ),
@@ -1443,10 +1437,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
         const SizedBox(width: 6),
         Text(
           value,
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Colors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -1469,12 +1461,10 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Leave Live Stream?',
-                style: TextStyle(
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 20),
@@ -1490,12 +1480,10 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                    child: const ButtonLabel(
+                    child: ButtonLabel(
                       'Leave',
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
                       ),
                     ),
                   ),
@@ -1514,9 +1502,11 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                         borderRadius: BorderRadius.circular(24),
                       ),
                     ),
-                    child: const ButtonLabel(
+                    child: ButtonLabel(
                       'Continue',
-                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
                   ),
                 ),
@@ -1729,7 +1719,9 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               const SizedBox(height: 16),
               Text(
                 _connectionError!,
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white70,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -1836,7 +1828,9 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               const SizedBox(height: 16),
               Text(
                 message,
-                style: const TextStyle(color: Colors.white54, fontSize: 14),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white54,
+                ),
               ),
             ],
           ],
@@ -2039,14 +2033,6 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
     }
   }
 
-  static String _compactCoins(num value) {
-    String trim(double v) =>
-        v.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
-    if (value >= 1000000) return '${trim(value / 1000000)}M';
-    if (value >= 1000) return '${trim(value / 1000)}K';
-    return value.toInt().toString();
-  }
-
   Widget _buildTopBar() {
     return Padding(
       padding: const EdgeInsets.only(left: 12, right: 12, top: 12, bottom: 8),
@@ -2143,7 +2129,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  WalletHelper.format(_sessionDiamonds),
+                  WalletHelper.formatAmount(_sessionDiamonds),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 11,
@@ -2248,7 +2234,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
           Padding(
             padding: const EdgeInsets.only(left: 10),
             child: Text(
-              WalletHelper.format(_sessionDiamonds),
+              WalletHelper.formatAmount(_sessionDiamonds),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
@@ -2311,10 +2297,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                   widget.hostName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
@@ -2489,12 +2473,14 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
         children: [
           Image.asset(AssetsManager.coin, width: 12),
           const SizedBox(width: 3),
-          Text(
-            WalletHelper.format(_sessionDiamonds),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: ButtonLabel(
+              WalletHelper.formatAmount(_sessionDiamonds),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           if (widget.isHost) ...[
@@ -2504,6 +2490,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
         ],
       );
     } else {
+      final current = WalletHelper.formatAmount(goal.currentAmount);
+      final target = WalletHelper.formatAmount(goal.targetAmount);
       label = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2511,14 +2499,14 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
               ? const Icon(Icons.check_circle, color: Colors.white, size: 12)
               : const GoalIcon(color: Colors.white, size: 12),
           const SizedBox(width: 4),
-          Text(
-            completed
-                ? 'Goal ${_compactCoins(goal.targetAmount)}'
-                : '${_compactCoins(goal.currentAmount)}/${_compactCoins(goal.targetAmount)}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: ButtonLabel(
+              completed ? 'Goal $target' : '$current/$target',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -2616,7 +2604,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
             ),
             const SizedBox(width: 12),
           ],
-          _buildGoalBar(progress),
+          Flexible(child: _buildGoalBar(progress)),
         ],
       ),
     );

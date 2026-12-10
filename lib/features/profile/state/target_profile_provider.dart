@@ -41,10 +41,10 @@ class TargetProfileProvider extends ChangeNotifier {
     getProfile(userId: targetId);
   }
 
-  void setErrorState(String error) {
+  void setErrorState(String error, {bool isOffline = false}) {
     this.error = error;
     followLoader = false;
-    pageState = ProfilePageState.error;
+    pageState = isOffline ? ProfilePageState.offline : ProfilePageState.error;
     notifyListeners();
   }
 
@@ -94,7 +94,10 @@ class TargetProfileProvider extends ChangeNotifier {
       pageState = ProfilePageState.loaded;
       notifyListeners();
     } else if (response is Failure) {
-      setErrorState(response.errorResponse.toString());
+      setErrorState(
+        response.errorResponse.toString(),
+        isOffline: response.isNoInternet,
+      );
     }
   }
 

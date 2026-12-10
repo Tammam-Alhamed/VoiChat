@@ -6,6 +6,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
 import '../../../../core/session/session_manager.dart';
 import '../../../../core/usecase/usecase.dart';
+import '../../../../core/utils/display_name_policy.dart';
 import '../../domain/entities/auth_failure_codes.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/usecases/complete_profile.dart';
@@ -140,6 +141,10 @@ class AuthController extends GetxController {
     required String name,
     DateTime? birthday,
   }) async {
+    if (DisplayNamePolicy.isBlocked(name)) {
+      _setError('profile_name_not_allowed'.tr);
+      return false;
+    }
     _startRequest();
     final result = await _completeProfile(
       CompleteProfileParams(name: name, birthday: birthday),

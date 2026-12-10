@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../core/themes/app_dark_colors.dart';
+import '../../../../../core/widgets/button_label.dart';
 
 class StatItem extends StatelessWidget {
   final String number;
@@ -10,21 +11,24 @@ class StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        ButtonLabel(
           number,
-          style: TextStyle(
+          alignment: AlignmentDirectional.centerStart,
+          scaleWithSystem: true,
+          style: textTheme.titleLarge?.copyWith(
             color: context.shellTextPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(color: Color(0xFF7A7A7A), fontSize: 12),
+          style: textTheme.bodySmall?.copyWith(
+            color: context.shellTextSecondary,
+          ),
         ),
       ],
     );

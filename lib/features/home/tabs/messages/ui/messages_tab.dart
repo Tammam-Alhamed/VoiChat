@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -72,19 +74,22 @@ class MessagesTabState extends State<MessagesTab>
 
   String _formatTime(DateTime? dt) {
     if (dt == null) return '';
-    return timeago.format(dt, locale: 'en_short');
+    return timeago.format(
+      dt,
+      locale: '${Get.locale?.languageCode ?? 'en'}_short',
+    );
   }
 
   String _lastMessagePreview(ConversationModel conv) {
     final msg = conv.lastMessage;
-    if (msg == null) return 'Say hello 👋';
+    if (msg == null) return 'messages_say_hello'.tr;
     switch (msg.messageType) {
       case 'image':
-        return '📷 Photo';
+        return 'message_preview_photo'.tr;
       case 'video':
-        return '🎥 Video';
+        return 'message_preview_video'.tr;
       case 'audio':
-        return '🎙 Voice message';
+        return 'message_preview_voice'.tr;
       default:
         return msg.content ?? '';
     }
@@ -151,160 +156,14 @@ class MessagesTabState extends State<MessagesTab>
             Divider(color: context.shellDivider, thickness: 1, height: 1),
             const SizedBox(height: 16),
 
-            // Online users / story row
-            SizedBox(
-              height: 100,
-              child: Consumer<MessagesTabViewModel>(
-                builder: (context, provider, _) {
-                  if (provider.suggestedLoading) {
-                    return ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      physics: const ClampingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: 6,
-                      itemBuilder: (_, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 16),
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: context.shellSkeleton,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                width: 50,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  color: context.shellSkeleton,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  }
-
-                  final clients = provider.suggestedClients;
-                  if (clients.isEmpty) {
-                    return Container(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      decoration: BoxDecoration(
-                        color: context.themedColor(
-                          const Color(0xFFF8F9FA),
-                          AppDarkColors.card,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: context.themedColor(
-                            const Color(0xFFF0F0F0),
-                            AppDarkColors.border,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: context.themedColor(
-                                Colors.white,
-                                AppDarkColors.surface,
-                              ),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.04),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.history_toggle_off,
-                              color: context.themedColor(
-                                const Color(0xFFB0B0B0),
-                                AppDarkColors.textSecondary,
-                              ),
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Quiet right now",
-                                style: TextStyle(
-                                  color: context.themedColor(
-                                    Colors.black87,
-                                    AppDarkColors.textPrimary,
-                                  ),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                "No active friends to show",
-                                style: TextStyle(
-                                  color: context.themedColor(
-                                    const Color(0xFF9E9E9E),
-                                    AppDarkColors.textSecondary,
-                                  ),
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    physics: const ClampingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: clients.length,
-                    itemBuilder: (context, index) {
-                      final user = clients[index];
-                      return _buildAnimatedStory(
-                        index,
-                        name: user.name,
-                        imageUrl: user.profileImage,
-                        isLive: user.isLive,
-                        onTap: () => Get.to(
-                          () => ChatScreen(
-                            receiverId: user.id,
-                            userName: user.name,
-                            userAvatar: user.profileImage,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+            _buildSuggestedUsers(),
 
             // Search bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               child: AppSearchField(
                 controller: _searchController,
-                hintText: "search messages ...",
+                hintText: 'messages_search'.tr,
                 onChanged: (value) => setState(() => searchQuery = value),
               ),
             ),
@@ -313,6 +172,9 @@ class MessagesTabState extends State<MessagesTab>
             Expanded(
               child: Consumer<MessagesTabViewModel>(
                 builder: (context, provider, child) {
+                  if (provider.status == MessagesStatus.offline) {
+                    return AppStateView.offline(onRetry: provider.refresh);
+                  }
                   if (provider.isLoading && provider.conversations.isEmpty) {
                     return ListView.builder(
                       physics: const NeverScrollableScrollPhysics(),
@@ -409,149 +271,7 @@ class MessagesTabState extends State<MessagesTab>
                   }
 
                   if (filtered.isEmpty) {
-                    // No refresh button — pull down to refresh instead, same
-                    // as every other empty state in the app.
-                    return RefreshIndicator(
-                      color: const Color(0xFF7B13E2),
-                      onRefresh: provider.refresh,
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * .7,
-                            child: Center(
-                              child: TweenAnimationBuilder<double>(
-                                duration: const Duration(milliseconds: 600),
-                                curve: Curves.easeOutBack,
-                                tween: Tween<double>(begin: 0.0, end: 1.0),
-                                builder: (context, value, child) {
-                                  return Transform.scale(
-                                    scale: 0.9 + (0.1 * value),
-                                    child: Opacity(
-                                      opacity: value.clamp(0.0, 1.0),
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      width: 100,
-                                      height: 100,
-                                      decoration: BoxDecoration(
-                                        color: const Color(
-                                          0xFF7B13E2,
-                                        ).withOpacity(0.08),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Center(
-                                        child: Container(
-                                          width: 70,
-                                          height: 70,
-                                          decoration: BoxDecoration(
-                                            color: const Color(
-                                              0xFF7B13E2,
-                                            ).withOpacity(0.15),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(
-                                            Icons.forum_rounded,
-                                            size: 32,
-                                            color: Color(0xFF7B13E2),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    Text(
-                                      searchQuery.isEmpty
-                                          ? 'No Messages Yet'
-                                          : 'No Results Found',
-                                      style: TextStyle(
-                                        color: context.themedColor(
-                                          const Color(0xFF2D2D2D),
-                                          AppDarkColors.textPrimary,
-                                        ),
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      searchQuery.isEmpty
-                                          ? 'Start a conversation and connect\nwith your friends!'
-                                          : 'We couldn\'t find any messages\nmatching "$searchQuery".',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: context.themedColor(
-                                          const Color(0xFF8C8C8C),
-                                          AppDarkColors.textSecondary,
-                                        ),
-                                        fontSize: 15,
-                                        height: 1.5,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                    if (searchQuery.isNotEmpty) ...[
-                                      const SizedBox(height: 24),
-                                      FixedButtonLayout(
-                                        child: TextButton.icon(
-                                          onPressed: () {
-                                            _searchController.clear();
-                                            setState(() => searchQuery = '');
-                                          },
-                                          icon: const Icon(
-                                            Icons.clear_all,
-                                            color: Color(0xFF7B13E2),
-                                          ),
-                                          label: const ButtonLabel(
-                                            'Clear Search',
-                                            style: TextStyle(
-                                              color: Color(0xFF7B13E2),
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                          style: TextButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 20,
-                                              vertical: 12,
-                                            ),
-                                            backgroundColor: const Color(
-                                              0xFF7B13E2,
-                                            ).withOpacity(0.08),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(
-                                                30,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ] else ...[
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        'Pull down to refresh',
-                                        style: TextStyle(
-                                          color: context.themedColor(
-                                            const Color(0xFF8C8C8C),
-                                            AppDarkColors.textSecondary,
-                                          ),
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
+                    return _buildEmptySearch(provider.refresh);
                   }
 
                   return RefreshIndicator(
@@ -583,6 +303,225 @@ class MessagesTabState extends State<MessagesTab>
     );
   }
 
+  Widget _buildSuggestedUsers() {
+    return Consumer<MessagesTabViewModel>(
+      builder: (context, provider, _) {
+        final loading = provider.suggestedLoading;
+        final clients = provider.suggestedClients;
+        if (!loading && clients.isEmpty) return _buildQuietSuggestions();
+
+        final captionStyle = Theme.of(context).textTheme.bodySmall;
+        final scaledCaption = MediaQuery.textScalerOf(context).scale(
+          captionStyle?.fontSize ?? 12,
+        );
+        final captionHeight = scaledCaption * (captionStyle?.height ?? 16 / 12);
+
+        return SizedBox(
+          height: math.max(100.0, 76 + captionHeight),
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: loading ? 6 : clients.length,
+            itemBuilder: (context, index) {
+              if (loading) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: SizedBox(
+                    width: 76,
+                    child: Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: context.shellSkeleton,
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          width: 50,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: context.shellSkeleton,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              final user = clients[index];
+              return _buildAnimatedStory(
+                index,
+                name: user.name,
+                imageUrl: user.profileImage,
+                isLive: user.isLive,
+                onTap: () => Get.to(
+                  () => ChatScreen(
+                    receiverId: user.id,
+                    userName: user.name,
+                    userAvatar: user.profileImage,
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildQuietSuggestions() {
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 80),
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: context.themedColor(const Color(0xFFF8F9FA), AppDarkColors.card),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.shellDivider),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: context.shellSurface,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.history_toggle_off,
+              size: 22,
+              color: context.shellTextSecondary,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'messages_quiet'.tr,
+                  style: textTheme.titleMedium?.copyWith(
+                    color: context.shellTextPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'messages_no_active_friends'.tr,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: context.shellTextSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptySearch(RefreshCallback onRefresh) {
+    final accent = context.themedColor(
+      const Color(0xFF7B13E2),
+      const Color(0xFFD8B6FF),
+    );
+    return RefreshIndicator(
+      color: const Color(0xFF7B13E2),
+      onRefresh: onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(
+                child: TweenAnimationBuilder<double>(
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutBack,
+                  tween: Tween<double>(begin: 0, end: 1),
+                  builder: (context, value, child) {
+                    return Transform.scale(
+                      scale: 0.9 + (0.1 * value),
+                      child: Opacity(
+                        opacity: value.clamp(0.0, 1.0),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: .08),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Container(
+                            width: 70,
+                            height: 70,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: .15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.forum_rounded,
+                              size: 32,
+                              color: accent,
+                            ),
+                          ),
+                        ),
+                        AppStateView.centeredEmpty(
+                          title: 'messages_no_results'.tr,
+                          message: 'messages_no_results_desc'.trParams({
+                            'query': searchQuery,
+                          }),
+                        ),
+                        FixedButtonLayout(
+                          child: TextButton.icon(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => searchQuery = '');
+                            },
+                            icon: const Icon(Icons.clear_all),
+                            label: ButtonLabel('messages_clear_search'.tr),
+                            style: TextButton.styleFrom(
+                              foregroundColor: accent,
+                              backgroundColor: accent.withValues(alpha: .08),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              shape: const StadiumBorder(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ─── Normal Header ────────────────────────────────────────────────────────
 
   Widget _buildNormalHeader() {
@@ -592,12 +531,12 @@ class MessagesTabState extends State<MessagesTab>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            "Messages",
-            style: TextStyle(
-              color: context.shellTextPrimary,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+          Flexible(
+            child: Text(
+              'messages_title'.tr,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: context.shellTextPrimary,
+              ),
             ),
           ),
           Row(
@@ -681,21 +620,20 @@ class MessagesTabState extends State<MessagesTab>
             onPressed: () => setState(() => _selectedIds.clear()),
           ),
           const SizedBox(width: 8),
-          Text(
-            "${_selectedIds.length} Selected",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: context.shellTextPrimary,
+          Expanded(
+            child: Text(
+              'selection_count'.trParams({'count': '${_selectedIds.length}'}),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: context.shellTextPrimary,
+              ),
             ),
           ),
-          const Spacer(),
           IconButton(
             icon: Icon(
               Icons.push_pin_outlined,
               color: context.shellTextSecondary,
             ),
-            tooltip: "Pin",
+            tooltip: 'messages_pin'.tr,
             onPressed: () => _pinSelected(true),
           ),
           IconButton(
@@ -703,12 +641,12 @@ class MessagesTabState extends State<MessagesTab>
               Icons.do_not_disturb_off_outlined,
               color: context.shellTextSecondary,
             ),
-            tooltip: "Unpin",
+            tooltip: 'messages_unpin'.tr,
             onPressed: () => _pinSelected(false),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            tooltip: "Delete",
+            tooltip: 'delete'.tr,
             onPressed: _deleteSelected,
           ),
         ],
@@ -751,6 +689,7 @@ class MessagesTabState extends State<MessagesTab>
     VoidCallback? onTap,
   }) {
     final ImageProvider avatarImage = AvatarHelper.resolve(imageUrl);
+    final captionStyle = Theme.of(context).textTheme.bodySmall;
 
     return GestureDetector(
       onTap: onTap,
@@ -789,16 +728,15 @@ class MessagesTabState extends State<MessagesTab>
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFF3A54),
+                        color: const Color(0xFFB91C36),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: Colors.white, width: 1.5),
                       ),
-                      child: const Text(
-                        "LIVE",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 60),
+                        child: ButtonLabel(
+                          'live'.tr.toUpperCase(),
+                          style: captionStyle?.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -806,9 +744,15 @@ class MessagesTabState extends State<MessagesTab>
               ],
             ),
             const SizedBox(height: 12),
-            Text(
-              name,
-              style: TextStyle(color: context.shellTextPrimary, fontSize: 12),
+            SizedBox(
+              width: 76,
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: captionStyle?.copyWith(color: context.shellTextPrimary),
+              ),
             ),
           ],
         ),
@@ -846,9 +790,12 @@ class MessagesTabState extends State<MessagesTab>
     bool isSelected,
     bool isTyping,
   ) {
+    final textTheme = Theme.of(context).textTheme;
     final user = conv.otherUser;
     final hasUnread = conv.unreadCount > 0;
-    final previewText = isTyping ? 'Typing...' : _lastMessagePreview(conv);
+    final previewText = isTyping
+        ? 'messages_typing'.tr
+        : _lastMessagePreview(conv);
     final avatarProvider = AvatarHelper.resolve(user.profileImage);
 
     return AnimatedContainer(
@@ -953,12 +900,14 @@ class MessagesTabState extends State<MessagesTab>
                   children: [
                     Row(
                       children: [
-                        Text(
-                          user.name,
-                          style: TextStyle(
-                            color: context.shellTextPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            user.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: context.shellTextPrimary,
+                            ),
                           ),
                         ),
                         if (conv.isPinned) ...[
@@ -979,36 +928,35 @@ class MessagesTabState extends State<MessagesTab>
                       previewText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: textTheme.bodyMedium?.copyWith(
                         color: isTyping || hasUnread
                             ? context.shellTextPrimary
-                            : context.themedColor(
-                                const Color(0xFF7A7A7A),
-                                AppDarkColors.textSecondary,
-                              ),
-                        fontSize: 14,
+                            : context.shellTextSecondary,
                         fontStyle: isTyping
                             ? FontStyle.italic
                             : FontStyle.normal,
                         fontWeight: hasUnread
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    _formatTime(conv.updatedAt),
-                    style: TextStyle(
-                      color: context.themedColor(
-                        const Color(0xFF9E9E9E),
-                        AppDarkColors.textSecondary,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * .24,
+                    ),
+                    child: Text(
+                      _formatTime(conv.updatedAt),
+                      textAlign: TextAlign.end,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: context.shellTextSecondary,
                       ),
-                      fontSize: 12,
                     ),
                   ),
                   if (hasUnread && !isSelected) ...[

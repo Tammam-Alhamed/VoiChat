@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/themes/app_dark_colors.dart';
 
@@ -19,12 +20,12 @@ class RecentCallsHeader extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "Recent Calls",
-                style: TextStyle(
-                  color: context.shellTextPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+              Flexible(
+                child: Text(
+                  'recent_calls_title'.tr,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: context.shellTextPrimary,
+                  ),
                 ),
               ),
             ],

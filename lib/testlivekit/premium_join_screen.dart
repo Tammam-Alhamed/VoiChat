@@ -229,7 +229,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
   @override
   Widget build(BuildContext context) {
     final gift = _premium.entryGift;
-    final price = gift?.price.toInt();
+    final price = gift?.formattedPrice;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -258,11 +258,11 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                   const SizedBox(height: 10),
                   const _PremiumWordmark(),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Join this exclusive moment',
-                    style: TextStyle(
-                      color: Color(0xFFD9D9DE),
-                      fontSize: 15,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFFD9D9DE),
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -276,11 +276,9 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                         Image.asset(AssetsManager.coin, width: 22),
                         const SizedBox(width: 8),
                         Text(
-                          '$price',
-                          style: const TextStyle(
+                          price,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -326,10 +324,8 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                 const SizedBox(width: 6),
                 Text(
                   '+$_viewers',
-                  style: const TextStyle(
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -401,10 +397,8 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
               widget.hostName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -473,12 +467,10 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
                     strokeWidth: 2.5,
                   ),
                 )
-              : const ButtonLabel(
+              : ButtonLabel(
                   'Join now',
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w500,
                   ),
                 ),
         ),
@@ -486,7 +478,7 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
     );
   }
 
-  Widget _buildCaption(int? price) {
+  Widget _buildCaption(String? price) {
     if (_insufficient) {
       // Not in the design's normal state — only after a failed payment.
       return GestureDetector(
@@ -494,19 +486,19 @@ class _PremiumJoinScreenState extends State<PremiumJoinScreen> {
           await Get.to(() => const RechargeCenterScreen());
           if (mounted) setState(() => _insufficient = false);
         },
-        child: const ButtonLabel(
+        child: ButtonLabel(
           'Not enough coins · Recharge',
-          style: TextStyle(
-            color: Color(0xFFFFC23A),
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: const Color(0xFFFFC23A),
           ),
         ),
       );
     }
     return Text(
       price == null ? '' : 'This access costs $price Coins',
-      style: const TextStyle(color: Color(0xFFCFCFD4), fontSize: 14),
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: const Color(0xFFCFCFD4),
+      ),
     );
   }
 }

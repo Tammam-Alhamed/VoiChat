@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
+import 'package:shoeebapk/core/widgets/settings_app_bar.dart';
+import 'package:shoeebapk/core/widgets/settings_widgets.dart';
 
 import 'package:get/get.dart';
 import '../session/presentation/controllers/session_controller.dart';
@@ -22,30 +24,10 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: AppBar(
-        leadingWidth: 44,
-        titleSpacing: 4,
-        backgroundColor: context.shellBackground,
-        elevation: 0,
-        foregroundColor: context.shellTextPrimary,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          "Linked Device",
-          style: TextStyle(
-            color: context.shellTextPrimary,
-            fontSize: 22,
-            fontFamily: 'Roboto',
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
+      appBar: SettingsAppBar(title: 'linked_device'.tr),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
@@ -53,13 +35,10 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
           children: [
             const SizedBox(height: 10),
 
-            const Text(
+            Text(
               "Current Device",
-              style: TextStyle(
-                color: Color(0xFF7A7A7A),
-                fontSize: 12,
-                fontFamily: 'SF Pro',
-                fontWeight: FontWeight.w500,
+              style: textTheme.bodySmall?.copyWith(
+                color: context.shellTextSecondary,
               ),
             ),
 
@@ -87,11 +66,7 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
                         leading: const Icon(Icons.smartphone, size: 26),
                         title: Text(
                           title.isEmpty ? 'unknown' : title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontFamily: 'Open Sans',
-                            fontWeight: FontWeight.w400,
-                          ),
+                          style: SettingsMetrics.rowTitleStyle(context),
                         ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 6),
@@ -99,10 +74,8 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
                             ipAddress == null || ipAddress.isEmpty
                                 ? date
                                 : '$date - $ipAddress',
-                            style: TextStyle(
+                            style: textTheme.bodySmall?.copyWith(
                               color: context.shellTextSecondary,
-                              fontSize: 12,
-                              fontFamily: 'SF Pro',
                             ),
                           ),
                         ),

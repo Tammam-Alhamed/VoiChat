@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
+import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:shoeebapk/features/leader_board/leader_board_screen.dart';
 import 'package:shoeebapk/features/settings/recharge/recharge_screen.dart';
 
@@ -171,24 +172,34 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                                   child: Row(
                                     children: [
                                       SizedBox(
-                                        width: 28,
-                                        height: 28,
+                                        width: 22,
+                                        height: 22,
                                         child: Image.asset(
                                           AssetsManager.coin,
                                           fit: BoxFit.cover,
                                         ),
                                       ),
 
-                                      Text(
-                                        WalletHelper.format(
-                                          Get.find<SessionController>()
-                                              .session!
-                                              .user!
-                                              .walletBalance,
+                                      const SizedBox(width: 2),
+
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(
+                                          maxWidth: 116,
                                         ),
-                                        style: TextStyle(
-                                          color: context.shellTextPrimary,
-                                          fontSize: 15,
+                                        child: ButtonLabel(
+                                          WalletHelper.formatAmount(
+                                            Get.find<SessionController>()
+                                                .session!
+                                                .user!
+                                                .walletBalance,
+                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                color: context.shellTextPrimary,
+                                              ),
+                                          scaleWithSystem: true,
                                         ),
                                       ),
 
@@ -290,20 +301,19 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
 
                             dividerHeight: 1,
 
-                            labelStyle: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: context.shellTextPrimary,
-                            ),
+                            labelStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: context.shellTextPrimary),
 
-                            unselectedLabelStyle: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.normal,
-                              color: context.themedColor(
-                                const Color(0xFF202020),
-                                AppDarkColors.textSecondary,
-                              ),
-                            ),
+                            unselectedLabelStyle: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                  color: context.themedColor(
+                                    const Color(0xFF202020),
+                                    AppDarkColors.textSecondary,
+                                  ),
+                                ),
 
                             splashFactory: NoSplash.splashFactory,
 

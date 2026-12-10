@@ -42,21 +42,22 @@ class RecentCallsListItem extends StatelessWidget {
     final inputDate = DateTime(date.year, date.month, date.day);
     final daysDiff = today.difference(inputDate).inDays;
 
-    final time = DateFormat('h:mm a').format(date);
+    final locale = Get.locale?.languageCode;
+    final time = DateFormat.jm(locale).format(date);
 
     if (daysDiff == 0) {
       return time;
     }
 
     if (daysDiff > 0 && daysDiff < 7) {
-      return "${DateFormat('EEEE').format(date)} • $time";
+      return '${DateFormat.EEEE(locale).format(date)} • $time';
     }
 
     if (date.year == now.year) {
-      return "${DateFormat('MMM d').format(date)} • $time";
+      return '${DateFormat.MMMd(locale).format(date)} • $time';
     }
 
-    return DateFormat('MMM d, yyyy').format(date);
+    return DateFormat.yMMMd(locale).format(date);
   }
 
   @override
@@ -152,10 +153,8 @@ class RecentCallsListItem extends StatelessWidget {
                           color: Colors.transparent,
                           child: Text(
                             name,
-                            style: TextStyle(
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: context.shellTextPrimary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -163,12 +162,11 @@ class RecentCallsListItem extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         subtitle,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: context.themedColor(
                             Colors.black54,
                             AppDarkColors.textSecondary,
                           ),
-                          fontSize: 11,
                         ),
                       ),
                     ],
@@ -189,10 +187,8 @@ class RecentCallsListItem extends StatelessWidget {
                                 durationString.toString().replaceAll('s', ''),
                               ),
                             ),
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: context.shellTextPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),

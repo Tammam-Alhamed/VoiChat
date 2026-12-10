@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -10,7 +12,6 @@ import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/widgets/profile_photo_viewer.dart';
 import 'package:shoeebapk/core/widgets/app_state_view.dart';
 import 'package:shoeebapk/core/helpers/wallet_helper.dart';
-import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../calls/state/calls_provider.dart';
 import '../home/tabs/profile/widget/state_item.dart';
 import 'profile_location_label.dart';
@@ -196,6 +197,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
 */
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Consumer<TargetProfileProvider>(
       builder: (context, provider, child) {
         // فحص الستيتس الكبرى وتحويلها للويدجتس المنفصلة والنظيفة
@@ -211,9 +213,10 @@ class _ProfileScreenState extends State<TargetProfileScreen>
         if (provider.pageState == ProfilePageState.empty) {
           return ProfileEmptyWidget(onBack: () => Get.back());
         }
-        if (provider.pageState == ProfilePageState.error) {
+        if (provider.pageState.hasError) {
           return ProfileErrorWidget(
             error: provider.error ?? 'profile_load_failed'.tr,
+            isOffline: provider.pageState == ProfilePageState.offline,
             onRetry: provider.retry,
           );
         }
@@ -364,11 +367,10 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                             color: Colors.transparent,
                                             child: Text(
                                               widget.userName,
-                                              style: TextStyle(
-                                                color: context.shellTextPrimary,
-                                                fontSize: context.width * .045,
-                                                fontWeight: FontWeight.bold,
-                                              ),
+                                              style: textTheme.titleLarge
+                                                  ?.copyWith(
+                                                    color: context.shellTextPrimary,
+                                                  ),
                                             ),
                                           ),
                                         ),
@@ -400,10 +402,8 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                   Skeletonizer(
                                     enabled: isLoading,
                                     child: ProfileLocationCaption(
-                                      profileLocationLabel(
-                                        provider.profile?.country,
-                                        provider.profile?.birthdate,
-                                      ),
+                                      country: provider.profile?.country,
+                                      birthdate: provider.profile?.birthdate,
                                     ),
                                   ),
                                 ],
@@ -428,7 +428,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                               child: StatItem(
                                 number: isLoading
                                     ? "000"
-                                    : WalletHelper.format(
+                                    : WalletHelper.formatAmount(
                                         provider.profile!.totalEarnings,
                                       ),
                                 label: 'profile_earned'.tr,
@@ -469,11 +469,9 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 33),
                             child: Text(
-                            'profile_no_bio'.tr,
-                              style: TextStyle(
+                              'profile_no_bio'.tr,
+                              style: textTheme.bodyLarge?.copyWith(
                                 color: context.shellTextPrimary,
-                                fontSize: 14,
-                                height: 1.4,
                               ),
                             ),
                           ),
@@ -483,10 +481,8 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                           padding: const EdgeInsets.symmetric(horizontal: 33),
                           child: Text(
                             provider.profile!.bio!,
-                            style: TextStyle(
+                            style: textTheme.bodyLarge?.copyWith(
                               color: context.shellTextPrimary,
-                              fontSize: 14,
-                              height: 1.4,
                             ),
                           ),
                         ),
@@ -498,69 +494,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                         enabled: isLoading,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 26),
-                          child: Row(
-                            children: [
-                              (!isLoading && provider.profile!.isFollowing)
-                                  ? Expanded(
-                                      // Unfollow mirrors Message's exact
-                                      // look (light bg + black text) — the
-                                      // red "Follow" color is only shown
-                                      // while not-yet-following, and
-                                      // switches back the instant you
-                                      // unfollow (driven by isFollowing).
-                                      child: Skeleton.ignore(
-                                        child: _AnimatedActionButton(
-                            text: 'unfollow'.tr,
-                                          textColor: Colors.black,
-                                          bgColor: const Color(0xFFEDEDED),
-                                          onTap: () => provider.unFollowUser(
-                                            userId: widget.userId,
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                  : Expanded(
-                                      child: Skeleton.ignore(
-                                        child: _AnimatedActionButton(
-                            text: 'follow'.tr,
-                                          textColor: Colors.white,
-                                          bgColor: const Color(0xFFFF3C1F),
-                                          onTap: () => provider.followUser(
-                                            userId: widget.userId,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Skeleton.ignore(
-                                  child: _AnimatedActionButton(
-                            text: 'message'.tr,
-                                    textColor: Colors.black,
-                                    bgColor: const Color(0xFFEDEDED),
-                                    onTap: () {
-                                      Get.to(
-                                        ChatScreen(
-                                          receiverId: widget.userId,
-                                          userName: widget.userName,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Skeleton.ignore(
-                                  child: _AnimatedVideoCallButton(
-                                    userId: widget.userId,
-                                    userImage: widget.userImage,
-                                    userName: widget.userName,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          child: _buildProfileActions(provider, isLoading),
                         ),
                       ),
 
@@ -602,6 +536,79 @@ class _ProfileScreenState extends State<TargetProfileScreen>
     );
   }
 
+  Widget _buildProfileActions(TargetProfileProvider provider, bool isLoading) {
+    final isFollowing = !isLoading && provider.profile!.isFollowing;
+    final follow = (isFollowing ? 'unfollow' : 'follow').tr;
+    final message = 'message'.tr;
+    final video = 'video_call'.tr;
+    const gap = 12.0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final labelStyle = _AnimatedActionButton.balancedLabelStyle(
+          context,
+          buttonWidth: (constraints.maxWidth - 2 * gap) / 3,
+          labels: [(follow, false), (message, false), (video, true)],
+        );
+        return Row(
+          children: [
+            Expanded(
+              child: Skeleton.ignore(
+                child: _AnimatedActionButton(
+                  text: follow,
+                  labelStyle: labelStyle,
+                  textColor: isFollowing ? Colors.black : Colors.white,
+                  bgColor: isFollowing
+                      ? const Color(0xFFEDEDED)
+                      : const Color(0xFFFF3C1F),
+                  onTap: isFollowing
+                      ? () => provider.unFollowUser(userId: widget.userId)
+                      : () => provider.followUser(userId: widget.userId),
+                ),
+              ),
+            ),
+            const SizedBox(width: gap),
+            Expanded(
+              child: Skeleton.ignore(
+                child: _AnimatedActionButton(
+                  text: message,
+                  labelStyle: labelStyle,
+                  textColor: Colors.black,
+                  bgColor: const Color(0xFFEDEDED),
+                  onTap: () => Get.to(
+                    ChatScreen(
+                      receiverId: widget.userId,
+                      userName: widget.userName,
+                      userAvatar: widget.userImage,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: gap),
+            Expanded(
+              child: Skeleton.ignore(
+                child: _AnimatedActionButton(
+                  text: video,
+                  labelStyle: labelStyle,
+                  textColor: Colors.white,
+                  bgColor: AppDarkColors.accent,
+                  iconAsset: 'assets/icons/video_call.png',
+                  onTap: () => context.read<CallsProvider>().initiateCall(
+                    receiverId: widget.userId,
+                    receiverName: widget.userName,
+                    receiverImage: widget.userImage,
+                    callType: 'video',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   PopupMenuItem<String> _profileMenuItem({
     required String value,
     required IconData icon,
@@ -615,13 +622,10 @@ class _ProfileScreenState extends State<TargetProfileScreen>
           Icon(icon, color: color ?? Colors.grey, size: 22),
           const SizedBox(width: 12),
           Expanded(
-            child: ButtonLabel(
+            child: Text(
               label,
-              alignment: AlignmentDirectional.centerStart,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: color,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: color ?? context.shellTextPrimary,
               ),
             ),
           ),
@@ -686,96 +690,106 @@ class _ProfileScreenState extends State<TargetProfileScreen>
 // look-alike, so the two profile pages can never visually drift apart.
 class _AnimatedActionButton extends StatelessWidget {
   final String text;
+  final TextStyle labelStyle;
   final Color textColor;
   final Color bgColor;
   final VoidCallback onTap;
+  final String? iconAsset;
   const _AnimatedActionButton({
     required this.text,
+    required this.labelStyle,
     required this.textColor,
     required this.bgColor,
     required this.onTap,
+    this.iconAsset,
   });
 
-  // Height/radius match every other action button (Follow/Unfollow/Message/
-  // Video call) exactly, so the row reads as one consistent button group.
   static const double _height = 42;
   static const double _radius = 21;
+  static const double _fontSize = 13;
+  static const double _maxLabelSize = 16;
+  static const double _maxLabelSizeDifference = 2;
+  static const double _iconSize = 14;
+  static const double _iconGap = 3;
+  static const _padding = EdgeInsets.symmetric(horizontal: 6, vertical: 5);
+
+  static TextStyle balancedLabelStyle(
+    BuildContext context, {
+    required double buttonWidth,
+    required List<(String text, bool hasIcon)> labels,
+  }) {
+    final labelSize = math.min(
+      MediaQuery.textScalerOf(context).scale(_fontSize),
+      _maxLabelSize,
+    );
+    final baseStyle = Theme.of(context).textTheme.labelLarge ?? const TextStyle();
+    final labelStyle = baseStyle.copyWith(
+      fontSize: labelSize,
+      height: 16 / 13,
+    );
+    final width = math.max(0.0, buttonWidth - _padding.horizontal);
+    final height = _height - _padding.vertical;
+    final iconScale = labelSize / _fontSize;
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      locale: Localizations.maybeLocaleOf(context),
+      maxLines: 1,
+    );
+
+    var smallestSize = labelSize;
+    for (final (text, hasIcon) in labels) {
+      painter.text = TextSpan(text: text, style: labelStyle);
+      painter.layout();
+      final contentWidth =
+          painter.width + (hasIcon ? (_iconSize + _iconGap) * iconScale : 0.0);
+      final contentHeight = hasIcon
+          ? math.max(painter.height, _iconSize * iconScale)
+          : painter.height;
+      final fit = math.min(width / contentWidth, height / contentHeight);
+      smallestSize = math.min(smallestSize, labelSize * fit);
+    }
+    painter.dispose();
+
+    return labelStyle.copyWith(
+      fontSize: math.min(labelSize, smallestSize + _maxLabelSizeDifference),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final asset = iconAsset;
+    final iconScale = (labelStyle.fontSize ?? _fontSize) / _fontSize;
     return _HoverableButton(
       onTap: onTap,
       child: Container(
         height: _height,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+        padding: _padding,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: bgColor,
           borderRadius: BorderRadius.circular(_radius),
-        ),
-        alignment: Alignment.center,
-        child: ButtonLabel(
-          text,
-          style: TextStyle(
-            color: textColor,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedVideoCallButton extends StatelessWidget {
-  final String userId;
-  final String userName;
-  final String userImage;
-  const _AnimatedVideoCallButton({
-    required this.userId,
-    required this.userName,
-    required this.userImage,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return _HoverableButton(
-      onTap: () {
-        context.read<CallsProvider>().initiateCall(
-          receiverId: userId,
-          receiverName: userName,
-          receiverImage: userImage,
-          callType: 'video',
-        );
-      },
-      child: Container(
-        height: _AnimatedActionButton._height,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(_AnimatedActionButton._radius),
-          color: AppDarkColors.accent,
+          color: bgColor,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                "assets/icons/video_call.png",
-                width: 16,
-                height: 16,
-                color: Colors.white,
-              ),
-              const SizedBox(width: 4),
+              if (asset != null) ...[
+                Image.asset(
+                  asset,
+                  width: _iconSize * iconScale,
+                  height: _iconSize * iconScale,
+                  color: textColor,
+                  excludeFromSemantics: true,
+                ),
+                SizedBox(width: _iconGap * iconScale),
+              ],
               Text(
-                'video_call'.tr,
+                text,
                 textScaler: TextScaler.noScaling,
                 maxLines: 1,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                ),
+                softWrap: false,
+                style: labelStyle.copyWith(color: textColor),
               ),
             ],
           ),

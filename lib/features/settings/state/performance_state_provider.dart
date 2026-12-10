@@ -7,6 +7,7 @@ import 'package:shoeebapk/core/utils/api_status.dart';
 class PerformanceModel {
   final String period;
   final double earning;
+  final String? earningText;
   final int seconds;
   final int hours;
   final int minutes;
@@ -17,6 +18,7 @@ class PerformanceModel {
   PerformanceModel({
     required this.period,
     required this.earning,
+    this.earningText,
     required this.seconds,
     required this.hours,
     required this.minutes,
@@ -27,9 +29,11 @@ class PerformanceModel {
 
   factory PerformanceModel.fromJson(Map<String, dynamic> json) {
     final streamTime = json['stream_time'] ?? {};
+    final earningText = json['earning']?.toString();
     return PerformanceModel(
       period: json['period']?.toString() ?? 'month',
-      earning: (json['earning'] as num?)?.toDouble() ?? 0.0,
+      earning: double.tryParse(earningText ?? '') ?? 0.0,
+      earningText: earningText,
       seconds: (streamTime['seconds'] as num?)?.toInt() ?? 0,
       hours: (streamTime['hours'] as num?)?.toInt() ?? 0,
       minutes: (streamTime['minutes'] as num?)?.toInt() ?? 0,
@@ -87,9 +91,9 @@ class PerformanceStateProvider extends ChangeNotifier {
     getPerformance();
   }
 
-  void setErrorState(String error) {
+  void setErrorState(String error, {bool isOffline = false}) {
     this.error = error;
-    pageState = PageState.error;
+    pageState = isOffline ? PageState.offline : PageState.error;
     notifyListeners();
   }
 
@@ -132,7 +136,10 @@ class PerformanceStateProvider extends ChangeNotifier {
       }
       notifyListeners();
     } else if (response is Failure) {
-      setErrorState(response.errorResponse.toString());
+      setErrorState(
+        response.errorResponse.toString(),
+        isOffline: response.isNoInternet,
+      );
     }
   }
 }

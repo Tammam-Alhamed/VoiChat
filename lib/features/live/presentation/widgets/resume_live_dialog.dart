@@ -9,33 +9,32 @@ class ResumeLiveDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return AlertDialog(
+      scrollable: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      title: const Text(
-        'Your live is still on',
-        style: TextStyle(fontWeight: FontWeight.bold),
-      ),
-      content: const Text(
+      title: Text('Your live is still on', style: textTheme.titleLarge),
+      content: Text(
         'You were disconnected from your live stream. Go back to it? Your goal and progress are saved.',
+        style: textTheme.bodyMedium,
       ),
       actions: [
         FixedButtonLayout(
           child: TextButton(
             onPressed: () => Get.back(result: false),
-            child: const ButtonLabel(
+            child: ButtonLabel(
               'End live',
-              style: TextStyle(color: Colors.redAccent),
+              style: textTheme.labelLarge?.copyWith(color: Colors.redAccent),
             ),
           ),
         ),
         FixedButtonLayout(
           child: TextButton(
             onPressed: () => Get.back(result: true),
-            child: const ButtonLabel(
+            child: ButtonLabel(
               'Resume',
-              style: TextStyle(
-                color: Color(0xFF6A3BF5),
-                fontWeight: FontWeight.bold,
+              style: textTheme.labelLarge?.copyWith(
+                color: const Color(0xFF6A3BF5),
               ),
             ),
           ),

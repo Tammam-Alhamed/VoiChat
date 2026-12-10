@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
-import '../../core/widgets/settings_widgets.dart';
 import 'chat_with_support.dart';
 
 class FaqScreen extends StatefulWidget {
@@ -19,10 +18,8 @@ class _FaqScreenState extends State<FaqScreen> {
   static const _purple = Color(0xFF5B35C8);
   static const _deep = Color(0xFF211052);
   static const _muted = Color(0xFF6E6B80);
-  static const _answerStyle = TextStyle(
-    fontSize: 14,
-    height: 1.65,
-    color: Color(0xFF555267),
+  TextStyle? get _answerStyle => Theme.of(context).textTheme.bodyMedium?.copyWith(
+    color: const Color(0xFF555267),
   );
 
   late final Future<List<_FaqSection>> _sections = _loadSections();
@@ -88,8 +85,7 @@ class _FaqScreenState extends State<FaqScreen> {
                           padding: const EdgeInsets.fromLTRB(5, 0, 5, 5),
                           child: Text(
                             'faq_search_hint_detail'.tr,
-                            style: const TextStyle(
-                              fontSize: 13,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               height: 1.5,
                               color: _muted,
                             ),
@@ -156,10 +152,8 @@ class _FaqScreenState extends State<FaqScreen> {
               const SizedBox(width: 4),
               Text(
                 'voichat'.tr,
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: Colors.white,
-                  fontSize: SettingsMetrics.screenTitleSize,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -170,10 +164,8 @@ class _FaqScreenState extends State<FaqScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Text(
             'help_faq'.tr,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Colors.white,
-              fontSize: 31,
-              fontWeight: FontWeight.w800,
               height: 1.17,
             ),
           ),
@@ -183,9 +175,8 @@ class _FaqScreenState extends State<FaqScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Text(
             'help_faq_description'.tr,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Color(0xFFF0EAFF),
-              fontSize: 15,
               height: 1.5,
             ),
           ),
@@ -216,7 +207,9 @@ class _FaqScreenState extends State<FaqScreen> {
           child: TextField(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
-            style: const TextStyle(fontSize: 15, color: Color(0xFF201B35)),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Color(0xFF201B35),
+            ),
             decoration: InputDecoration(
               hintText: 'faq_search_hint'.tr,
               hintStyle: const TextStyle(color: Color(0xFF9290A2)),
@@ -249,9 +242,7 @@ class _FaqScreenState extends State<FaqScreen> {
       children: [
         Text(
           'faq_introduction'.tr,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: _deep,
           ),
         ),
@@ -269,9 +260,7 @@ class _FaqScreenState extends State<FaqScreen> {
       children: [
         Text(
           section.title,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: _deep,
           ),
         ),
@@ -303,9 +292,7 @@ class _FaqScreenState extends State<FaqScreen> {
                 ),
                 title: Text(
                   item.question,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     height: 1.45,
                     color: Color(0xFF27213B),
                   ),
@@ -350,10 +337,8 @@ class _FaqScreenState extends State<FaqScreen> {
             onPressed: () => Get.to(() => const SupportChatScreen()),
             child: ButtonLabel(
               'faq_footer_support'.tr,
-              style: const TextStyle(
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Color(0xFF7A7A7A),
-                fontSize: 12,
-                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -361,7 +346,9 @@ class _FaqScreenState extends State<FaqScreen> {
         const SizedBox(height: 8),
         Text(
           'faq_footer_copyright'.tr,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF898598)),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Color(0xFF898598),
+          ),
         ),
       ],
     ),

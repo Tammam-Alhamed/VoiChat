@@ -71,7 +71,7 @@ class BlockedUsersProvider extends ChangeNotifier {
       }
     } else if (response is Failure) {
       error = response.errorResponse.toString();
-      pageState = PageState.error;
+      pageState = response.isNoInternet ? PageState.offline : PageState.error;
     }
     notifyListeners();
   }

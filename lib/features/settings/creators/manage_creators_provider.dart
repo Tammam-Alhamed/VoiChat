@@ -59,7 +59,10 @@ class ManageCreatorsProvider extends ChangeNotifier {
         token: 'provide',
       );
       if (response is Failure) {
-        _setErrorState(response.errorResponse?.toString());
+        _setErrorState(
+          response.errorResponse?.toString(),
+          isOffline: response.isNoInternet,
+        );
         return;
       }
 
@@ -95,8 +98,8 @@ class ManageCreatorsProvider extends ChangeNotifier {
     }
   }
 
-  void _setErrorState(String? message) {
+  void _setErrorState(String? message, {bool isOffline = false}) {
     error = message == null || message.trim().isEmpty ? null : message;
-    pageState = PageState.error;
+    pageState = isOffline ? PageState.offline : PageState.error;
   }
 }

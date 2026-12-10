@@ -59,17 +59,14 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
     // Real OS share sheet (Messages, WhatsApp, email, etc.) instead of a
     // fake toast that claimed to open one but never did anything.
     await SharePlus.instance.share(
-      ShareParams(text: "Join me on DXBA! Use my referral code: $code"),
+      ShareParams(text: 'invite_share_message'.trParams({'code': code})),
     );
   }
 
   void _copyReferralCode() {
     HapticFeedback.lightImpact();
-    Clipboard.setData(
-      ClipboardData(
-        text: Get.find<SessionController>().session!.user!.profileId!,
-      ),
-    );
+    final code = Get.find<SessionController>().session!.user!.profileId!;
+    Clipboard.setData(ClipboardData(text: code));
 
     setState(() => _isCopied = true);
     Future.delayed(const Duration(seconds: 2), () {
@@ -86,9 +83,11 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
               size: 20,
             ),
             const SizedBox(width: 12),
-            Text(
-              "Code ${Get.find<SessionController>().session!.user!.profileId!} copied!",
-              style: const TextStyle(fontWeight: FontWeight.w500),
+            Flexible(
+              child: Text(
+                'invite_code_copied'.trParams({'code': code}),
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
             ),
           ],
         ),
@@ -123,13 +122,16 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          "Invite Friends",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: context.shellTextPrimary,
-            letterSpacing: -0.5,
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            'invite_friends_title'.tr,
+            maxLines: 1,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: context.shellTextPrimary,
+              letterSpacing: -0.5,
+            ),
           ),
         ),
       ),
@@ -170,23 +172,20 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
 
                           // Titles
                           Text(
-                            "Refer & Earn",
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
+                            'invite_refer_and_earn'.tr,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                               color: context.shellTextPrimary,
                               letterSpacing: -0.5,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            "Invite creators to join DXBA\nand earn rewards together.",
+                            'invite_description'.tr,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
+                            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                               color: Colors.grey.shade600,
                               height: 1.4,
-                              fontWeight: FontWeight.w400,
                             ),
                           ),
 
@@ -215,11 +214,9 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        "Your Referral Code",
-                                        style: TextStyle(
-                                          fontSize: 12,
+                                        'invite_your_referral_code'.tr,
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: Colors.grey.shade500,
-                                          fontWeight: FontWeight.w600,
                                           letterSpacing: 0.5,
                                         ),
                                       ),
@@ -229,9 +226,7 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                                             .session!
                                             .user!
                                             .profileId!,
-                                        style: const TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w800,
+                                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                           color: Colors.black87,
                                           letterSpacing: 1.5,
                                         ),
@@ -274,10 +269,9 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
 
                           // How it works
                           Text(
-                            "How it works",
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                            'invite_how_it_works'.tr,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: Colors.grey.shade400,
                               letterSpacing: 1.0,
                             ),
@@ -289,18 +283,18 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                             children: [
                               _buildStepItem(
                                 Icons.send_rounded,
-                                "Share",
-                                "Send code",
+                                'share'.tr,
+                                'invite_send_code'.tr,
                               ),
                               _buildStepItem(
                                 Icons.group_add_rounded,
-                                "Invite",
-                                "Friends join",
+                                'invite_step_invite'.tr,
+                                'invite_friends_join'.tr,
                               ),
                               _buildStepItem(
                                 Icons.diamond_rounded,
-                                "Earn",
-                                "Get rewards",
+                                'invite_step_earn'.tr,
+                                'invite_get_rewards'.tr,
                               ),
                             ],
                           ),
@@ -328,21 +322,20 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
                           ),
                         ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.share_rounded,
                             color: Colors.white,
                             size: 22,
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Flexible(
                             child: ButtonLabel(
-                              "Share Link",
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                              'invite_share_link'.tr,
+                              scaleWithSystem: true,
+                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
                                 color: Colors.white,
                               ),
                             ),
@@ -375,9 +368,8 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
           const SizedBox(height: 12),
           Text(
             title,
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: context.shellTextPrimary,
             ),
           ),
@@ -385,10 +377,8 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 13,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Colors.grey.shade500,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],

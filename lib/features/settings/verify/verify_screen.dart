@@ -6,8 +6,6 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../show_next_dialog.dart';
 import '../../../core/themes/app_dark_colors.dart';
-import '../../session/presentation/controllers/session_controller.dart';
-import '../widget/contact_verify_sheet.dart';
 
 class VerifiedAccountScreen extends StatefulWidget {
   const VerifiedAccountScreen({super.key});
@@ -27,6 +25,7 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: context.shellBackground,
       body: SafeArea(
@@ -84,20 +83,18 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
 
                   // Titles
                   Text(
-                    "Purple Verified+",
-                    style: TextStyle(
+                    'verified_plus_title'.tr,
+                    textAlign: TextAlign.center,
+                    style: textTheme.headlineSmall?.copyWith(
                       color: context.shellTextPrimary,
-                      fontSize: 26.sp,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    "999 Coins /Month",
-                    style: TextStyle(
+                    'verified_plus_monthly_price'.trParams({'coins': '999'}),
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleLarge?.copyWith(
                       color: const Color(0xFF7B13E2),
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: 32.h),
@@ -105,11 +102,10 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
 
                   // Section Title
                   Text(
-                    "Verified Account Details",
-                    style: TextStyle(
+                    'verified_plus_details'.tr,
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleLarge?.copyWith(
                       color: context.shellTextPrimary,
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   SizedBox(height: 5.h),
@@ -128,16 +124,16 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
                     SizedBox(height: 40.h),
 
                     // Features List
-                   _buildFeatureItem(
-                          context: context,
-                          icon: Icon(
-                            Icons.phone,
-                            size: 24.sp,
-                            color: const Color(0xFF7247EF),
-                          ),
-                          title: 'verified_plus_phone_verification'.tr,
-                          subtitle: 'verified_plus_verify_phone'.tr,
-                        ),
+                    _buildFeatureItem(
+                      context: context,
+                      icon: Icon(
+                        Icons.phone,
+                        size: 24.sp,
+                        color: const Color(0xFF7247EF),
+                      ),
+                      title: 'verified_plus_phone_verification'.tr,
+                      subtitle: 'verified_plus_verify_phone'.tr,
+                    ),
 
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
@@ -145,15 +141,15 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
                       icon: _featureAsset(
                         'assets/icons/priority_assistance.png',
                       ),
-                      title: "Protection Layer",
-                      subtitle: "Extra safety against impersonation",
+                      title: 'verified_plus_protection'.tr,
+                      subtitle: 'verified_plus_protection_desc'.tr,
                     ),
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
                       context: context,
                       icon: _featureAsset('assets/icons/service.png'),
-                      title: "Priority Assistance",
-                      subtitle: "Direct access to VIP support",
+                      title: 'vip_priority_support'.tr,
+                      subtitle: 'verified_plus_support_desc'.tr,
                     ),
                     SizedBox(height: 30.h),
                     _buildFeatureItem(
@@ -161,8 +157,8 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
                       icon: _featureAsset(
                         'assets/icons/trusted_visibility.png',
                       ),
-                      title: "Trusted Visibility",
-                      subtitle: "Higher credibility in the community",
+                      title: 'verified_plus_visibility'.tr,
+                      subtitle: 'verified_plus_visibility_desc'.tr,
                     ),
                     // Bottom padding so the last feature row never sits
                     // behind the sticky "Upgrade Status" bar below.
@@ -185,6 +181,7 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
             child: Container(
               width: double.infinity,
               height: 58.h,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30.r),
                 gradient: GradientHelper.primaryButton,
@@ -198,12 +195,9 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
               ),
               alignment: Alignment.center,
               child: ButtonLabel(
-                "Upgrade Status",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                ),
+                'verified_plus_upgrade'.tr,
+                scaleWithSystem: true,
+                style: textTheme.labelLarge?.copyWith(color: Colors.white),
               ),
             ),
           ),
@@ -226,6 +220,7 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
     required String subtitle,
     VoidCallback? onTap,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -251,21 +246,15 @@ class _VerifiedAccountScreenState extends State<VerifiedAccountScreen> {
             children: [
               Text(
                 title,
-                style: TextStyle(
+                style: textTheme.titleMedium?.copyWith(
                   color: context.shellTextPrimary,
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
               SizedBox(height: 4.h),
               Text(
                 subtitle,
-                style: TextStyle(
-                  color: context.themedColor(
-                    const Color(0xFF7A7A7A),
-                    AppDarkColors.textSecondary,
-                  ),
-                  fontSize: 13.sp,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: context.shellTextSecondary,
                 ),
               ),
             ],

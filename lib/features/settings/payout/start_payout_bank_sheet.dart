@@ -11,6 +11,7 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../core/helpers/store_helper.dart';
 import '../../../core/helpers/toast_helper.dart';
+import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/utils/api_status.dart';
 import 'payout_success_screen.dart';
@@ -24,11 +25,13 @@ List<Country> _kCountries = CountryHelper.countries;
 // ─────────────────────────────────────────────────────────────
 class BankTransferBottomSheet extends StatefulWidget {
   final double amount;
+  final String? amountText;
   final Future<String?> Function(double amount) validateAmount;
 
   const BankTransferBottomSheet({
     super.key,
     required this.amount,
+    this.amountText,
     required this.validateAmount,
   });
 
@@ -131,7 +134,18 @@ class _BankTransferBottomSheetState extends State<BankTransferBottomSheet> {
     ];
 
     try {
-      final confirmed = await confirmPayout(context, bank: true, rows: rows);
+      final confirmed = await confirmPayout(
+        context,
+        bank: true,
+        rows: [
+          ...rows,
+          (
+            icon: const PayoutOutlineIcon(PayoutIconType.coins),
+            label: 'payout_confirm_amount'.tr,
+            value: WalletHelper.formatUsd(widget.amountText ?? widget.amount),
+          ),
+        ],
+      );
       if (!mounted || !confirmed) return;
       final error = await widget.validateAmount(widget.amount);
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;

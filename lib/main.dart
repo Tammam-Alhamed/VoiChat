@@ -9,6 +9,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'core/helpers/navigation_service.dart';
 import 'core/helpers/deep_link_service.dart';
 import 'core/helpers/notification_helper.dart';
@@ -54,6 +55,11 @@ Future<void> initialize() async {
   await di.init();
   await GetStorage.init();
   await initializeDateFormatting();
+  timeago.setLocaleMessages('ar_short', timeago.ArShortMessages());
+  timeago.setLocaleMessages('es_short', timeago.EsShortMessages());
+  timeago.setLocaleMessages('fr_short', timeago.FrShortMessages());
+  timeago.setLocaleMessages('it_short', timeago.ItShortMessages());
+  timeago.setLocaleMessages('ru_short', timeago.RuShortMessages());
   await initializeFirebase();
 }
 

@@ -16,6 +16,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../../app/di/injection_container.dart';
 import '../../core/themes/app_dark_colors.dart';
+import '../../core/widgets/app_state_view.dart';
 import '../../core/helpers/toast_helper.dart';
 import '../../core/helpers/avatar_helper.dart';
 import '../../core/network/service_helper.dart';
@@ -203,6 +204,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     if (provider.isLoading && provider.messages.isEmpty) {
                       return const Center(child: CircularProgressIndicator());
                     }
+                    if (provider.isOffline) {
+                      return AppStateView.offline(onRetry: provider.retryLoad);
+                    }
                     if (provider.messages.isEmpty) {
                       if (widget.isSupportChat) {
                         return _buildSupportEmptyState(context);
@@ -252,7 +256,12 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
 
               // 3. Input Area
-              _buildMessageInputArea(),
+              Selector<ChatViewModel, bool>(
+                selector: (_, provider) => provider.isOffline,
+                builder: (_, offline, __) => offline
+                    ? const SizedBox.shrink()
+                    : _buildMessageInputArea(),
+              ),
             ],
           ),
         ),

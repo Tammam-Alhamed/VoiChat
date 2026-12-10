@@ -39,7 +39,7 @@ class FollowingsController extends GetxController {
         pageState = followings.isEmpty ? PageState.empty : PageState.loaded;
       case Err(:final failure):
         error = failure.message;
-        pageState = PageState.error;
+        pageState = failure.isNoInternet ? PageState.offline : PageState.error;
     }
     update();
   }

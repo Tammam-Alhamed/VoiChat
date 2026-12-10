@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/helpers/toast_helper.dart';
+import '../core/helpers/wallet_helper.dart';
 
 /// Goal UI shared by the Go Live setup screen and the live room:
 /// [showSetGoalDialog], [showCurrentGoalDialog], [GoalIcon] and
@@ -93,17 +93,17 @@ class GoalAchievedBanner extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Goal Achieved!',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(color: Colors.white),
               ),
               Text(
                 '${_formatCoins(targetAmount)} coins reached',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.white70),
               ),
             ],
           ),
@@ -122,7 +122,7 @@ const _kCardColor = Color(0xFFF8F6FD);
 const _kTitleColor = Color(0xFF14142B);
 const _kMutedColor = Color(0xFF6E6E80);
 
-String _formatCoins(int value) => NumberFormat.decimalPattern().format(value);
+String _formatCoins(num value) => WalletHelper.formatAmount(value);
 
 /// Shared card shell: drag handle, close button, icon badge.
 class _GoalCard extends StatelessWidget {
@@ -248,37 +248,38 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
     final amount = _amount;
     return _GoalCard(
       children: [
-        const Text(
+        Text(
           'Set a Goal',
-          style: TextStyle(
-            color: _kTitleColor,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(color: _kTitleColor),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Set a gift goal to motivate your viewers\nduring the live stream.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: _kMutedColor, fontSize: 11, height: 1.4),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: _kMutedColor, height: 1.4),
         ),
         const SizedBox(height: 24),
         Row(
           children: [
-            const Text(
+            Text(
               'Goal Amount',
-              style: TextStyle(
-                color: _kTitleColor,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: _kTitleColor),
             ),
             const Spacer(),
             Image.asset(AssetsManager.coin, width: 24, height: 24),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'Coins',
-              style: TextStyle(color: _kMutedColor, fontSize: 15),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: _kMutedColor),
             ),
           ],
         ),
@@ -293,7 +294,9 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
           ],
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _save(),
-          style: const TextStyle(fontSize: 18, color: _kTitleColor),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(color: _kTitleColor),
           decoration: InputDecoration(
             hintText: 'e.g. 10000',
             hintStyle: const TextStyle(color: Color(0xFFB0AEBD)),
@@ -352,15 +355,13 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: _kPurple,
                 foregroundColor: Colors.white,
+                textStyle: Theme.of(context).textTheme.labelLarge,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(27),
                 ),
               ),
-              child: const ButtonLabel(
-                'Save Goal',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
+              child: const ButtonLabel('Save Goal'),
             ),
           ),
         ),
@@ -385,10 +386,8 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
         ),
         child: ButtonLabel(
           label,
-          style: TextStyle(
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: selected ? _kPurple : const Color(0xFF55556A),
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
       ),
@@ -416,11 +415,9 @@ class _CurrentGoalDialog extends StatelessWidget {
       children: [
         Text(
           isCompleted ? 'Goal Achieved!' : 'Current Goal',
-          style: const TextStyle(
-            color: _kTitleColor,
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineSmall?.copyWith(color: _kTitleColor),
         ),
         const SizedBox(height: 10),
         Row(
@@ -430,7 +427,9 @@ class _CurrentGoalDialog extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               '${_formatCoins(amount)} Coins',
-              style: const TextStyle(color: Color(0xFF4A4A5C), fontSize: 20),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(color: Color(0xFF4A4A5C)),
             ),
           ],
         ),
@@ -450,9 +449,11 @@ class _CurrentGoalDialog extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             isCompleted
-                ? '🎉 ${_formatCoins(current!.toInt())} / ${_formatCoins(amount)}'
-                : '${_formatCoins(current!.toInt())} / ${_formatCoins(amount)}',
-            style: const TextStyle(color: _kMutedColor, fontSize: 14),
+                ? '🎉 ${_formatCoins(current!)} / ${_formatCoins(amount)}'
+                : '${_formatCoins(current!)} / ${_formatCoins(amount)}',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: _kMutedColor),
           ),
         ],
         const SizedBox(height: 22),
@@ -462,25 +463,24 @@ class _CurrentGoalDialog extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.of(context).pop(true),
-            child: const SizedBox(
+            child: SizedBox(
               width: double.infinity,
               height: 66,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.delete_outline_rounded,
                     color: Color(0xFFE5484D),
                     size: 28,
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Flexible(
                     child: ButtonLabel(
                       'Cancel Goal',
-                      style: TextStyle(
-                        color: Color(0xFFE5484D),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
+                      scaleWithSystem: true,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: const Color(0xFFE5484D),
                       ),
                     ),
                   ),

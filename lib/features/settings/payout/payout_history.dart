@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -52,7 +52,7 @@ enum _HistoryPeriod {
 
 class _WithdrawalEntry {
   final String id;
-  final double amount;
+  final String amount;
   final String paymentMethod;
   final String status;
   final DateTime createdAt;
@@ -74,8 +74,9 @@ class _WithdrawalEntry {
     final date = DateTime.tryParse(
       (json['createdAt'] ?? json['created_at'])?.toString() ?? '',
     );
-    final amount = double.tryParse(json['amount']?.toString() ?? '');
-    if (date == null || amount == null || !amount.isFinite) {
+    final amount = json['amount']?.toString() ?? '';
+    final parsedAmount = double.tryParse(amount);
+    if (date == null || parsedAmount == null || !parsedAmount.isFinite) {
       throw const FormatException('Invalid withdrawal date or amount');
     }
     return _WithdrawalEntry(
@@ -115,6 +116,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
   final StoreHelper _storeHelper = sl<StoreHelper>();
   bool _isLoading = false;
   bool _hasError = false;
+  bool _isOffline = false;
   bool _isExporting = false;
   _HistoryPeriod _period = _HistoryPeriod.month;
   List<_WithdrawalEntry> _entries = [];
@@ -141,6 +143,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _isOffline = false;
     });
     try {
       final token = _storeHelper.getAccessToken();
@@ -156,6 +159,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
         );
         if (!mounted) return;
         if (response is! Success) {
+          _isOffline = response.isNoInternet;
           throw const FormatException('Withdrawal request failed');
         }
         final Map<String, dynamic> body = response.data is String
@@ -227,7 +231,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
         .map(
           (entry) => [
             DateFormat('yyyy-MM-dd HH:mm').format(entry.createdAt),
-            payoutMoney(entry.amount),
+            WalletHelper.formatUsd(entry.amount),
             entry.methodLabel,
             entry.statusLabel,
             entry.id,
@@ -364,8 +368,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 'payout_history_description'.tr,
-                style: TextStyle(
-                  fontSize: 13,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: context.shellTextSecondary,
                 ),
               ),
@@ -403,10 +406,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
                         horizontal: 10,
                         vertical: 12,
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      textStyle: Theme.of(context).textTheme.labelLarge,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -501,7 +501,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
       // Reuse the transaction layout so the shimmer matches the loaded cards.
       final placeholder = _WithdrawalEntry(
         id: '00000000',
-        amount: 1000,
+        amount: '1000',
         paymentMethod: 'bank',
         status: 'pending',
         createdAt: DateTime(2026, 1, 1),
@@ -517,7 +517,9 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
         ),
       );
     }
-    if (_hasError) return AppStateView.error(onRetry: _load);
+    if (_hasError) {
+      return AppStateView.error(isOffline: _isOffline, onRetry: _load);
+    }
     final entries = _filteredEntries;
     return RefreshIndicator(
       onRefresh: _load,
@@ -644,43 +646,32 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
                   children: [
                     Text(
                       methodLabel,
-                      style: const TextStyle(
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Colors.black87,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       DateFormat('MMM d, yyyy').format(entry.createdAt),
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.grey.shade500,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               ),
               // Amount
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.attach_money,
-                    size: 18,
+              const SizedBox(width: 8),
+              Flexible(
+                child: ButtonLabel(
+                  WalletHelper.formatUsd(entry.amount),
+                  alignment: AlignmentDirectional.centerEnd,
+                  scaleWithSystem: true,
+                  textDirection: TextDirection.ltr,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: Colors.black87,
                   ),
-                  const SizedBox(width: 2),
-                  Text(
-                    WalletHelper.format(entry.amount),
-                    style: const TextStyle(
-                      color: Colors.black87,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -699,19 +690,15 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
                 children: [
                   Text(
                     'payout_history_reference'.tr,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.grey.shade500,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     reference,
-                    style: const TextStyle(
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Colors.black54,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -728,11 +715,8 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
                 ),
                 child: Text(
                   statusLabel,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
                     color: statusTextColor,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
                   ),
                 ),
               ),

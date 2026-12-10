@@ -56,6 +56,7 @@ dependencies:
   app_links: ^6.3.3
   pdf: ^3.12.0
   printing: ^5.14.3
+  unorm_dart: ^0.3.4
 
 dependency_overrides:
   protobuf: ^4.1.0  # or ^6.0.0  
@@ -97,6 +98,16 @@ flutter:
     - family: ProximaNova
       fonts:
         - asset: assets/fonts/Proxima-Nova-Regular.ttf
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/noto_sans_arabic/NotoSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/noto_sans_arabic/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/noto_sans_arabic/NotoSansArabic-Bold.ttf
+          weight: 700
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Thin.ttf

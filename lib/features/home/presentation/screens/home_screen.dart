@@ -322,7 +322,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   child: Text(
                     'tap_again_to_exit'.tr,
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.white),
                   ),
                 ),
               ),

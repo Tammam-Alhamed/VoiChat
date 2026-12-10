@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../../core/helpers/ringtone_service.dart';
 import '../../../core/helpers/store_helper.dart';
 import '../../../core/helpers/toast_helper.dart';
+import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/network/socket_service.dart';
 import '../data/call_repository.dart';
@@ -986,7 +987,7 @@ class _GiftsDialogState extends State<GiftsDialog> {
                           const SizedBox(width: 2),
                           Flexible(
                             child: ButtonLabel(
-                              '${gift.coinCost}',
+                              WalletHelper.formatAmount(gift.coinCost),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,

@@ -249,7 +249,7 @@ class EntryGiftTile extends StatelessWidget {
                   Image.asset(AssetsManager.coin, width: 16),
                   const SizedBox(width: 4),
                   Text(
-                    gift.price.toInt().toString(),
+                    gift.formattedPrice,
                     style: const TextStyle(
                       color: Color(0xFFFFC23A),
                       fontSize: 14,
@@ -461,7 +461,7 @@ class _EntryGiftSheetState extends State<_EntryGiftSheet> {
                     const SizedBox(width: 3),
                     Flexible(
                       child: ButtonLabel(
-                        gift.price.toInt().toString(),
+                        gift.formattedPrice,
                         style: const TextStyle(
                           color: Color(0xFFFFC23A),
                           fontSize: 11,

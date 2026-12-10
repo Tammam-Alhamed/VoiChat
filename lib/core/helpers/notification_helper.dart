@@ -3,9 +3,12 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
 import '../../app/di/injection_container.dart';
 import '../../features/calls/state/calls_provider.dart';
+import 'store_helper.dart';
 
 /// Notification channel IDs and action IDs — must match AndroidManifest &
 /// backend FCM data payload keys.
@@ -75,14 +78,20 @@ class NotificationHelper {
         description: 'Chat and general notifications',
         importance: Importance.max,
         playSound: true,
-        sound: RawResourceAndroidNotificationSound('noti'),
         showBadge: true,
       ),
     );
 
     // ── Initialization settings ─────────────────────────────────────────────
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidInit);
+    const initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
+    );
 
     await _plugin.initialize(
       initSettings,
@@ -111,11 +120,6 @@ class NotificationHelper {
           badge: true,
           sound: false,
         );
-
-    if (kDebugMode) {
-      final token = await FirebaseMessaging.instance.getToken();
-      print('NotificationHelper: FCM token = $token');
-    }
 
     // ── FCM listeners ───────────────────────────────────────────────────────
 
@@ -203,7 +207,7 @@ class NotificationHelper {
       ); // ألغي إشعار المكالمة فوراً بأي حالة
     } else {
       if (isForeground) {
-        _showChatNotification(
+        showForegroundNotification(
           title: message.notification?.title ?? 'Voichat',
           body: message.notification?.body ?? '',
           payload: jsonEncode(data),
@@ -302,28 +306,60 @@ class NotificationHelper {
     await _plugin.cancel(_NC.callNotificationId);
   }
 
-  // ── Show regular chat notification ────────────────────────────────────────
+  // ── Show an in-app alert using device preferences ─────────────────────────
 
-  static Future<void> _showChatNotification({
+  static Future<void> showForegroundNotification({
     required String title,
     required String body,
     String? payload,
   }) async {
-    const androidDetails = AndroidNotificationDetails(
-      _NC.chatChannelId,
-      _NC.chatChannelName,
-      importance: Importance.max,
-      priority: Priority.max,
-      playSound: true,
+    if (kIsWeb ||
+        (defaultTargetPlatform != TargetPlatform.android &&
+            defaultTargetPlatform != TargetPlatform.iOS)) {
+      return;
+    }
+
+    final store = sl<StoreHelper>();
+    final sound = store.getInAppSoundEnabled();
+    final vibrate = store.getVibrationsEnabled();
+
+    // Android keeps the sound and vibration settings of an existing channel.
+    final channelMode = switch ((sound, vibrate)) {
+      (true, true) => (
+        'sound_vibration',
+        '${'in_app_sound'.tr} · ${'in_app_vibrations'.tr}',
+      ),
+      (true, false) => ('sound', 'in_app_sound'.tr),
+      (false, true) => ('vibration', 'in_app_vibrations'.tr),
+      (false, false) => ('silent', 'in_app_silent_notifications'.tr),
+    };
+    final androidDetails = AndroidNotificationDetails(
+      'in_app_${channelMode.$1}',
+      channelMode.$2,
+      importance: Importance.high,
+      priority: Priority.high,
+      playSound: sound,
+      enableVibration: vibrate,
+      vibrationPattern: vibrate ? Int64List.fromList([0, 180]) : null,
     );
 
-    await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch & 0x7FFFFFFF,
-      title,
-      body,
-      const NotificationDetails(android: androidDetails),
-      payload: payload,
-    );
+    try {
+      await _plugin.show(
+        DateTime.now().millisecondsSinceEpoch & 0x7FFFFFFF,
+        title,
+        body,
+        NotificationDetails(
+          android: androidDetails,
+          iOS: DarwinNotificationDetails(presentSound: sound),
+        ),
+        payload: payload,
+      );
+      if (vibrate && defaultTargetPlatform == TargetPlatform.iOS) {
+        await HapticFeedback.vibrate();
+      }
+    } on PlatformException {
+      if (kDebugMode) debugPrint('Could not display an in-app notification.');
+    }
   }
 
   // ── Handle tap or action on a notification ────────────────────────────────

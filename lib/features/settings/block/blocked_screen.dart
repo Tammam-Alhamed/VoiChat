@@ -203,6 +203,9 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
           }
 
           // 2. حالة الخطأ
+          if (provider.pageState == PageState.offline) {
+            return AppStateView.offline(onRetry: _refreshBlockedUsers);
+          }
           if (provider.pageState == PageState.error) {
             return Center(
               child: Column(
@@ -329,9 +332,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                   ),
                   title: Text(
                     user.name,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Colors.black,
                     ),
                   ),
@@ -340,9 +341,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                     child: FixedButtonLayout(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(
-                            0xFFFFEBE8,
-                          ), // لون فاتح عصري للزر
+                          backgroundColor: const Color(0xFFFFEBE8),
                           elevation: 0,
                           shadowColor: Colors.transparent,
                           shape: RoundedRectangleBorder(
@@ -367,11 +366,8 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
                               )
                             : ButtonLabel(
                                 "unblock".tr,
-                                style: const TextStyle(
-                                  color: Color(0xFFFF3C1F),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: Theme.of(context).textTheme.labelLarge
+                                    ?.copyWith(color: const Color(0xFFFF3C1F)),
                               ),
                       ),
                     ),

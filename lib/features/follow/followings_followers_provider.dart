@@ -7,7 +7,7 @@ import 'package:shoeebapk/core/utils/api_status.dart';
 
 import 'follow_user_model.dart';
 
-enum FollowPageState { loading, loaded, error, empty }
+enum FollowPageState { loading, loaded, error, empty, offline }
 
 class FollowingProvider extends ChangeNotifier {
   final ServiceHelper _serviceHelper;
@@ -69,6 +69,10 @@ class FollowingProvider extends ChangeNotifier {
           .toList();
 
       _applyFollowersFilter();
+    } else if (!silent) {
+      followersState = response.isNoInternet
+          ? FollowPageState.offline
+          : FollowPageState.error;
     }
 
     notifyListeners();
@@ -85,8 +89,8 @@ class FollowingProvider extends ChangeNotifier {
       notifyListeners();
     }
 
-    ApiStatus response = await _serviceHelper.getHelper(
-      target: "/v1/users/$userId/following?page=1&limit=50",
+    final response = await _serviceHelper.getHelper(
+      target: '/v1/users/$userId/following?page=1&limit=50',
       token: token,
     );
 
@@ -97,6 +101,10 @@ class FollowingProvider extends ChangeNotifier {
           .toList();
 
       _applyFollowingFilter();
+    } else if (!silent) {
+      followingState = response.isNoInternet
+          ? FollowPageState.offline
+          : FollowPageState.error;
     }
     notifyListeners();
   }

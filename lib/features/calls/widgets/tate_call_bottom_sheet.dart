@@ -142,6 +142,7 @@ class _RateCallBottomSheetState extends State<RateCallBottomSheet> {
                         });
                       },
                 style: ElevatedButton.styleFrom(
+                  textStyle: Theme.of(context).textTheme.labelLarge,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -155,13 +156,7 @@ class _RateCallBottomSheetState extends State<RateCallBottomSheet> {
                           color: Colors.white,
                         ),
                       )
-                    : const ButtonLabel(
-                        "Submit Rating",
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    : const ButtonLabel("Submit Rating"),
               ),
             ),
           ),

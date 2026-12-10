@@ -85,10 +85,12 @@ class ProfileEmptyWidget extends StatelessWidget {
 /// 5. حالة حدوث خطأ في الشبكة (Error)
 class ProfileErrorWidget extends StatelessWidget {
   final String error;
+  final bool isOffline;
   final VoidCallback onRetry;
   const ProfileErrorWidget({
     super.key,
     required this.error,
+    this.isOffline = false,
     required this.onRetry,
   });
 
@@ -96,7 +98,11 @@ class ProfileErrorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.shellBackground,
-      body: AppStateView.error(message: error, onRetry: onRetry),
+      body: AppStateView.error(
+        message: error,
+        isOffline: isOffline,
+        onRetry: onRetry,
+      ),
     );
   }
 }

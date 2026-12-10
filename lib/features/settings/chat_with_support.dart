@@ -30,6 +30,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
   bool _isLoading = true;
   bool _hasError = false;
+  bool _isOffline = false;
   String? _supportId;
   String _supportName = 'Support';
   String? _supportAvatar;
@@ -44,6 +45,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _isOffline = false;
     });
 
     try {
@@ -52,6 +54,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         target: '/v1/users/support-contact',
         token: token,
       );
+      if (!mounted) return;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -69,8 +72,10 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       setState(() {
         _isLoading = false;
         _hasError = true;
+        _isOffline = response.isNoInternet;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _hasError = true;
@@ -89,7 +94,9 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     if (_hasError || _supportId == null) {
       return Scaffold(
         backgroundColor: context.shellBackground,
-        body: SafeArea(child: AppStateView.error(onRetry: _load)),
+        body: SafeArea(
+          child: AppStateView.error(isOffline: _isOffline, onRetry: _load),
+        ),
       );
     }
 

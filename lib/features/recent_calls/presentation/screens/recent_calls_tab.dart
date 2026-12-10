@@ -118,17 +118,16 @@ class RecentCallsTabState extends State<RecentCallsTab>
             onPressed: () => setState(() => _selectedIds.clear()),
           ),
           const SizedBox(width: 8),
-          Text(
-            "${_selectedIds.length} Selected",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: context.shellTextPrimary,
+          Expanded(
+            child: Text(
+              'selection_count'.trParams({'count': '${_selectedIds.length}'}),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: context.shellTextPrimary,
+              ),
             ),
           ),
-          const Spacer(),
           Tooltip(
-            message: "Select All",
+            message: 'select_all'.tr,
             child: Checkbox(
               value: _isAllSelected(calls),
               activeColor: MainColors.primary,
@@ -137,7 +136,7 @@ class RecentCallsTabState extends State<RecentCallsTab>
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            tooltip: "Delete",
+            tooltip: 'delete'.tr,
             onPressed: _deleteSelected,
           ),
         ],
@@ -214,8 +213,10 @@ class RecentCallsTabState extends State<RecentCallsTab>
                         ),
                       );
                     case PageState.error:
+                    case PageState.offline:
                       return RecentCallsError(
-                        errorMessage: provider.error ?? "An error occurred",
+                        errorMessage: 'recent_calls_load_error'.tr,
+                        isOffline: provider.pageState == PageState.offline,
                         onRetry: () => provider.retry(),
                       );
                     case PageState.loaded:
@@ -233,11 +234,9 @@ class RecentCallsTabState extends State<RecentCallsTab>
                                   left: 21,
                                 ),
                                 child: Text(
-                                  "Today",
-                                  style: TextStyle(
+                                  'period_today'.tr,
+                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                     color: context.shellTextPrimary,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),

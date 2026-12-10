@@ -47,9 +47,9 @@ class ProfileTabViewModel extends ChangeNotifier {
     getMyProfile();
   }
 
-  void _setErrorState(String message) {
+  void _setErrorState(String message, {bool isOffline = false}) {
     error = message;
-    pageState = PageState.error;
+    pageState = isOffline ? PageState.offline : PageState.error;
     notifyListeners();
   }
 
@@ -73,7 +73,10 @@ class ProfileTabViewModel extends ChangeNotifier {
       pageState = PageState.loaded;
       notifyListeners();
     } else if (response is Failure) {
-      _setErrorState(response.errorResponse.toString());
+      _setErrorState(
+        response.errorResponse.toString(),
+        isOffline: response.isNoInternet,
+      );
     }
   }
 

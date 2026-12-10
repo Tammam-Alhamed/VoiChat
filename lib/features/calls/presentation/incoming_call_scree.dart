@@ -135,11 +135,8 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
                       // Name
                       Text(
                         widget.name,
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
                         ),
                       ),
 
@@ -150,10 +147,8 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
                         widget.callType == 'video'
                             ? 'Incoming video call'
                             : 'Incoming voice call',
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white60,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
                         ),
                       ),
 
@@ -162,9 +157,8 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
                       // Coins per minute
                       Text(
                         '${widget.coinsPerMinute} coins/min',
-                        style: const TextStyle(
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Colors.white70,
-                          fontSize: 14,
                         ),
                       ),
 
@@ -236,10 +230,8 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
           const SizedBox(width: 6),
           Text(
             isVideo ? 'Video Call' : 'Voice Call',
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
               color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ],
@@ -435,10 +427,8 @@ class _CallActionButtonState extends State<_CallActionButton>
         const SizedBox(height: 10),
         ButtonLabel(
           widget.label,
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
             color: Colors.white70,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
           ),
         ),
       ],

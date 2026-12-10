@@ -84,9 +84,10 @@ class _FollowTabState extends State<FollowTab>
     return GetBuilder<FollowingsController>(
       builder: (provider) {
         // 1. Error State
-        if (provider.pageState == PageState.error) {
+        if (provider.pageState.hasError) {
           return AppStateView.error(
             message: provider.error,
+            isOffline: provider.pageState == PageState.offline,
             onRetry: () => provider.getUserFollowings(),
           );
         }

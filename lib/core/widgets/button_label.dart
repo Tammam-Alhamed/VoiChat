@@ -8,12 +8,16 @@ class ButtonLabel extends StatelessWidget {
     this.style,
     this.alignment = Alignment.center,
     this.textDirection,
+    this.scaleWithSystem = false,
   });
 
   final String label;
   final TextStyle? style;
   final AlignmentGeometry alignment;
   final TextDirection? textDirection;
+
+  /// Enables system scaling inside a button with a bounded width and height.
+  final bool scaleWithSystem;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +30,7 @@ class ButtonLabel extends StatelessWidget {
         textDirection: textDirection,
         maxLines: 1,
         softWrap: false,
-        textScaler: TextScaler.noScaling,
+        textScaler: scaleWithSystem ? null : TextScaler.noScaling,
       ),
     );
   }

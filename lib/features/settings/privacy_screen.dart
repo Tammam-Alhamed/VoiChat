@@ -9,6 +9,7 @@ import '../../core/network/service_helper.dart';
 import '../../core/utils/api_status.dart';
 import '../../app/di/injection_container.dart';
 import '../../core/themes/app_dark_colors.dart';
+import '../../core/widgets/app_state_view.dart';
 import '../../core/widgets/settings_app_bar.dart';
 import '../../core/widgets/settings_widgets.dart';
 import 'block/blocked_screen.dart';
@@ -29,6 +30,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   bool totalSpend = false;
 
   bool _isLoading = true;
+  bool _isOffline = false;
   // Prevents a toggle tap while a previous save is still in flight.
   bool _isSaving = false;
 
@@ -39,12 +41,16 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
   }
 
   Future<void> _loadCurrentSettings() async {
+    if (_isLoading && _isOffline) return;
+    setState(() => _isLoading = true);
     try {
       final token = _storeHelper.getAccessToken();
       final response = await _serviceHelper.getHelper(
         target: '/v1/users/me',
         token: token,
       );
+      if (!mounted) return;
+      _isOffline = response.isNoInternet;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -117,63 +123,68 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: SettingsMetrics.pagePadding,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
+      body: _buildSettings(context),
+    );
+  }
 
-            /// Hide Country
-            settingSwitch(
-              title: "hide_country".tr,
-              subtitle: "hide_country_desc".tr,
-              value: hideCountry,
-              onChanged: (v) {
-                setState(() => hideCountry = v);
-                _saveSetting(hideCountryValue: v);
-              },
-            ),
+  Widget _buildSettings(BuildContext context) {
+    if (_isOffline) return AppStateView.offline(onRetry: _loadCurrentSettings);
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SettingsMetrics.pagePadding,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 10),
 
-            /// Last Seen
-            settingSwitch(
-              title: "last_time_seen".tr,
-              subtitle: "last_seen_desc".tr,
-              value: lastSeen,
-              onChanged: (v) {
-                setState(() => lastSeen = v);
-                _saveSetting(hideLastSeenValue: v);
-              },
-            ),
+          /// Hide Country
+          settingSwitch(
+            title: "hide_country".tr,
+            subtitle: "hide_country_desc".tr,
+            value: hideCountry,
+            onChanged: (v) {
+              setState(() => hideCountry = v);
+              _saveSetting(hideCountryValue: v);
+            },
+          ),
 
-            /// Total Spend
-            settingSwitch(
-              title: "total_spend".tr,
-              subtitle: "total_spend_desc".tr,
-              value: totalSpend,
-              onChanged: (v) {
-                setState(() => totalSpend = v);
-                _saveSetting(hideTotalSpendValue: v);
-              },
-            ),
+          /// Last Seen
+          settingSwitch(
+            title: "last_time_seen".tr,
+            subtitle: "last_seen_desc".tr,
+            value: lastSeen,
+            onChanged: (v) {
+              setState(() => lastSeen = v);
+              _saveSetting(hideLastSeenValue: v);
+            },
+          ),
 
-            const SizedBox(height: 25),
+          /// Total Spend
+          settingSwitch(
+            title: "total_spend".tr,
+            subtitle: "total_spend_desc".tr,
+            value: totalSpend,
+            onChanged: (v) {
+              setState(() => totalSpend = v);
+              _saveSetting(hideTotalSpendValue: v);
+            },
+          ),
 
-            /// Other
-            SettingsSectionHeader(title: "other".tr),
-            const SizedBox(height: 6),
+          const SizedBox(height: 25),
 
-            SettingsRow(
-              title: "blocked_users".tr,
-              trailing: const SettingsChevron(),
-              onTap: () {
-                Get.to(const BlockedUsersScreen());
-              },
-            ),
-          ],
-        ),
+          /// Other
+          SettingsSectionHeader(title: "other".tr),
+          const SizedBox(height: 6),
+
+          SettingsRow(
+            title: "blocked_users".tr,
+            trailing: const SettingsChevron(),
+            onTap: () {
+              Get.to(const BlockedUsersScreen());
+            },
+          ),
+        ],
       ),
     );
   }
@@ -195,17 +206,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: SettingsMetrics.rowTitleSize,
-                  ),
-                ),
+                Text(title, style: SettingsMetrics.rowTitleStyle(context)),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: SettingsMetrics.rowSubtitleSize,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: SettingsMetrics.secondaryText,
                   ),
                 ),

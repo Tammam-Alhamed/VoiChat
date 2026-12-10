@@ -100,7 +100,7 @@ class StoreHelper {
     box.write(_inAppSoundKey, enabled);
   }
 
-  bool getVibrationsEnabled() => box.read(_vibrationsKey) ?? false;
+  bool getVibrationsEnabled() => box.read(_vibrationsKey) ?? true;
 
   void setVibrationsEnabled(bool enabled) {
     box.write(_vibrationsKey, enabled);

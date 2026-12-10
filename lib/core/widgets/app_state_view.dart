@@ -3,12 +3,7 @@ import 'package:get/get.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../themes/app_dark_colors.dart';
 
-/// One consistent look for every "nothing to show" or "something went
-/// wrong" screen in the app: a soft circular icon badge, a title, an
-/// optional message, and a single gradient pill button (Retry / Go Back /
-/// whatever fits). Used via the [AppStateView.error] and [AppStateView.empty]
-/// factories so every screen gets the same icon + same button by default,
-/// instead of every screen inventing its own.
+/// Shared empty, error, and offline states for page content.
 class AppStateView extends StatelessWidget {
   final IconData? icon;
   final String title;
@@ -17,6 +12,7 @@ class AppStateView extends StatelessWidget {
   final VoidCallback? onAction;
   final Color? iconColor;
   final bool _contentStyle;
+  final bool _offlineStyle;
 
   const AppStateView({
     super.key,
@@ -27,15 +23,29 @@ class AppStateView extends StatelessWidget {
     this.onAction,
     this.iconColor,
     bool contentStyle = false,
-  }) : _contentStyle = contentStyle;
+  }) : _contentStyle = contentStyle,
+       _offlineStyle = false;
+
+  AppStateView.offline({super.key, required VoidCallback onRetry})
+    : icon = Icons.wifi_off_rounded,
+      title = 'no_internet_connection'.tr,
+      message = 'no_internet_connection_desc'.tr,
+      actionLabel = 'retry'.tr,
+      onAction = onRetry,
+      iconColor = null,
+      _contentStyle = false,
+      _offlineStyle = true;
 
   /// A failed request — same icon and "Retry" button everywhere.
   factory AppStateView.error({
     Key? key,
     String? title,
     String? message,
+    bool isOffline = false,
     required VoidCallback onRetry,
   }) {
+    if (isOffline) return AppStateView.offline(key: key, onRetry: onRetry);
+
     return AppStateView(
       key: key,
       icon: Icons.wifi_off_rounded,
@@ -83,6 +93,9 @@ class AppStateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_offlineStyle) return _buildOffline(context);
+
+    final textTheme = Theme.of(context).textTheme;
     return Center(
       child: Padding(
         padding: EdgeInsets.all(_contentStyle ? 24 : 32),
@@ -104,12 +117,8 @@ class AppStateView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: _contentStyle ? 20 : 17,
-                fontWeight: _contentStyle ? FontWeight.w400 : FontWeight.bold,
-                color: _contentStyle
-                    ? context.shellTextPrimary
-                    : Colors.black87,
+              style: textTheme.titleLarge?.copyWith(
+                color: context.shellTextPrimary,
               ),
             ),
             if (message != null) ...[
@@ -117,11 +126,8 @@ class AppStateView extends StatelessWidget {
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: _contentStyle ? 14 : 13,
-                  color: _contentStyle
-                      ? context.shellTextSecondary
-                      : Colors.grey.shade600,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: context.shellTextSecondary,
                 ),
               ),
             ],
@@ -143,10 +149,9 @@ class AppStateView extends StatelessWidget {
                       child: Center(
                         child: ButtonLabel(
                           actionLabel!,
-                          style: const TextStyle(
+                          scaleWithSystem: true,
+                          style: textTheme.labelLarge?.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
                           ),
                         ),
                       ),
@@ -156,6 +161,69 @@ class AppStateView extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOffline(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final accent = context.themedColor(
+      const Color(0xFF7B13E2),
+      AppDarkColors.accent,
+    );
+
+    return ColoredBox(
+      color: context.shellBackground,
+      child: Center(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 68, color: context.shellTextPrimary),
+              const SizedBox(height: 14),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontSize: 22,
+                  color: context.shellTextPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
+                child: Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: context.shellTextSecondary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: 172,
+                height: 44,
+                child: OutlinedButton(
+                  onPressed: onAction,
+                  style: OutlinedButton.styleFrom(
+                    shape: const StadiumBorder(),
+                    side: BorderSide(color: accent, width: 1.4),
+                    foregroundColor: accent,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    textStyle: textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  child: ButtonLabel(actionLabel!, scaleWithSystem: true),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

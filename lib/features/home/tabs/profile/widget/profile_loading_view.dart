@@ -30,14 +30,15 @@ class ProfileLoadingView extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      'profile_id_label'.trParams({'id': '000000'}),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Text(
+                        'profile_id_label'.trParams({'id': '000000'}),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.shellTextSecondary,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 8),
 
                     const Icon(Icons.share, size: 20),
                     const SizedBox(width: 18),
@@ -174,18 +175,24 @@ class _StatSkeleton extends StatelessWidget {
 /// Shown while [ProfileTabViewModel.pageState] is [PageState.error].
 class ProfileErrorView extends StatelessWidget {
   final String message;
+  final bool isOffline;
   final VoidCallback onRetry;
 
   const ProfileErrorView({
     super.key,
     required this.message,
+    this.isOffline = false,
     required this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: AppStateView.error(message: message, onRetry: onRetry),
+      child: AppStateView.error(
+        message: message,
+        isOffline: isOffline,
+        onRetry: onRetry,
+      ),
     );
   }
 }

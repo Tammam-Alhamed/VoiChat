@@ -4,6 +4,7 @@ import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 void showPaymentGateAlert() {
+  final textTheme = Get.theme.textTheme;
   Get.dialog(
     Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -42,29 +43,18 @@ void showPaymentGateAlert() {
             const SizedBox(height: 24),
 
             // Dialog Title
-            const Text(
-              "تنبيه الأمان والخدمة",
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-                fontFamily: 'Cairo', // Dynamic alignment for Arabic
-              ),
+            Text(
+              'payment_gate_title'.tr,
+              textAlign: TextAlign.center,
+              style: textTheme.titleLarge?.copyWith(color: Colors.black87),
             ),
             const SizedBox(height: 12),
 
             // Your Message
-            const Text(
-              "ستعمل هذه الميزة بعد تفعيل بوابة الدفع التلقائي في حسابك.",
+            Text(
+              'payment_gate_description'.tr,
               textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.black54,
-                height: 1.5,
-                fontFamily: 'Cairo',
-              ),
+              style: textTheme.bodyMedium?.copyWith(color: Colors.black54),
             ),
             const SizedBox(height: 32),
 
@@ -87,14 +77,11 @@ void showPaymentGateAlert() {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: const ButtonLabel(
-                  "حسناً، فهمت",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Cairo',
-                  ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ButtonLabel(
+                  'payment_gate_acknowledge'.tr,
+                  scaleWithSystem: true,
+                  style: textTheme.labelLarge?.copyWith(color: Colors.white),
                 ),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'colors.dart';
 import 'app_dark_colors.dart';
+import 'app_typography.dart';
 
 class DarkThemeService {
   static final darkTheme = ThemeData.dark().copyWith(
@@ -30,14 +31,14 @@ class DarkThemeService {
       foregroundColor: Colors.white,
       textStyle: const TextStyle(color: Colors.white),
     )),
-    textTheme: ThemeData.dark().textTheme.apply(
-        fontFamily: 'Tajawal',
-        bodyColor: const Color.fromARGB(255, 196, 196, 196),
-        displayColor: const Color.fromARGB(255, 196, 196, 196)),
-    primaryTextTheme: ThemeData.dark().textTheme.apply(
-        fontFamily: 'Tajawal',
-        bodyColor: const Color.fromARGB(255, 196, 196, 196),
-        displayColor: const Color.fromARGB(255, 196, 196, 196)),
+    textTheme: AppTypography.apply(
+      ThemeData.dark().textTheme,
+      color: const Color.fromARGB(255, 196, 196, 196),
+    ),
+    primaryTextTheme: AppTypography.apply(
+      ThemeData.dark().primaryTextTheme,
+      color: const Color.fromARGB(255, 196, 196, 196),
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: ZoomPageTransitionsBuilder(),
       TargetPlatform.iOS: ZoomPageTransitionsBuilder(),

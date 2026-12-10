@@ -237,18 +237,19 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                     backgroundImage: AvatarHelper.resolve(widget.hostImage),
                   ),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Stream Ended',
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     widget.hostName,
-                    style: const TextStyle(color: Colors.white70, fontSize: 15),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Colors.white70,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   if (!isFollowingHost)
@@ -269,10 +270,8 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                         ),
                         child: ButtonLabel(
                           profileProvider.followLoader ? '...' : '+ Follow',
-                          style: const TextStyle(
+                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -288,9 +287,11 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: Colors.white30),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Following',
-                        style: TextStyle(color: Colors.white70, fontSize: 15),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Colors.white70,
+                        ),
                       ),
                     ),
                 ],
@@ -302,7 +303,9 @@ class _StreamEndedOverlayState extends State<StreamEndedOverlay> {
                 children: [
                   Text(
                     nextLabel,
-                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.white54,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   Row(

@@ -100,9 +100,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Consumer<NotificationsProvider>(
       builder: (context, provider, child) {
         // 1. Error State
-        if (provider.pageState == PageState.error) {
+        if (provider.pageState.hasError) {
           return AppStateView.error(
             message: provider.error,
+            isOffline: provider.pageState == PageState.offline,
             onRetry: () => provider.fetchNotifications(),
           );
         }

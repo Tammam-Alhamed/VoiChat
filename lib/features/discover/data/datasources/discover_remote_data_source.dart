@@ -11,8 +11,7 @@ import '../../domain/repositories/discover_repository.dart';
 
 /// Server calls behind the Home tab's user lists.
 abstract class DiscoverRemoteDataSource {
-  /// Lists users for one Home sub-tab. Any failure yields an empty list,
-  /// which the tab renders as its empty state.
+  /// Lists users for one Home sub-tab.
   Future<List<ClientUser>> getClients(ClientsQuery query);
 
   /// Number of online users per country code.
@@ -40,12 +39,7 @@ class DiscoverRemoteDataSourceImpl implements DiscoverRemoteDataSource {
       token: 'provide',
     );
 
-    if (response is! Success) {
-      if (response is Failure && kDebugMode) {
-        debugPrint('DiscoverRemoteDataSource error: ${response.errorResponse}');
-      }
-      return [];
-    }
+    if (response is! Success) throw response.toServerException();
 
     try {
       final Map<String, dynamic> body = response.data is String

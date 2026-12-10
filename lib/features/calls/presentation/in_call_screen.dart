@@ -69,7 +69,7 @@ class InCallScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   // Top bar: name + call status
-                  _buildTopBar(provider),
+                  _buildTopBar(context, provider),
 
                   // Bottom controls
                   _buildControls(context, provider),
@@ -84,7 +84,7 @@ class InCallScreen extends StatelessWidget {
 
   // ── Top bar ─────────────────────────────────────────────────────────────────
 
-  Widget _buildTopBar(CallsProvider provider) {
+  Widget _buildTopBar(BuildContext context, CallsProvider provider) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Column(
@@ -97,11 +97,9 @@ class InCallScreen extends StatelessWidget {
           ],
           Text(
             otherPartyName,
-            style: const TextStyle(
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.5,
               shadows: [Shadow(blurRadius: 8, color: Colors.black54)],
             ),
           ),
@@ -122,10 +120,8 @@ class InCallScreen extends StatelessWidget {
                 provider.state == CallState.connected
                     ? provider.elapsedFormatted
                     : 'Connecting...',
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Colors.white70,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
@@ -293,12 +289,14 @@ class _RemoteVideoView extends StatelessWidget {
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.videocam_off_rounded, color: Colors.white38, size: 60),
-              SizedBox(height: 12),
+            children: [
+              const Icon(Icons.videocam_off_rounded, color: Colors.white38, size: 60),
+              const SizedBox(height: 12),
               Text(
                 'Waiting for video...',
-                style: TextStyle(color: Colors.white38, fontSize: 14),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white38,
+                ),
               ),
             ],
           ),
@@ -468,9 +466,11 @@ class _EndCallButtonState extends State<_EndCallButton>
           ),
         ),
         const SizedBox(height: 6),
-        const ButtonLabel(
+        ButtonLabel(
           'End Call',
-          style: TextStyle(color: Colors.white70, fontSize: 12),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: Colors.white70,
+          ),
         ),
       ],
     );

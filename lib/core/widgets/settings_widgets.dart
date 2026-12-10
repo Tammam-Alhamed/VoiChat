@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:shoeebapk/core/widgets/button_label.dart';
+import '../themes/app_dark_colors.dart';
 
 /// Shared building blocks for the settings-style screens (Account, Privacy,
-/// Notifications, Account Center...). One source of truth for row spacing,
-/// icon-to-text gap and font sizes so every page looks identical.
+/// Notifications, Account Center...). Shares row spacing and the gap
+/// between icons and text.
 ///
 /// The matching top bar lives in `settings_app_bar.dart` (SettingsAppBar).
 
@@ -19,23 +19,18 @@ class SettingsMetrics {
   /// Vertical padding inside a settings row (tappable area height).
   static const double rowVerticalPadding = 10;
 
-  /// Primary label size for setting rows.
-  static const double rowTitleSize = 16;
-
-  /// Secondary value/subtitle/description size for setting rows.
-  static const double rowSubtitleSize = 13;
-
-  /// Section header ("Personal Info", "Other"...) size.
-  static const double sectionHeaderSize = 12;
-
-  /// Screen title size in the custom top bars.
-  static const double screenTitleSize = 18;
-
   /// Standard toggle (Switch) size — identical on every page.
   static const double switchScale = 0.85;
 
   /// Grey used for section headers, subtitles and secondary text.
   static const Color secondaryText = Color(0xFF7A7A7A);
+
+  static TextStyle? rowTitleStyle(BuildContext context, {Color? color}) {
+    return Theme.of(context).textTheme.titleMedium?.copyWith(
+      color: color ?? context.shellTextPrimary,
+      fontWeight: FontWeight.w400,
+    );
+  }
 }
 
 /// The app's settings toggle with one fixed size everywhere
@@ -85,11 +80,9 @@ class SettingsSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8, bottom: 4),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: SettingsMetrics.sectionHeaderSize,
-          fontWeight: FontWeight.w500,
-          color: SettingsMetrics.secondaryText,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: context.shellTextSecondary),
       ),
     );
   }
@@ -120,10 +113,9 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaultTitleStyle = TextStyle(
-      fontSize: SettingsMetrics.rowTitleSize,
-      color: titleColor ?? Theme.of(context).textTheme.bodyLarge?.color,
-    );
+    final textTheme = Theme.of(context).textTheme;
+    final effectiveTitleStyle =
+        titleStyle ?? SettingsMetrics.rowTitleStyle(context, color: titleColor);
 
     return InkWell(
       onTap: onTap,
@@ -143,18 +135,13 @@ class SettingsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ButtonLabel(
-                    title,
-                    alignment: AlignmentDirectional.centerStart,
-                    style: titleStyle ?? defaultTitleStyle,
-                  ),
+                  Text(title, style: effectiveTitleStyle),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitle!,
-                      style: const TextStyle(
-                        fontSize: SettingsMetrics.rowSubtitleSize,
-                        color: SettingsMetrics.secondaryText,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: context.shellTextSecondary,
                       ),
                     ),
                   ],

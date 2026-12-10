@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:shoeebapk/core/widgets/button_label.dart';
+import 'package:get/get.dart';
 
-import '../../../show_next_dialog.dart';
 import '../../../core/assets_manager.dart';
+import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/themes/app_dark_colors.dart';
+import '../../../core/themes/gradient_helper.dart';
+import '../../../core/widgets/button_label.dart';
+import '../../../show_next_dialog.dart';
+import '../../session/presentation/controllers/session_controller.dart';
 
 class RechargeCenterScreen extends StatefulWidget {
   const RechargeCenterScreen({super.key});
@@ -13,397 +17,342 @@ class RechargeCenterScreen extends StatefulWidget {
 }
 
 class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
-  // للتحكم في الباقة المحددة
-  int _selectedPackageIndex = 0;
-
-  // قائمة ببيانات باقات الشحن (يمكن استبدالها بـ API)
-  final List<Map<String, dynamic>> _coinPackages = [
-    {"base": "150", "bonus": "+50", "price": "\$1.04", "tag": null},
-    {"base": "500", "bonus": "+100", "price": "\$5.99", "tag": "Hot"},
-    {"base": "1000", "bonus": "+250", "price": "\$9.99", "tag": null},
-    {"base": "3000", "bonus": "+800", "price": "\$25.50", "tag": "Popular"},
-    {"base": "5000", "bonus": "+1500", "price": "\$45.00", "tag": null},
-    {"base": "10000", "bonus": "+3500", "price": "\$85.99", "tag": null},
+  // Display catalog until the recharge catalog is provided by the service.
+  static const _coinPackages = [
+    (coins: 150, price: 1.04),
+    (coins: 500, price: 2.99),
+    (coins: 1300, price: 8.99),
+    (coins: 2800, price: 19.99),
+    (coins: 5500, price: 34.99),
+    (coins: 12000, price: 59.99),
+    (coins: 25000, price: 129.99),
+    (coins: 50000, price: 249.99),
+    (coins: 100000, price: 499.99),
   ];
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-  }
+  int _selectedPackageIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: context.shellBackground,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. الشريط العلوي (App Bar) ومعلومات الرصيد الحالي
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: 16,
-                top: 4,
-                bottom: 4,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 44,
-                        child: IconButton(
-                          onPressed: () => Navigator.maybePop(context),
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: context.shellTextPrimary,
-                            size: 22,
-                          ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(context),
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(14, 46, 14, 0),
+                        sliver: SliverGrid.builder(
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 6,
+                                mainAxisSpacing: 16,
+                                childAspectRatio: .885,
+                              ),
+                          itemCount: _coinPackages.length,
+                          itemBuilder: (context, index) {
+                            final package = _coinPackages[index];
+                            return _CoinPackageCard(
+                              amount: WalletHelper.formatAmount(package.coins),
+                              price: WalletHelper.formatUsd(package.price),
+                              selected: _selectedPackageIndex == index,
+                              onTap: () {
+                                setState(() => _selectedPackageIndex = index);
+                              },
+                            );
+                          },
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Recharge Center',
-                        style: TextStyle(
-                          color: context.shellTextPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(14, 20, 14, 0),
+                        sliver: SliverToBoxAdapter(
+                          // child: _buildPaymentMethods(context),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(12, 24, 12, 24),
+                        sliver: SliverToBoxAdapter(
+                          child: DecoratedBox(
+                            decoration: const ShapeDecoration(
+                              shape: StadiumBorder(),
+                              gradient: GradientHelper.rechargeButton,
+                            ),
+                            child: SizedBox(
+                              height: 46,
+                              child: TextButton(
+                                onPressed: showPaymentGateAlert,
+                                style: TextButton.styleFrom(
+                                  shape: const StadiumBorder(),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  foregroundColor: Colors.white,
+                                  textStyle: textTheme.labelLarge,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                child: ButtonLabel(
+                                  'recharge_action'.tr,
+                                  scaleWithSystem: true,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
-
-                  // رصيد العملات الحالي
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.themedColor(
-                        const Color(0xFFF2F2F2),
-                        AppDarkColors.card,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          AssetsManager.coin,
-                          width: 28,
-                          height: 28,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '3812', // الرصيد
-                          style: TextStyle(
-                            color: context.shellTextPrimary,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
 
-            // 2. المحتوى القابل للتمرير
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // عنوان قسم الباقات
-                    Text(
-                      "Select Package",
-                      style: TextStyle(
-                        color: context.shellTextPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
+  // Widget _buildPaymentMethods(BuildContext context) {
+  //   final price = WalletHelper.formatUsd(
+  //     _coinPackages[_selectedPackageIndex].price,
+  //   );
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Text(
+  //         'recharge_choose_payment'.tr,
+  //         style: Theme.of(context).textTheme.titleLarge,
+  //       ),
+  //       const SizedBox(height: 16),
+  //       _buildPaymentMethodOption(
+  //         context,
+  //         title: 'Google Play',
+  //         iconAsset: 'assets/icons/google-play.png',
+  //         price: price,
+  //       ),
+  //       const SizedBox(height: 12),
+  //       _buildPaymentMethodOption(
+  //         context,
+  //         title: 'recharge_card_payment'.tr,
+  //         iconAsset: 'assets/icons/atm-card.png',
+  //         price: price,
+  //       ),
+  //     ],
+  //   );
+  // }
 
-                    // شبكة عرض باقات العملات
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics:
-                          const NeverScrollableScrollPhysics(), // لمنع التعارض مع السكرول الأساسي
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3, // 3 باقات في كل صف
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 16,
-                            childAspectRatio: 0.65, // طول الباقة مقارنة بعرضها
-                          ),
-                      itemCount: _coinPackages.length,
-                      itemBuilder: (context, index) {
-                        final pkg = _coinPackages[index];
-                        return _buildCoinPackage(
-                          index: index,
-                          baseCoins: pkg['base'],
-                          bonusCoins: pkg['bonus'],
-                          price: pkg['price'],
-                          tag: pkg['tag'],
-                        );
-                      },
-                    ),
+  // Widget _buildPaymentMethodOption(
+  //   BuildContext context, {
+  //   required String title,
+  //   required String iconAsset,
+  //   required String price,
+  // }) {
+  //   final textTheme = Theme.of(context).textTheme;
+  //   return Material(
+  //     color: context.shellCard,
+  //     clipBehavior: Clip.antiAlias,
+  //     shape: RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.circular(12),
+  //       side: BorderSide(
+  //         color: context.themedColor(
+  //           const Color(0xFFDEDEDE),
+  //           AppDarkColors.border,
+  //         ),
+  //       ),
+  //     ),
+  //     child: InkWell(
+  //       onTap: showPaymentGateAlert,
+  //       child: Padding(
+  //         padding: const EdgeInsets.all(16),
+  //         child: Row(
+  //           children: [
+  //             Image.asset(iconAsset, width: 32, height: 32),
+  //             const SizedBox(width: 16),
+  //             Expanded(
+  //               child: ButtonLabel(
+  //                 title,
+  //                 alignment: AlignmentDirectional.centerStart,
+  //                 style: textTheme.titleMedium,
+  //               ),
+  //             ),
+  //             const SizedBox(width: 8),
+  //             ButtonLabel(price, style: textTheme.titleLarge),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
-                    const SizedBox(height: 40),
-
-                    // عنوان طرق الدفع
-                    Text(
-                      "Choose Payment method",
-                      style: TextStyle(
-                        color: context.shellTextPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // خيارات الدفع (Google Play & Card)
-                    InkWell(
-                      onTap: () {
-                        showPaymentGateAlert();
-                      },
-                      child: _buildPaymentMethodOption(
-                        title: "Google Play",
-                        iconUrl: "assets/icons/google-play.png",
-                        price:
-                            _coinPackages[_selectedPackageIndex]['price'], // السعر يتحدث حسب الباقة المختارة
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // خيار البطاقة مع إظهار الخصم
-                    InkWell(
-                      onTap: () {
-                        showPaymentGateAlert();
-                      },
-                      child: _buildPaymentMethodOption(
-                        title: "Card Payment",
-                        iconUrl:
-                            "assets/icons/atm-card.png", // استخدمت أيقونة فلاتر كبديل
-                        price: "\$5.39", // سعر بعد الخصم (مثال)
-                        oldPrice:
-                            _coinPackages[_selectedPackageIndex]['price'], // سعر مشطوب
-                      ),
-                    ),
-
-                    const SizedBox(height: 40), // مسافة في النهاية
-                  ],
+  Widget _buildHeader(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final foregroundColor = context.shellTextPrimary;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 14, end: 13),
+      child: SizedBox(
+        height: 54,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 44,
+              child: IconButton(
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.maybePop(context),
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  color: foregroundColor,
+                  size: 20,
                 ),
               ),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: ButtonLabel(
+                'recharge_center'.tr,
+                alignment: AlignmentDirectional.centerStart,
+                scaleWithSystem: true,
+                style: textTheme.titleLarge?.copyWith(
+                  color: foregroundColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            GetBuilder<SessionController>(
+              builder: (controller) {
+                final balance = WalletHelper.formatAmount(
+                  controller.session?.user?.walletBalance,
+                );
+                return Container(
+                  height: 30,
+                  constraints: const BoxConstraints(maxWidth: 125),
+                  padding: const EdgeInsets.symmetric(horizontal: 11),
+                  decoration: ShapeDecoration(
+                    color: context.themedColor(
+                      const Color(0xFFEEEEEE),
+                      AppDarkColors.card,
+                    ),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(AssetsManager.coin, width: 18, height: 18),
+                      const SizedBox(width: 2),
+                      Flexible(
+                        child: ButtonLabel(
+                          balance,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: foregroundColor,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  // ==========================================
-  // ودجت بناء باقات العملات (تتفاعل وتتلون عند النقر)
-  // ==========================================
-  Widget _buildCoinPackage({
-    required int index,
-    required String baseCoins,
-    required String bonusCoins,
-    required String price,
-    String? tag,
-  }) {
-    bool isSelected = _selectedPackageIndex == index;
+class _CoinPackageCard extends StatelessWidget {
+  const _CoinPackageCard({
+    required this.amount,
+    required this.price,
+    required this.selected,
+    required this.onTap,
+  });
 
-    return GestureDetector(
-      onTap: () {
-        showPaymentGateAlert();
-        setState(() {
-          _selectedPackageIndex = index;
-        });
-      },
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          // إطار الباقة الأساسي
-          Container(
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? const Color(0xFF7B13E2).withOpacity(0.05)
-                  : Colors.white,
-              border: Border.all(
-                color: isSelected
-                    ? const Color(0xFF7B13E2)
-                    : const Color(0xFFE0E0E0),
-                width: isSelected ? 2 : 1,
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
+  final String amount;
+  final String price;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final foregroundColor = context.shellTextPrimary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: context.shellCard,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            width: selected ? 1.5 : 1,
+            color: selected
+                ? context.themedColor(
+                    const Color(0xFF8400DA),
+                    AppDarkColors.accent,
+                  )
+                : context.themedColor(
+                    const Color(0xFFDEDEDE),
+                    AppDarkColors.border,
+                  ),
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 8),
+                const Spacer(flex: 12),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
+                  flex: 50,
+                  child: Center(
                     child: Image.asset(
                       AssetsManager.coin,
-                      width: 56,
+                      width: 50,
+                      height: 50,
                       fit: BoxFit.contain,
                     ),
                   ),
                 ),
-                ButtonLabel(
-                  baseCoins,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                // البونص الإضافي
-                ButtonLabel(
-                  bonusCoins,
-                  style: const TextStyle(
-                    color: Colors.orange,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // زر السعر في الأسفل
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF7B13E2)
-                        : const Color(0xFFF5F5F5),
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(10),
-                      bottomRight: Radius.circular(10),
+                Expanded(
+                  flex: 24,
+                  child: ButtonLabel(
+                    amount,
+                    scaleWithSystem: true,
+                    style: textTheme.headlineSmall?.copyWith(
+                      color: foregroundColor,
+                      fontSize: 22,
+                      height: 1,
                     ),
                   ),
-                  alignment: Alignment.center,
+                ),
+                const Spacer(flex: 10),
+                Expanded(
+                  flex: 24,
                   child: ButtonLabel(
                     price,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.black,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    scaleWithSystem: true,
+                    style: textTheme.titleLarge?.copyWith(
+                      color: foregroundColor,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ),
+                const Spacer(flex: 20),
               ],
             ),
           ),
-
-          // شريط التمييز العلوي (Hot / Popular)
-          if (tag != null)
-            Positioned(
-              top: -10,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: tag == "Hot"
-                      ? Colors.redAccent
-                      : const Color(0xFF7B13E2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ButtonLabel(
-                  tag,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  // ==========================================
-  // ودجت بناء طرق الدفع
-  // ==========================================
-  Widget _buildPaymentMethodOption({
-    required String title,
-    String? iconUrl,
-    IconData? icon,
-    required String price,
-    String? oldPrice,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE0E0E0)),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          // أيقونة طريقة الدفع
-          if (iconUrl != null)
-            Image.asset(iconUrl, fit: BoxFit.cover, width: 32, height: 32)
-          else if (icon != null)
-            Icon(icon, size: 32, color: Colors.blueGrey),
-
-          const SizedBox(width: 16),
-
-          // اسم طريقة الدفع
-          Expanded(
-            child: ButtonLabel(
-              title,
-              alignment: AlignmentDirectional.centerStart,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 18,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // السعر المعروض
-          if (oldPrice != null) ...[
-            ButtonLabel(
-              oldPrice,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-                decoration: TextDecoration.lineThrough, // خط شطب للسعر القديم
-                decorationColor: Color.fromARGB(255, 65, 65, 65),
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
-
-          ButtonLabel(
-            price,
-            style: const TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

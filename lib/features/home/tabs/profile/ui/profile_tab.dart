@@ -235,8 +235,10 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
               return const ProfileLoadingView();
 
             case PageState.error:
+            case PageState.offline:
               return ProfileErrorView(
                 message: provider.error ?? 'profile_load_failed'.tr,
+                isOffline: provider.pageState == PageState.offline,
                 onRetry: provider.retry,
               );
 

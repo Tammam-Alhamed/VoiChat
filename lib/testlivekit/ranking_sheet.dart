@@ -11,6 +11,7 @@ import '../app/di/injection_container.dart';
 import '../core/network/service_helper.dart';
 import '../core/helpers/store_helper.dart';
 import '../core/utils/api_status.dart';
+import '../core/widgets/app_state_view.dart';
 
 /// Opens the shared Ranking bottom sheet. [liveId] scopes the "Daily
 /// Ranking" (supporters of the current host) tab; "Top Creators" is
@@ -125,14 +126,9 @@ class _RankingSheetState extends State<RankingSheet>
                   labelColor: Colors.black,
                   unselectedLabelColor: const Color(0xFF7A7A7A),
                   dividerColor: Colors.transparent,
-                  labelStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  labelStyle: Theme.of(context).textTheme.labelLarge,
+                  unselectedLabelStyle: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w500),
                   indicatorColor: Colors.black,
                   indicatorSize: TabBarIndicatorSize.label,
                   tabs: const [
@@ -181,6 +177,7 @@ class _DailyRankingTabState extends State<_DailyRankingTab> {
 
   bool _isLoading = true;
   String? _error;
+  bool _isOffline = false;
   List<RankingEntry> _entries = [];
 
   @override
@@ -193,6 +190,7 @@ class _DailyRankingTabState extends State<_DailyRankingTab> {
     setState(() {
       _isLoading = true;
       _error = null;
+      _isOffline = false;
     });
 
     try {
@@ -201,6 +199,7 @@ class _DailyRankingTabState extends State<_DailyRankingTab> {
         target: '/v1/live/${widget.liveId}/ranking/daily',
         token: token,
       );
+      if (!mounted) return;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -215,9 +214,11 @@ class _DailyRankingTabState extends State<_DailyRankingTab> {
         setState(() {
           _isLoading = false;
           _error = 'Failed to load ranking';
+          _isOffline = response.isNoInternet;
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _error = 'Failed to load ranking';
@@ -230,6 +231,7 @@ class _DailyRankingTabState extends State<_DailyRankingTab> {
     return RankingListView(
       isLoading: _isLoading,
       error: _error,
+      isOffline: _isOffline,
       entries: _entries,
       emptyText: 'No supporters yet in the last 24 hours',
       onRetry: _load,
@@ -255,6 +257,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
   String _period = 'daily';
   bool _isLoading = true;
   String? _error;
+  bool _isOffline = false;
   List<RankingEntry> _entries = [];
   RankingEntry? _myRank;
 
@@ -265,17 +268,20 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
   }
 
   Future<void> _load() async {
+    final period = _period;
     setState(() {
       _isLoading = true;
       _error = null;
+      _isOffline = false;
     });
 
     try {
       final token = _storeHelper.getAccessToken();
       final response = await _serviceHelper.getHelper(
-        target: '/v1/live/ranking/top-creators?period=$_period',
+        target: '/v1/live/ranking/top-creators?period=$period',
         token: token,
       );
+      if (!mounted || period != _period) return;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -295,9 +301,11 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
         setState(() {
           _isLoading = false;
           _error = 'Failed to load ranking';
+          _isOffline = response.isNoInternet;
         });
       }
     } catch (e) {
+      if (!mounted || period != _period) return;
       setState(() {
         _isLoading = false;
         _error = 'Failed to load ranking';
@@ -325,10 +333,8 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
         ),
         child: ButtonLabel(
           label,
-          style: TextStyle(
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: active ? Colors.white : const Color(0xFF7A7A7A),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -352,6 +358,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
           child: RankingListView(
             isLoading: _isLoading,
             error: _error,
+            isOffline: _isOffline,
             entries: _entries,
             emptyText: 'No creators ranked yet',
             onRetry: _load,
@@ -384,7 +391,9 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
             width: 28,
             child: Text(
               '#${entry.rank}',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(color: Colors.black),
             ),
           ),
           const SizedBox(width: 10),
@@ -397,14 +406,15 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
                 Text(
                   entry.name,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: Colors.black),
                 ),
-                const Text(
+                Text(
                   'Your personal rank',
-                  style: TextStyle(color: Color(0xFF7A7A7A), fontSize: 12),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: const Color(0xFF7A7A7A),
+                  ),
                 ),
               ],
             ),
@@ -415,10 +425,9 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
               const SizedBox(width: 6),
               Text(
                 WalletHelper.format(entry.coins),
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: Colors.black),
               ),
             ],
           ),
@@ -434,6 +443,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
 // ==========================================
 class RankingListView extends StatelessWidget {
   final bool isLoading;
+  final bool isOffline;
   final String? error;
   final List<RankingEntry> entries;
   final String emptyText;
@@ -443,6 +453,7 @@ class RankingListView extends StatelessWidget {
   const RankingListView({
     super.key,
     required this.isLoading,
+    this.isOffline = false,
     required this.error,
     required this.entries,
     required this.emptyText,
@@ -455,6 +466,7 @@ class RankingListView extends StatelessWidget {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (isOffline) return AppStateView.offline(onRetry: onRetry);
     if (error != null) {
       return Center(
         child: Column(
@@ -601,11 +613,9 @@ class _PodiumSpot extends StatelessWidget {
             const SizedBox(width: 3),
             Text(
               WalletHelper.format(entry.coins),
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: Colors.black),
             ),
           ],
         ),
@@ -627,7 +637,9 @@ class _RankingRow extends StatelessWidget {
           width: 24,
           child: Text(
             '${entry.rank}',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(color: Colors.black),
           ),
         ),
         const SizedBox(width: 8),
@@ -643,11 +655,9 @@ class _RankingRow extends StatelessWidget {
                     child: Text(
                       entry.name,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: Colors.black),
                     ),
                   ),
                   if (entry.isVerified) ...[
@@ -692,11 +702,9 @@ class _RankingRow extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               WalletHelper.format(entry.coins),
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(color: Colors.black),
             ),
           ],
         ),

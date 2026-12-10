@@ -8,6 +8,7 @@ import '../../../core/helpers/avatar_helper.dart';
 import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/widgets/app_search_field.dart';
 import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/button_label.dart';
 import 'creator_model.dart';
 import 'manage_creators_provider.dart';
 
@@ -94,9 +95,10 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
             Expanded(
               child: Consumer<ManageCreatorsProvider>(
                 builder: (context, provider, child) {
-                  if (provider.pageState == PageState.error) {
+                  if (provider.pageState.hasError) {
                     return AppStateView.error(
                       message: provider.error,
+                      isOffline: provider.pageState == PageState.offline,
                       onRetry: () => provider.fetchCreators(),
                     );
                   }
@@ -299,7 +301,7 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
                   icon: Icons.account_balance_wallet_rounded,
                   iconColor: const Color(0xFF4CAF50),
                   label: "Net Amount",
-                  value: "${WalletHelper.format(creator.netAmount)} \$",
+                  value: WalletHelper.formatUsd(creator.netAmount),
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -316,12 +318,16 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text(
-                      "${WalletHelper.format(creator.agentEarnings)} \$",
-                      style: const TextStyle(
-                        color: Color(0xFF7247EF),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: ButtonLabel(
+                        WalletHelper.formatUsd(creator.agentEarnings),
+                        alignment: AlignmentDirectional.centerEnd,
+                        style: const TextStyle(
+                          color: Color(0xFF7247EF),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
@@ -353,9 +359,9 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
           ),
         ),
         Expanded(
-          child: Text(
+          child: ButtonLabel(
             value,
-            textAlign: TextAlign.end,
+            alignment: AlignmentDirectional.centerEnd,
             style: const TextStyle(
               color: Colors.black87,
               fontSize: 9,

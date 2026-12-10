@@ -20,13 +20,6 @@ String formatPayoutDiamonds(int amount) => NumberFormat.decimalPattern(
 String payoutInsufficientDiamondsMessage() => 'payout_insufficient_diamonds'
     .trParams({'minimum': formatPayoutDiamonds(payoutMinimumDiamonds)});
 
-String payoutMoney(double amount, {int decimalDigits = 2}) =>
-    NumberFormat.currency(
-      locale: Get.locale?.languageCode ?? 'en',
-      symbol: r'$',
-      decimalDigits: decimalDigits,
-    ).format(amount);
-
 typedef PayoutDetail = ({Widget icon, String label, String value});
 
 Future<T?> showPayoutForm<T>(
@@ -129,7 +122,7 @@ class PayoutField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
         child,
@@ -177,19 +170,14 @@ class PayoutDetails extends StatelessWidget {
                 );
                 final label = Text(
                   rows[i].label,
-                  style: TextStyle(
-                    fontSize: confirmation ? 14 : 13,
-                    height: confirmation ? null : 1.25,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: secondary,
                   ),
                 );
                 final value = Text(
                   rows[i].value,
                   textAlign: TextAlign.end,
-                  style: TextStyle(
-                    fontSize: confirmation ? 14 : 13.5,
-                    height: confirmation ? null : 1.25,
-                    fontWeight: FontWeight.w700,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: context.shellTextPrimary,
                   ),
                 );
@@ -254,6 +242,7 @@ class PayoutButton extends StatelessWidget {
           tapTargetSize: solid ? MaterialTapTargetSize.shrinkWrap : null,
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white60,
+          textStyle: Theme.of(context).textTheme.labelLarge,
           splashFactory: NoSplash.splashFactory,
           overlayColor: Colors.transparent,
           padding: EdgeInsets.symmetric(
@@ -270,17 +259,7 @@ class PayoutButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : ButtonLabel(
-                label,
-                style: TextStyle(
-                  fontSize: solid ? 18 : 20,
-                  fontFamily: solid && Get.locale?.languageCode != 'ar'
-                      ? 'Roboto'
-                      : null,
-                  height: solid ? 1.2 : null,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            : ButtonLabel(label),
       ),
     ),
   );
@@ -300,7 +279,6 @@ Future<bool> confirmPayout(
             const Color(0xFF50515E),
             AppDarkColors.textSecondary,
           );
-          final fontFamily = Get.locale?.languageCode == 'ar' ? null : 'Roboto';
           return Dialog(
             alignment: Alignment.bottomCenter,
             insetPadding: const EdgeInsets.fromLTRB(12, 24, 12, 20),
@@ -311,7 +289,7 @@ Future<bool> confirmPayout(
             ),
             clipBehavior: Clip.antiAlias,
             child: DefaultTextStyle.merge(
-              style: TextStyle(fontFamily: fontFamily),
+              style: Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
               child: Stack(
                 children: [
                   SingleChildScrollView(
@@ -340,11 +318,8 @@ Future<bool> confirmPayout(
                                   : 'payout_confirm_request')
                               .tr,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 21,
-                            height: 1.2,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             color: context.shellTextPrimary,
-                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -356,9 +331,7 @@ Future<bool> confirmPayout(
                                     : 'payout_confirm_message')
                                 .tr,
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 15,
-                              height: 1.3,
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: secondary,
                             ),
                           ),
@@ -382,11 +355,7 @@ Future<bool> confirmPayout(
                                     ),
                                     side: BorderSide(color: secondary, width: .8),
                                     shape: const StadiumBorder(),
-                                    textStyle: TextStyle(
-                                      fontFamily: fontFamily,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    textStyle: Theme.of(context).textTheme.labelLarge,
                                   ),
                                   onPressed: () => Navigator.pop(context, false),
                                   child: ButtonLabel('cancel'.tr),
@@ -414,11 +383,7 @@ Future<bool> confirmPayout(
                                       shape: const StadiumBorder(),
                                       splashFactory: NoSplash.splashFactory,
                                       overlayColor: Colors.transparent,
-                                      textStyle: TextStyle(
-                                        fontFamily: fontFamily,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      textStyle: Theme.of(context).textTheme.labelLarge,
                                     ),
                                     onPressed: () => Navigator.pop(context, true),
                                     child: ButtonLabel('payout_confirm'.tr),

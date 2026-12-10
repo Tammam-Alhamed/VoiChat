@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_typography.dart';
 import 'colors.dart';
 import '../helpers/hex_helpers.dart';
 
@@ -50,15 +51,13 @@ class LightThemeService {
         textStyle: const TextStyle(color: Colors.black),
       ),
     ),
-    textTheme: ThemeData.dark().textTheme.apply(
-      fontFamily: 'Tajawal',
-      bodyColor: Colors.black87,
-      displayColor: Colors.black87,
+    textTheme: AppTypography.apply(
+      ThemeData.light().textTheme,
+      color: Colors.black87,
     ),
-    primaryTextTheme: ThemeData.dark().textTheme.apply(
-      fontFamily: 'Tajawal',
-      bodyColor: Colors.black54,
-      displayColor: Colors.black54,
+    primaryTextTheme: AppTypography.apply(
+      ThemeData.light().primaryTextTheme,
+      color: Colors.black54,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {

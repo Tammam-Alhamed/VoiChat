@@ -259,7 +259,9 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
   InputDecoration _decoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF7A7A7A), fontSize: 16),
+      hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+        color: Color(0xFF7A7A7A),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
@@ -362,11 +364,7 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
             ),
             Text(
               isPhone ? "update_phone_number".tr : 'Add email',
-              style: const TextStyle(
-                fontSize: 20,
-                fontFamily: 'Open Sans',
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 10),
             Text(
@@ -377,9 +375,7 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
                   : (isPhone
                         ? "We'll send a code on WhatsApp to confirm your new number."
                         : "We'll send a code to confirm this email. Once added, it can't be changed."),
-              style: const TextStyle(
-                fontSize: 14,
-                fontFamily: 'Open Sans',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Color(0xFF7A7A7A),
               ),
             ),
@@ -536,10 +532,7 @@ class _ContactVerifySheetState extends State<ContactVerifySheet> {
                     )
                   : ButtonLabel(
                       label,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Open Sans',
-                        fontWeight: FontWeight.w600,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Colors.white,
                       ),
                     ),

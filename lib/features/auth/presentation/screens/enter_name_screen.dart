@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
+import 'package:shoeebapk/core/utils/display_name_policy.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'birthday_select_screen.dart';
@@ -17,18 +18,20 @@ class YourNameScreen extends StatefulWidget {
 
 class _YourNameScreenState extends State<YourNameScreen> {
   final TextEditingController _nameController = TextEditingController();
-  bool _isButtonEnabled = false;
 
   @override
-  void initState() {
-    super.initState();
-    _nameController.addListener(() {
-      setState(() => _isButtonEnabled = _nameController.text.trim().isNotEmpty);
-    });
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final name = _nameController.text.trim();
+    final nameBlocked = DisplayNamePolicy.isBlocked(name);
+    final canContinue = name.isNotEmpty && !nameBlocked;
+    const warningColor = Colors.redAccent;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Container(
@@ -76,11 +79,16 @@ class _YourNameScreenState extends State<YourNameScreen> {
                     height: 60.h,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30.r),
-                      border: Border.all(color: const Color(0xFF31266A)),
+                      border: Border.all(
+                        color: nameBlocked
+                            ? warningColor
+                            : const Color(0xFF31266A),
+                      ),
                       color: Colors.white.withOpacity(0.05),
                     ),
                     child: TextField(
                       controller: _nameController,
+                      onChanged: (_) => setState(() {}),
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'name'.tr,
@@ -89,6 +97,12 @@ class _YourNameScreenState extends State<YourNameScreen> {
                           fontSize: 16.sp,
                         ),
                         border: InputBorder.none,
+                        suffixIcon: nameBlocked
+                            ? const Icon(
+                                Icons.warning_amber_rounded,
+                                color: warningColor,
+                              )
+                            : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 20.w,
                           vertical: 15.h,
@@ -96,14 +110,30 @@ class _YourNameScreenState extends State<YourNameScreen> {
                       ),
                     ),
                   ),
+                  if (nameBlocked)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: 8.h,
+                        left: 16.w,
+                        right: 16.w,
+                      ),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          'profile_name_not_allowed'.tr,
+                          style: TextStyle(
+                            color: warningColor,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ),
+                    ),
                   SizedBox(height: 123.h),
                   Padding(
                     padding: EdgeInsets.only(bottom: 40.h),
                     child: GestureDetector(
-                      onTap: _isButtonEnabled
+                      onTap: canContinue
                           ? () {
-                              // Store name in AuthController for later use
-                              final name = _nameController.text.trim();
                               Get.find<AuthController>().setPendingName(name);
                               Get.to(() => const BirthdayScreen());
                             }
@@ -113,7 +143,7 @@ class _YourNameScreenState extends State<YourNameScreen> {
                         height: 55.h,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30.r),
-                          gradient: _isButtonEnabled
+                          gradient: canContinue
                               ? GradientHelper.primaryButton
                               : GradientHelper.primaryButton.scale(0.4),
                         ),

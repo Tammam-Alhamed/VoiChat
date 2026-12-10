@@ -10,6 +10,7 @@ import '../../core/widgets/premium_grid_card.dart';
 import '../../core/assets_manager.dart';
 import '../../core/themes/app_dark_colors.dart';
 import '../../core/widgets/app_search_field.dart';
+import '../../core/widgets/app_state_view.dart';
 import '../../core/domain/entities/client_user.dart';
 import '../../core/data/models/client_user_model.dart';
 
@@ -25,6 +26,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
   bool _showClearIcon = false;
   bool _isLoading = false;
   bool _hasSearched = false;
+  bool _isOffline = false;
   ClientUser? _searchResult;
 
   @override
@@ -50,6 +52,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
     setState(() {
       _isLoading = true;
       _hasSearched = true;
+      _isOffline = false;
       _searchResult = null;
     });
 
@@ -64,6 +67,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
         target: endpoint,
         token: token,
       );
+      if (!mounted) return;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -82,8 +86,10 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
       setState(() {
         _isLoading = false;
         _searchResult = null;
+        _isOffline = response.isNoInternet;
       });
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _searchResult = null;
@@ -121,6 +127,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
                       _searchController.clear();
                       setState(() {
                         _hasSearched = false;
+                        _isOffline = false;
                         _searchResult = null;
                       });
                     },
@@ -158,6 +165,12 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
             ),
           ],
         ),
+      );
+    }
+
+    if (_isOffline) {
+      return AppStateView.offline(
+        onRetry: () => _performSearch(_searchController.text),
       );
     }
 

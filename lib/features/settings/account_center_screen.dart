@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:get/get.dart';
 import 'package:get/route_manager.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
@@ -84,6 +83,9 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
 
   @override
   Widget build(BuildContext context) {
+    final footerStyle = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: context.shellTextSecondary);
     // Store all settings items in a list so we can map over them dynamically
     final List<Widget> settingsItems = [
       // Profile
@@ -224,45 +226,18 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
       Center(
         child: Text.rich(
           textAlign: TextAlign.center,
+          style: footerStyle,
           TextSpan(
             children: [
-              TextSpan(
-                text: 'app_footer_version'.tr,
-                style: const TextStyle(
-                  color: Color(0xFF7A7A7A),
-                  fontSize: 12,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
+              TextSpan(text: 'app_footer_version'.tr),
               TextSpan(
                 text: 'privacy_policy'.tr,
-                style: const TextStyle(
-                  color: Color(0xFF7A7A7A),
-                  fontSize: 12,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w400,
-                  decoration: TextDecoration.underline,
-                ),
+                style: const TextStyle(decoration: TextDecoration.underline),
               ),
-              const TextSpan(
-                text: '  ·  ',
-                style: TextStyle(
-                  color: Color(0xFF7A7A7A),
-                  fontSize: 12,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
+              const TextSpan(text: '  ·  '),
               TextSpan(
                 text: 'terms_and_conditions'.tr,
-                style: const TextStyle(
-                  color: Color(0xFF7A7A7A),
-                  fontSize: 12,
-                  fontFamily: 'Open Sans',
-                  fontWeight: FontWeight.w400,
-                  decoration: TextDecoration.underline,
-                ),
+                style: const TextStyle(decoration: TextDecoration.underline),
               ),
             ],
           ),
@@ -312,11 +287,8 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
       padding: const EdgeInsets.only(top: 24, bottom: 12),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
-          color: Color(0xFF7A7A7A),
-          fontSize: 12,
-          fontFamily: 'SF Pro',
-          fontWeight: FontWeight.w600,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+          color: context.shellTextSecondary,
           letterSpacing: 1.2,
         ),
       ),
@@ -344,15 +316,11 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
               Icon(icon, size: 24, color: iconColor ?? context.shellTextPrimary),
               const SizedBox(width: 16),
               Expanded(
-                child: ButtonLabel(
+                child: Text(
                   title,
-                  alignment: AlignmentDirectional.centerStart,
-                  style: TextStyle(
-                    color: titleColor ?? context.shellTextPrimary,
-                    fontSize: 18,
-                    fontFamily: "ProximaNova",
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.02,
+                  style: SettingsMetrics.rowTitleStyle(
+                    context,
+                    color: titleColor,
                   ),
                 ),
               ),

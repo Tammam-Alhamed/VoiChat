@@ -413,10 +413,8 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                   const SizedBox(height: 5),
                   ButtonLabel(
                     e.value,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                       shadows: const [
                         Shadow(color: Colors.black45, blurRadius: 4),
                       ],
@@ -467,12 +465,10 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                   Container(width: 1, height: 26, color: Colors.white54),
                   const SizedBox(width: 14),
                   Flexible(
-                    child: const ButtonLabel(
+                    child: ButtonLabel(
                       'Go Live',
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
                         color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

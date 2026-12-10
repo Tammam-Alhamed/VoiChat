@@ -40,12 +40,10 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
           ),
           onPressed: () => Navigator.maybePop(context),
         ),
-        title: const Text(
+        title: Text(
           'Call Rating',
-          style: TextStyle(
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: Colors.black87,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
             letterSpacing: -0.5,
           ),
         ),
@@ -53,9 +51,10 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
       body: SafeArea(
         child: Consumer<CallRatingStateProvider>(
           builder: (context, provider, child) {
-            if (provider.pageState == PageState.error) {
+            if (provider.pageState.hasError) {
               return AppStateView.error(
                 message: provider.error,
+                isOffline: provider.pageState == PageState.offline,
                 onRetry: () => provider.retry(),
               );
             }
@@ -82,22 +81,18 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
                     const SizedBox(height: 32),
 
                     // 2. Recent Feedback Section
-                    const Text(
+                    Text(
                       "Recent Feedback",
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: Colors.black87,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       "Based on recent calls",
-                      style: TextStyle(
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Colors.grey.shade500,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -145,11 +140,8 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
             children: [
               Text(
                 rating.toString(),
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
                   color: Colors.black87,
-                  fontSize: 48,
-                  height: 1.0,
-                  fontWeight: FontWeight.w800,
                   letterSpacing: -1.5,
                 ),
               ),
@@ -158,10 +150,8 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   "/ 5.0",
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Colors.grey.shade400,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -268,10 +258,8 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
               rating == rating.toInt().toDouble()
                   ? rating.toInt().toString()
                   : rating.toString(),
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: ratingColor,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -311,22 +299,17 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "Attention Needed",
-                  style: TextStyle(
-                    color: Color(0xFFB71C1C),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: const Color(0xFFB71C1C),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   "Some recent calls were rated below 3 stars. Consider reviewing your connection or call quality.",
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Colors.orange.shade900.withOpacity(0.8),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    height: 1.4,
                   ),
                 ),
               ],

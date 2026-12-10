@@ -13,6 +13,7 @@ import 'package:shoeebapk/app/di/injection_container.dart';
 import '../../core/utils/api_status.dart';
 import '../../core/themes/app_dark_colors.dart';
 import '../../core/utils/age_policy.dart';
+import '../../core/utils/display_name_policy.dart';
 import '../../core/helpers/toast_helper.dart';
 import '../auth/presentation/widgets/birthdate_picker_sheet.dart';
 import 'package:intl/intl.dart';
@@ -74,19 +75,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickAndUploadImage() async {
+    if (_isLoading || DisplayNamePolicy.isBlocked(_nameController.text)) return;
     // Instagram-style flow: pick from the gallery, then let the user pan
     // and zoom inside a circular crop frame before anything is uploaded.
     final File? cropped = await ImageCropHelper.pickAndCropProfileImage(
       ImageSource.gallery,
     );
 
-    if (cropped != null) {
+    if (mounted && cropped != null) {
       await updateProfileImage(cropped);
     }
   }
 
   // دالة تحديث الصورة الشخصية
   Future<void> updateProfileImage(File imageFile) async {
+    final name = _nameController.text;
+    final bio = _aboutController.text;
+    if (_isLoading || DisplayNamePolicy.isBlocked(name)) return;
     setState(() => _isLoading = true);
     ServiceHelper serviceHelper = sl<ServiceHelper>();
     try {
@@ -98,7 +103,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final response = await serviceHelper.putMultipartHelper(
         target: '/v1/users/profile',
         files: [multipartFile],
-        fields: {'name': _nameController.text, 'bio': _aboutController.text},
+        fields: {'name': name, 'bio': bio},
         token: 'provide',
       );
 
@@ -108,8 +113,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           // تحديث البيانات في الـ SessionController مباشرة بعد نجاح الرفع
           final newImageUrl = body['data']['profile_image'];
           Get.find<SessionController>().updateUserData(
-            name: _nameController.text,
-            bio: _aboutController.text,
+            name: name,
+            bio: bio,
             profileImage: newImageUrl,
           );
         }
@@ -118,13 +123,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (kDebugMode) {
         print('ProfileTabViewModel.updateProfileImage error: $e');
       }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-
-    setState(() => _isLoading = false);
   }
 
   // دالة حفظ البيانات النصية (الاسم و نبذة عني) عند الضغط على علامة الصح
   Future<void> _saveProfileTextData() async {
+    final name = _nameController.text;
+    final bio = _aboutController.text;
+    if (_isLoading || DisplayNamePolicy.isBlocked(name)) return;
     setState(() => _isLoading = true);
     ServiceHelper serviceHelper = sl<ServiceHelper>();
     try {
@@ -132,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final response = await serviceHelper.putMultipartHelper(
         target: '/v1/users/profile',
         files: [], // لا يوجد ملفات هنا، فقط نصوص
-        fields: {'name': _nameController.text, 'bio': _aboutController.text},
+        fields: {'name': name, 'bio': bio},
         token: 'provide',
       );
 
@@ -141,28 +149,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (body['success'] == true) {
           // 1. تحديث الـ SessionController بالبيانات الجديدة لكي تتغير في كل التطبيق
           Get.find<SessionController>().updateUserData(
-            name: _nameController.text,
-            bio: _aboutController.text,
+            name: name,
+            bio: bio,
           );
 
-          // 2. تحديث الحالة الأصلية لمنع ظهور تنبيه التراجع مجدداً
-          setState(() {
-            _originalName = _nameController.text;
-            _originalAbout = _aboutController.text;
-            _hasChanges = false;
-          });
-
           if (mounted) {
+            _originalName = name;
+            _originalAbout = bio;
+            _checkForChanges();
             ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('profile_saved'.tr)),
+              SnackBar(content: Text('profile_saved'.tr)),
             );
           }
         }
       }
     } catch (e) {
       if (kDebugMode) print('Error saving profile data: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
-    setState(() => _isLoading = false);
   }
 
   // دالة ذكية لإظهار رسالة التنبيه (Bottom Sheet) عند محاولة الرجوع مع وجود تعديلات
@@ -192,6 +197,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildSessionScope(BuildContext context) {
     // استخدمنا الاستماع لـ SessionController هنا لإعادة بناء الواجهة تلقائياً عند تغيير الصورة أو الاسم
     final userProvider = Get.find<SessionController>().session?.user;
+    final nameBlocked = DisplayNamePolicy.isBlocked(_nameController.text);
+    final canSave = _hasChanges && !_isLoading && !nameBlocked;
 
     return WillPopScope(
       onWillPop: _onWillPop,
@@ -232,10 +239,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           const SizedBox(width: 4),
                           Text(
                               'edit_profile'.tr,
-                            style: TextStyle(
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               color: context.shellTextPrimary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -243,12 +248,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                       // زر الحفظ
                       InkWell(
-                        onTap: (_hasChanges && !_isLoading)
-                            ? _saveProfileTextData
-                            : null,
+                        onTap: canSave ? _saveProfileTextData : null,
                         child: Icon(
                           Icons.check,
-                          color: _hasChanges
+                          color: canSave
                               ? const Color(0xFF6044FF)
                               : Colors.grey,
                           size: 28,
@@ -290,9 +293,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                               ),
                               InkWell(
-                                onTap: () {
-                                  _pickAndUploadImage();
-                                },
+                                onTap: nameBlocked || _isLoading
+                                    ? null
+                                    : _pickAndUploadImage,
                                 child: Container(
                                   width: 35,
                                   height: 35,
@@ -321,6 +324,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           label: 'name'.tr,
                           controller: _nameController,
                           maxLength: 15,
+                          errorText: nameBlocked
+                              ? 'profile_name_not_allowed'.tr
+                              : null,
                         ),
 
                         const SizedBox(height: 20),
@@ -364,8 +370,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required TextEditingController controller,
     required int maxLength,
     String? hint,
+    String? errorText,
     int maxLines = 1,
   }) {
+    final errorColor = Theme.of(context).colorScheme.error;
+    final errorBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: errorColor),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -374,15 +386,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: [
             Text(
               label,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: context.shellTextPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
               ),
             ),
             Text(
               '${controller.text.length}/$maxLength',
-              style: const TextStyle(color: Color(0xFF7A7A7A), fontSize: 14),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Color(0xFF7A7A7A),
+              ),
             ),
           ],
         ),
@@ -390,19 +402,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           controller: controller,
           maxLength: maxLength,
           maxLines: maxLines,
-          style: TextStyle(
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: context.shellTextPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
             hintText: hint ?? '',
-            hintStyle: const TextStyle(
+            hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Color(0xFF7A7A7A),
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
             ),
             counterText: "",
+            error: errorText == null
+                ? null
+                : Semantics(
+                    liveRegion: true,
+                    child: Text(errorText, style: TextStyle(color: errorColor)),
+                  ),
+            suffixIcon: errorText == null
+                ? null
+                : Icon(Icons.warning_amber_rounded, color: errorColor),
+            errorBorder: errorBorder,
+            focusedErrorBorder: errorBorder,
             enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Color(0xFFBBBBBB)),
             ),
@@ -434,10 +453,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           children: [
             Text(
               'date_of_birth'.tr,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 color: context.shellTextPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 8),
@@ -446,10 +463,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 Expanded(
                   child: Text(
                     value,
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       color: context.shellTextPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
                     ),
                   ),
                 ),
@@ -475,7 +490,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 'birthdate_change_available_on'.trParams({
                   'date': _formatBirthdate(nextChange),
                 }),
-                style: const TextStyle(color: Color(0xFF7A7A7A), fontSize: 12),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Color(0xFF7A7A7A),
+                ),
               ),
             ],
           ],
@@ -559,7 +576,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (raw != null) changedAt = DateTime.parse(raw.toString());
       } catch (_) {}
       Get.find<SessionController>().updateBirthdate(picked, changedAt);
-      ToastHelper.showSuccessToast(message: 'birthdate_updated'.tr);
+      // ToastHelper.showSuccessToast(message: 'birthdate_updated'.tr);
     } else if (response is Failure) {
       ToastHelper.showErrorToast(message: response.errorResponse.toString());
     }
@@ -576,10 +593,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         children: [
           Text(
             label,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: context.shellTextPrimary,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 8),
@@ -588,10 +603,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: [
                 Text(
                   value,
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: context.shellTextPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -627,10 +640,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (!copyable)
             Text(
               value,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: context.shellTextPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
               ),
             ),
         ],
@@ -658,20 +669,16 @@ class DiscardChangesBottomSheet extends StatelessWidget {
         children: [
           Text(
             'profile_discard_changes_title'.tr,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               color: Colors.black,
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             'profile_discard_changes_message'.tr,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: Colors.black,
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
               height: 1.4,
             ),
           ),
@@ -689,10 +696,8 @@ class DiscardChangesBottomSheet extends StatelessWidget {
               alignment: Alignment.center,
               child: ButtonLabel(
                 'profile_discard_changes'.tr,
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
@@ -711,10 +716,8 @@ class DiscardChangesBottomSheet extends StatelessWidget {
               alignment: Alignment.center,
               child: ButtonLabel(
                 'profile_continue_editing'.tr,
-                style: const TextStyle(
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),

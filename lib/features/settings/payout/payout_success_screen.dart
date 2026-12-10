@@ -9,6 +9,7 @@ import 'payout_widgets.dart';
 
 import '../../../core/themes/app_dark_colors.dart';
 import '../../../core/helpers/store_helper.dart';
+import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/widgets/settings_app_bar.dart';
 
 typedef WithdrawalSubmission = ({PayoutReceipt? receipt});
@@ -19,13 +20,15 @@ class PayoutReceipt {
     this.amount,
     this.date,
     this.details, {
+    String? amountText,
     this.id,
     this.submitted = false,
-  });
+  }) : _amountText = amountText;
 
   final String method;
   final String? id;
   final double? amount;
+  final String? _amountText;
   final DateTime? date;
   final List<PayoutDetail> details;
   final bool submitted;
@@ -37,7 +40,8 @@ class PayoutReceipt {
     if (row is! Map || row['status'] != 'completed') return null;
     final method = row['payment_method'];
     if (method != 'bank' && method != 'agent') return null;
-    final amount = double.tryParse(row['amount'].toString());
+    final amountText = row['amount']?.toString();
+    final amount = double.tryParse(amountText ?? '');
     final date = DateTime.tryParse(
       (row['createdAt'] ?? row['created_at']).toString(),
     );
@@ -49,6 +53,7 @@ class PayoutReceipt {
       amount,
       date.toLocal(),
       List.unmodifiable(details),
+      amountText: amountText,
       id: row['id']?.toString(),
     );
   }
@@ -79,17 +84,18 @@ class PayoutReceipt {
     if (status == null && body['success'] != true) return null;
     final method = row is Map ? row['payment_method'] : null;
     if (method != null && method != expectedMethod) return null;
-    final amount = row is Map
-        ? double.tryParse(row['amount'].toString())
-        : null;
+    final amountText = row is Map ? row['amount']?.toString() : null;
+    final amount = double.tryParse(amountText ?? '');
+    final validAmount = amount != null && amount.isFinite && amount > 0;
     final date = row is Map
         ? DateTime.tryParse((row['createdAt'] ?? row['created_at']).toString())
         : null;
     return PayoutReceipt._(
       expectedMethod,
-      amount != null && amount.isFinite && amount > 0 ? amount : null,
+      validAmount ? amount : null,
       date?.toLocal(),
       List.unmodifiable(details),
+      amountText: validAmount ? amountText : null,
       id: row is Map ? row['id']?.toString() : null,
       submitted: true,
     );
@@ -199,7 +205,7 @@ class PayoutSuccessScreen extends StatelessWidget {
         final title = receipt.submitted
             ? (bank ? 'receipt_bank_submitted' : 'receipt_submitted')
             : (bank ? 'receipt_bank_completed' : 'receipt_completed');
-        final amount = receipt.amount;
+        final amount = receipt._amountText ?? receipt.amount;
         final receiptDate = receipt.date;
         final localizations = MaterialLocalizations.of(context);
         String? transactionDate;
@@ -226,7 +232,7 @@ class PayoutSuccessScreen extends StatelessWidget {
             (
               icon: const PayoutOutlineIcon(PayoutIconType.coins),
               label: 'payout_transfer_amount'.tr,
-              value: payoutMoney(amount),
+              value: WalletHelper.formatUsd(amount),
             ),
           if (transactionDate != null)
             (
@@ -243,9 +249,7 @@ class PayoutSuccessScreen extends StatelessWidget {
           ),
         ];
         final card = DefaultTextStyle.merge(
-          style: TextStyle(
-            fontFamily: Get.locale?.languageCode == 'ar' ? null : 'Roboto',
-          ),
+          style: Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
             decoration: BoxDecoration(
@@ -283,11 +287,7 @@ class PayoutSuccessScreen extends StatelessWidget {
                 Text(
                   title.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 21,
-                    height: 1.2,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 ConstrainedBox(
@@ -298,9 +298,7 @@ class PayoutSuccessScreen extends StatelessWidget {
                             : 'receipt_message')
                         .trParams({'method': method}),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.3,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: context.themedColor(
                         const Color(0xFF50515E),
                         AppDarkColors.textSecondary,

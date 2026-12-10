@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/helpers/store_helper.dart';
+import 'package:shoeebapk/core/helpers/wallet_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/app/di/injection_container.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
@@ -19,16 +20,20 @@ class GiftItem {
   final String svga;
   final String sound;
   final num price;
+  final String? _priceText;
   final int durationSeconds; // how long the SVGA/audio plays for
   const GiftItem({
     required this.id,
     required this.name,
     required this.imageUrl,
     required this.price,
+    String? priceText,
     required this.svga,
     required this.sound,
     required this.durationSeconds,
-  });
+  }) : _priceText = priceText;
+
+  String get formattedPrice => WalletHelper.formatAmount(_priceText ?? price);
 
   factory GiftItem.fromJson(Map<String, dynamic> json) {
     String resolve(dynamic raw) {
@@ -37,13 +42,15 @@ class GiftItem {
       return s.startsWith('http') ? s : AssetsManager.getNetworkImagePath(s);
     }
 
+    final priceText = json['price']?.toString();
     return GiftItem(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Gift',
       imageUrl: resolve(json['image']),
       svga: resolve(json['svga']),
       sound: resolve(json['music']),
-      price: num.tryParse(json['price']?.toString() ?? '') ?? 0,
+      price: num.tryParse(priceText ?? '') ?? 0,
+      priceText: priceText,
       durationSeconds: int.tryParse(json['duration']?.toString() ?? '') ?? 3,
     );
   }
@@ -203,14 +210,12 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
     return Column(
       children: [
         // ── Title ────────────────────────────────────────────
-        const Padding(
-          padding: EdgeInsets.only(top: 16, bottom: 12),
+        Padding(
+          padding: const EdgeInsets.only(top: 16, bottom: 12),
           child: Text(
             'Select Entry Gift',
-            style: TextStyle(
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),
           ),
@@ -341,7 +346,7 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                                     const SizedBox(width: 3),
                                     Flexible(
                                       child: ButtonLabel(
-                                        '${gift.price}',
+                                        gift.formattedPrice,
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontSize: 11,
@@ -392,11 +397,9 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                           const SizedBox(width: 6),
                           Flexible(
                             child: ButtonLabel(
-                              'Send  ${_selectedGift!.price}  •  ${_selectedGift!.name}',
-                              style: const TextStyle(
+                              'Send  ${_selectedGift!.formattedPrice}  •  ${_selectedGift!.name}',
+                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
                                 color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -422,15 +425,12 @@ class _GiftBottomSheetState extends State<_GiftBottomSheet>
                 insets: EdgeInsets.zero,
               ),
               dividerColor: Colors.transparent,
-              labelStyle: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+              labelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: Colors.white,
               ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
+              unselectedLabelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
                 color: Colors.white54,
+                fontWeight: FontWeight.w400,
               ),
               splashFactory: NoSplash.splashFactory,
               overlayColor: WidgetStateProperty.all(Colors.transparent),

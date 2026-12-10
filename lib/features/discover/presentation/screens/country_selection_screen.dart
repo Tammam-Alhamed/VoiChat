@@ -345,11 +345,9 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Text(
         title,
-        style: const TextStyle(
-          color: Colors.grey,
-          fontWeight: FontWeight.bold,
-          fontSize: 14,
-        ),
+        style: Theme.of(
+          context,
+        ).textTheme.titleMedium?.copyWith(color: Colors.grey),
       ),
     );
   }
@@ -373,11 +371,10 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
           child: Center(
             child: ButtonLabel(
               (selectedCountries.isEmpty ? 'clear_filter' : 'apply').tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              scaleWithSystem: true,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(color: Colors.white),
             ),
           ),
         ),
@@ -422,10 +419,8 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
               child: ButtonLabel(
                 _countryName(country),
                 alignment: AlignmentDirectional.centerStart,
-                style: TextStyle(
-                  fontSize: 16,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   color: context.shellTextPrimary,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -441,11 +436,9 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
               const SizedBox(width: 4),
               ButtonLabel(
                 _formatCount(count),
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
               ),
               const SizedBox(width: 10),
             ],

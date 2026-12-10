@@ -36,6 +36,14 @@ class HomeTabContent extends StatelessWidget {
             onRefresh: () => Get.find<DiscoverController>().refreshTab(tabName),
             child: GetBuilder<DiscoverController>(
               builder: (viewModel) {
+                final status = viewModel.statusForTab(tabName);
+                if (status == TabStatus.offline || status == TabStatus.error) {
+                  return AppStateView.error(
+                    isOffline: status == TabStatus.offline,
+                    onRetry: () => viewModel.refreshTab(tabName),
+                  );
+                }
+
                 final isLoading = viewModel.isTabLoading(tabName);
                 final isEmpty = viewModel.isTabEmpty(tabName);
                 final items = viewModel.dataForTab(tabName);

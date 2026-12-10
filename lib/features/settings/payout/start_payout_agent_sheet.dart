@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/helpers/store_helper.dart';
 import '../../../core/helpers/toast_helper.dart';
+import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/themes/app_dark_colors.dart';
 import '../../../core/utils/api_status.dart';
@@ -15,9 +16,11 @@ class AgentPayoutBottomSheet extends StatefulWidget {
   const AgentPayoutBottomSheet({
     super.key,
     required this.amount,
+    this.amountText,
     required this.validateAmount,
   });
   final double amount;
+  final String? amountText;
   final Future<String?> Function(double amount) validateAmount;
 
   @override
@@ -67,7 +70,7 @@ class _AgentPayoutBottomSheetState extends State<AgentPayoutBottomSheet> {
           (
             icon: const PayoutOutlineIcon(PayoutIconType.coins),
             label: 'payout_confirm_amount'.tr,
-            value: payoutMoney(widget.amount),
+            value: WalletHelper.formatUsd(widget.amountText ?? widget.amount),
           ),
         ],
       );
@@ -141,7 +144,7 @@ class _AgentPayoutBottomSheetState extends State<AgentPayoutBottomSheet> {
       PayoutField(
         label: 'payout_transfer_amount'.tr,
         child: TextFormField(
-          initialValue: payoutMoney(widget.amount),
+          initialValue: WalletHelper.formatUsd(widget.amountText ?? widget.amount),
           readOnly: true,
           decoration: _decoration(Icons.payments_outlined),
         ),

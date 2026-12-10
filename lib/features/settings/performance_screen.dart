@@ -22,7 +22,7 @@ class PerformanceScreen extends StatefulWidget {
 }
 
 class _PerformanceScreenState extends State<PerformanceScreen> {
-  String userName = 'User';
+  String? userName;
   String profileId = '';
   String? avatarUrl;
 
@@ -50,7 +50,9 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<PerformanceStateProvider>();
-    final currentMonthName = DateFormat('MMMM').format(DateTime.now());
+    final currentMonthName = DateFormat.LLLL(
+      Get.locale?.languageCode,
+    ).format(DateTime.now());
 
     return Scaffold(
       backgroundColor: context.shellBackground,
@@ -75,14 +77,12 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    'Performance',
-                    style: TextStyle(
-                      color: context.shellTextPrimary,
-                      fontSize: 18,
-                      fontFamily: 'Roboto',
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.02,
+                  Flexible(
+                    child: Text(
+                      'performance'.tr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: context.shellTextPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -101,15 +101,17 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
     PerformanceStateProvider provider,
     String currentMonthName,
   ) {
-    if (provider.pageState == PageState.error) {
+    if (provider.pageState.hasError) {
       return AppStateView.error(
-        message: provider.error ?? "Failed to load performance data",
+        message: 'performance_load_error'.tr,
+        isOffline: provider.pageState == PageState.offline,
         onRetry: () => provider.retry(),
       );
     }
 
     final isSkeletonEnabled = provider.pageState == PageState.loading;
     final performance = provider.performanceData;
+    final textTheme = Theme.of(context).textTheme;
 
     return Skeletonizer(
       enabled: isSkeletonEnabled,
@@ -154,23 +156,18 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          userName,
-                          style: TextStyle(
+                          userName ?? 'performance_default_user'.tr,
+                          style: textTheme.titleLarge?.copyWith(
                             color: context.shellTextPrimary,
-                            fontSize: 18,
-                            fontFamily: 'SF Pro',
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          profileId.isNotEmpty
-                              ? 'ID: $profileId'
-                              : 'ID: --------',
-                          style: const TextStyle(
-                            color: Color(0xFF7A7A7A),
-                            fontSize: 14,
-                            fontFamily: 'Open Sans',
+                          'performance_profile_id'.trParams({
+                            'id': profileId.isNotEmpty ? profileId : '--------',
+                          }),
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: context.shellTextSecondary,
                           ),
                         ),
                       ],
@@ -184,11 +181,8 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
             // Month/Title
             Text(
               currentMonthName,
-              style: TextStyle(
+              style: textTheme.headlineSmall?.copyWith(
                 color: context.shellTextPrimary,
-                fontSize: 24,
-                fontFamily: 'Roboto',
-                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 16),
@@ -200,10 +194,12 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
 
             // Stat Cards
             _buildStatCard(
-              title: 'Earning',
+              title: 'performance_earnings'.tr,
               value: isSkeletonEnabled
                   ? '999'
-                  : '\$${WalletHelper.format(performance.earning)}',
+                  : WalletHelper.formatUsd(
+                      performance.earningText ?? performance.earning,
+                    ),
               icon: Icons.monetization_on_outlined,
               barData: [
                 2,
@@ -212,10 +208,11 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
               ],
             ),
             _buildStatCard(
-              title: 'Stream Time',
-              value: isSkeletonEnabled
-                  ? '2 hr 45 min'
-                  : '${performance.hours} hr ${performance.minutes} min',
+              title: 'performance_stream_time'.tr,
+              value: 'performance_stream_duration'.trParams({
+                'hours': isSkeletonEnabled ? '2' : '${performance.hours}',
+                'minutes': isSkeletonEnabled ? '45' : '${performance.minutes}',
+              }),
               icon: Icons.access_time,
               barData: [
                 2,
@@ -224,7 +221,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
               ],
             ),
             _buildStatCard(
-              title: 'Total Viewers',
+              title: 'performance_total_viewers'.tr,
               value: isSkeletonEnabled ? '999' : '${performance.totalViewers}',
               icon: Icons.visibility_outlined,
               barData: [
@@ -236,7 +233,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
               ],
             ),
             _buildStatCard(
-              title: 'New Followers',
+              title: 'performance_new_followers'.tr,
               value: isSkeletonEnabled ? '99' : '${performance.newFollowers}',
               icon: Icons.person_add_alt_1_outlined,
               barData: [
@@ -255,7 +252,11 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
   }
 
   Widget _buildTimeFilter(PerformanceStateProvider provider) {
-    List<String> options = ['Today', 'Week', 'Month'];
+    const options = {
+      'Today': 'period_today',
+      'Week': 'period_week',
+      'Month': 'period_month',
+    };
 
     return Container(
       width: 220,
@@ -265,12 +266,12 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
-        children: options.map((option) {
-          bool isSelected = provider.selectedFilter == option;
+        children: options.entries.map((option) {
+          final isSelected = provider.selectedFilter == option.key;
           return Expanded(
             child: GestureDetector(
               onTap: () {
-                provider.setSelectedFilter(option);
+                provider.setSelectedFilter(option.key);
               },
               child: Container(
                 margin: const EdgeInsets.all(2),
@@ -289,13 +290,12 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                 ),
                 alignment: Alignment.center,
                 child: ButtonLabel(
-                  option,
-                  style: TextStyle(
+                  option.value.tr,
+                  scaleWithSystem: true,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: isSelected
                         ? const Color(0xFF131A34)
                         : const Color(0xFF7A7A7A),
-                    fontSize: 14,
-                    fontFamily: 'Roboto',
                     fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
@@ -314,16 +314,14 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
     required List<double> barData,
     bool showDivider = true,
   }) {
+    final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: TextStyle(
+          style: textTheme.titleLarge?.copyWith(
             color: context.shellTextPrimary,
-            fontSize: 18,
-            fontFamily: 'Roboto',
-            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 12),
@@ -331,16 +329,16 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
           children: [
             Icon(icon, size: 22, color: context.shellTextSecondary),
             const SizedBox(width: 8),
-            Text(
-              value,
-              style: TextStyle(
-                color: context.shellTextPrimary,
-                fontSize: 20,
-                fontFamily: 'Roboto',
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                value,
+                style: textTheme.titleLarge?.copyWith(
+                  color: context.shellTextPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: barData.map((height) {

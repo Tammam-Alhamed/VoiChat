@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:shoeebapk/core/widgets/settings_widgets.dart';
 
 import '../themes/app_dark_colors.dart';
 
@@ -41,13 +40,16 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 4,
       actions: actions,
       bottom: bottom,
-      title: Text(
-        title,
-        style: TextStyle(
-          fontFamily: "ProximaNova",
-          color: context.shellTextPrimary,
-          fontSize: SettingsMetrics.screenTitleSize,
-          fontWeight: FontWeight.w600,
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          title,
+          maxLines: 1,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+            color: context.shellTextPrimary,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
     );

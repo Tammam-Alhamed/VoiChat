@@ -7,6 +7,7 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 import '../home/presentation/controllers/navigation_controller.dart';
 import '../../core/themes/app_dark_colors.dart';
 import '../../core/widgets/app_search_field.dart';
+import '../../core/widgets/app_state_view.dart';
 import '../profile/profile_screen.dart';
 import 'follow_user_model.dart';
 import 'followings_followers_provider.dart';
@@ -144,6 +145,13 @@ class _FollowingFragmentState extends State<FollowingScreen>
   Widget _buildFollowersList() {
     return Consumer<FollowingProvider>(
       builder: (context, provider, child) {
+        if (provider.followersState == FollowPageState.offline) {
+          return AppStateView.offline(
+            onRetry: () => provider.loadFollowers(
+              Get.find<SessionController>().session!.user!.id,
+            ),
+          );
+        }
         if (provider.followersState == FollowPageState.error) {
           return Center(child: Text('failed_load_followers'.tr));
         }
@@ -237,6 +245,13 @@ class _FollowingFragmentState extends State<FollowingScreen>
   Widget _buildFollowingList() {
     return Consumer<FollowingProvider>(
       builder: (context, provider, child) {
+        if (provider.followingState == FollowPageState.offline) {
+          return AppStateView.offline(
+            onRetry: () => provider.loadFollowing(
+              Get.find<SessionController>().session!.user!.id,
+            ),
+          );
+        }
         if (provider.followingState == FollowPageState.error) {
           return Center(child: Text('failed_load_following'.tr));
         }

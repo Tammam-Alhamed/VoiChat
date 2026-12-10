@@ -117,6 +117,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
 
   bool _isLoading = true;
   bool _hasError = false;
+  bool _isOffline = false;
   List<RankingEntry> _entries = [];
   RankingEntry? _myRank;
 
@@ -130,6 +131,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
     setState(() {
       _isLoading = true;
       _hasError = false;
+      _isOffline = false;
     });
 
     try {
@@ -138,6 +140,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
         target: '/v1/live/ranking/top-creators?period=${widget.period}',
         token: token,
       );
+      if (!mounted) return;
 
       if (response is Success) {
         final Map<String, dynamic> body = response.data is String
@@ -157,9 +160,11 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
         setState(() {
           _isLoading = false;
           _hasError = true;
+          _isOffline = response.isNoInternet;
         });
       }
     } catch (_) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _hasError = true;
@@ -170,7 +175,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
   @override
   Widget build(BuildContext context) {
     if (_hasError) {
-      return AppStateView.error(onRetry: _load);
+      return AppStateView.error(isOffline: _isOffline, onRetry: _load);
     }
 
     return RankingListView(

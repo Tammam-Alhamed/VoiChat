@@ -10,7 +10,7 @@ import '../models/conversation_model.dart';
 import '../../../../../core/domain/entities/client_user.dart';
 import '../../../../../core/data/models/client_user_model.dart';
 
-enum MessagesStatus { idle, loading, loaded, error }
+enum MessagesStatus { idle, loading, loaded, error, offline }
 
 class MessagesTabViewModel extends ChangeNotifier {
   final SocketService _socketService;
@@ -59,6 +59,8 @@ class MessagesTabViewModel extends ChangeNotifier {
 
   bool _requestsLoading = false;
   bool get requestsLoading => _requestsLoading;
+  bool _requestsOffline = false;
+  bool get requestsOffline => _requestsOffline;
 
   // Set of conversation IDs where the other user is currently typing
   final Set<String> _typingConversationIds = {};
@@ -177,7 +179,9 @@ class MessagesTabViewModel extends ChangeNotifier {
       if (reqCount != null) _requestsCount = reqCount.toInt();
     }
 
-    _status = MessagesStatus.loaded;
+    _status = results.first.isNoInternet
+        ? MessagesStatus.offline
+        : MessagesStatus.loaded;
     notifyListeners();
 
     if (_refreshQueued) {
@@ -193,6 +197,7 @@ class MessagesTabViewModel extends ChangeNotifier {
   Future<void> fetchRequests() async {
     if (_requestsLoading) return;
     _requestsLoading = true;
+    _requestsOffline = false;
     notifyListeners();
 
     final response = await _serviceHelper.getHelper(
@@ -206,6 +211,7 @@ class MessagesTabViewModel extends ChangeNotifier {
       _requestsCount = received.total;
     }
 
+    _requestsOffline = response.isNoInternet;
     _requestsLoading = false;
     notifyListeners();
   }
@@ -481,6 +487,7 @@ class MessagesTabViewModel extends ChangeNotifier {
     _sentRequests = [];
     _requestsCount = 0;
     _requestsLoading = false;
+    _requestsOffline = false;
     _totalUnread = 0;
     _refreshQueued = false;
     _typingConversationIds.clear();

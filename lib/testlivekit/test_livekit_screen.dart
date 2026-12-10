@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../app/di/injection_container.dart';
@@ -224,7 +223,9 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
       appBar: AppBar(
         title: Text(
           "LiveKit Dev Sandbox",
-          style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(color: Colors.white),
         ),
         backgroundColor: const Color(0xFF1E1E1E),
         elevation: 0,
@@ -317,14 +318,11 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
                             : const Icon(Icons.sensors, color: Colors.white),
                         label: ButtonLabel(
                           _isStartingLive ? "Starting Room..." : "GO LIVE NOW",
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF8B3EE8),
                           foregroundColor: Colors.white,
+                          textStyle: Theme.of(context).textTheme.labelLarge,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -392,10 +390,8 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
   Widget _buildSectionTitle(String text) {
     return Text(
       text,
-      style: GoogleFonts.outfit(
+      style: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: Colors.white,
-        fontSize: 16,
-        fontWeight: FontWeight.bold,
         letterSpacing: 0.5,
       ),
     );
@@ -414,7 +410,9 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
           const SizedBox(height: 12),
           Text(
             "No active streams found",
-            style: GoogleFonts.outfit(color: Colors.white70, fontSize: 15),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
           ),
           const SizedBox(height: 16),
           FixedButtonLayout(
@@ -469,11 +467,9 @@ class _TestLiveKitScreenState extends State<TestLiveKitScreen> {
                 child: ButtonLabel(
                   title,
                   alignment: AlignmentDirectional.centerStart,
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium?.copyWith(color: Colors.white),
                 ),
               ),
               Container(

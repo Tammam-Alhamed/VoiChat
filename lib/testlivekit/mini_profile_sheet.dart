@@ -16,6 +16,7 @@ import '../core/helpers/avatar_helper.dart';
 import '../core/helpers/wallet_helper.dart';
 import '../core/network/service_helper.dart';
 import '../core/utils/api_status.dart';
+import '../core/widgets/app_state_view.dart';
 import '../features/calls/state/calls_provider.dart';
 import '../app/di/injection_container.dart';
 import 'gifts_bottom_sheet.dart';
@@ -93,6 +94,12 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     }
     if (provider.pageState == ProfilePageState.blocked) {
       return _buildMessageState('profile_blocked_message'.tr);
+    }
+    if (provider.pageState == ProfilePageState.offline) {
+      return ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        child: AppStateView.offline(onRetry: provider.retry),
+      );
     }
     if (provider.pageState == ProfilePageState.error) {
       return _buildMessageState(
@@ -173,10 +180,8 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                                 child: Text(
                                   widget.userName,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                     color: Colors.white,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
@@ -192,20 +197,23 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          ProfileLocationCaption(
-                            isLoading
-                                ? 'loading'.tr
-                                : profileLocationLabel(
-                                    profile?.country,
-                                    profile?.birthdate,
-                                    showUnknownAge: false,
-                                  ),
-                            showLocationIcon: false,
-                            style: const TextStyle(
-                              color: Color(0xFFB0B0B0),
-                              fontSize: 12,
+                          if (isLoading)
+                            Text(
+                              'loading'.tr,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Color(0xFFB0B0B0),
+                              ),
+                            )
+                          else
+                            ProfileLocationCaption(
+                              country: profile?.country,
+                              birthdate: profile?.birthdate,
+                              showUnknownAge: false,
+                              showLocationIcon: false,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Color(0xFFB0B0B0),
+                              ),
                             ),
-                          ),
                           const SizedBox(height: 14),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,7 +221,7 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                               _statItem(
                                 isLoading
                                     ? '--'
-                                    : WalletHelper.format(
+                                    : WalletHelper.formatAmount(
                                         profile!.totalEarnings,
                                       ),
                                 'profile_earned'.tr,
@@ -246,7 +254,9 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                       : (profile?.bio?.isNotEmpty == true
                             ? profile!.bio!
                              : 'profile_no_bio'.tr),
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.white70,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -299,10 +309,8 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                 if (!isLoading && (profile?.posts.isNotEmpty ?? false)) ...[
                   Text(
                     'profile_posts'.tr,
-                    style: const TextStyle(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -352,17 +360,19 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          ButtonLabel(
             value,
-            style: const TextStyle(
+            alignment: AlignmentDirectional.centerStart,
+            scaleWithSystem: true,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: Colors.white54, fontSize: 11),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Colors.white54,
+            ),
           ),
         ],
       ),
@@ -385,10 +395,8 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
         ),
         child: ButtonLabel(
           label,
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
             color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
           ),
         ),
       ),

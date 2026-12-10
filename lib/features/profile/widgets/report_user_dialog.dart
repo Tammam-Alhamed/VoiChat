@@ -100,9 +100,7 @@ class ReportUserDialog extends StatelessWidget {
                                   : FontWeight.w400,
                             ),
                             leading: Icon(option.icon, size: 20),
-                            title: ButtonLabel(option.titleKey.tr,
-                              alignment: AlignmentDirectional.centerStart,
-                            ),
+                            title: Text(option.titleKey.tr),
                             trailing: isSelected
                                 ? const Icon(Icons.check_rounded, size: 20)
                                 : null,

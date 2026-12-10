@@ -1,4 +1,11 @@
-abstract class ApiStatus {}
+import '../constants.dart';
+
+abstract class ApiStatus {
+  bool get isNoInternet => switch (this) {
+    Failure(:final code) => code == Constants.noInternet,
+    _ => false,
+  };
+}
 
 class Success extends ApiStatus {
   int code;

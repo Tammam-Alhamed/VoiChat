@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
+import 'package:shoeebapk/core/widgets/settings_widgets.dart';
 
 import '../../core/themes/theme_service.dart';
 import '../../core/themes/app_dark_colors.dart';
@@ -67,9 +68,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
               Text(
                 'display_system_unavailable'.tr,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: Colors.black87,
                 ),
               ),
@@ -87,10 +86,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   alignment: Alignment.center,
                   child: ButtonLabel(
                     'display_ok'.tr,
-                    style: const TextStyle(
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
@@ -130,10 +127,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'display'.tr,
-                        style: TextStyle(
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: context.shellTextPrimary,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -201,11 +197,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
             child: Center(
               child: ButtonLabel(
                 label,
-                style: TextStyle(
-                  color: context.shellTextPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: SettingsMetrics.rowTitleStyle(context),
               ),
             ),
           ),

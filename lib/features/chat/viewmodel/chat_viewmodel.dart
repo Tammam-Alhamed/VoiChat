@@ -51,6 +51,10 @@ class ChatViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  bool _isOffline = false;
+  bool get isOffline => _isOffline && _messages.isEmpty;
+  bool _isResolvingConversation = false;
+  bool _isDisposed = false;
 
   String? _conversationId;
   String? get conversationId => _conversationId;
@@ -153,6 +157,7 @@ class ChatViewModel extends ChangeNotifier {
     _conversationStatus = status;
     _requestedBy = requestedBy;
     _conversationResolved = conversationId != null;
+    _isOffline = false;
     _messages.clear();
     _markConversationActive();
 
@@ -243,16 +248,21 @@ class ChatViewModel extends ChangeNotifier {
   /// whether a conversation or request with this user already exists.
   Future<void> _resolveConversation() async {
     final receiverId = _receiverId;
-    if (receiverId == null) return;
+    if (receiverId == null || _isResolvingConversation) return;
+    _isResolvingConversation = true;
 
     final response = await _serviceHelper.getHelper(
       target: '/v1/chat/conversations/with/$receiverId',
       token: _storeHelper.getAccessToken(),
     );
+    _isResolvingConversation = false;
 
     // The chat may have changed or found its conversation meanwhile.
-    if (_receiverId != receiverId || _conversationId != null) return;
+    if (_isDisposed || _receiverId != receiverId || _conversationId != null) {
+      return;
+    }
 
+    _isOffline = response.isNoInternet;
     if (response is Success) {
       try {
         final body = response.data is String
@@ -275,6 +285,9 @@ class ChatViewModel extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  Future<void> retryLoad() =>
+      _conversationId == null ? _resolveConversation() : fetchMessages();
 
   /// Accept the incoming request shown in this chat.
   Future<bool> acceptRequest() async {
@@ -356,6 +369,14 @@ class ChatViewModel extends ChangeNotifier {
           '/v1/chat/conversations/$_conversationId/messages?page=$page&limit=$limit',
       token: token,
     );
+    if (_isDisposed) return;
+
+    if (page == 1) _isOffline = response.isNoInternet;
+    if (response.isNoInternet) {
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
     List<MessageModel> msgs = [];
     if (response is Success) {
@@ -804,6 +825,7 @@ class ChatViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _messagesTabViewModel?.setActiveConversation(null);
     _newMessageSub?.cancel();
     _messageDeletedSub?.cancel();
