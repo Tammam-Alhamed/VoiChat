@@ -6,6 +6,7 @@ import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
+import '../../core/localization/localization_service.dart';
 import '../session/presentation/controllers/session_controller.dart';
 
 class InviteLinkScreen extends StatefulWidget {
@@ -108,6 +109,7 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
     return Scaffold(
       backgroundColor: backgroundColor,
       appBar: AppBar(
+        centerTitle: LocalizationService.isArabic ? false : null,
         leadingWidth: 44,
         titleSpacing: 4,
         elevation: 0,
@@ -130,7 +132,7 @@ class _InviteLinkScreenState extends State<InviteLinkScreen>
             maxLines: 1,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               color: context.shellTextPrimary,
-              letterSpacing: -0.5,
+              letterSpacing: LocalizationService.isArabic ? 0 : -0.5,
             ),
           ),
         ),

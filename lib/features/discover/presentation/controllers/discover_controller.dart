@@ -192,7 +192,7 @@ class DiscoverController extends GetxController {
   void onUserEndLive(String userId) {
     _updateEverywhere(userId, (user) {
       user.isLive = false;
-      user.streams!.clear();
+      user.streams?.clear();
     });
   }
 

@@ -5,6 +5,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+import '../../core/widgets/app_refresh_indicator.dart';
 import '../../core/widgets/app_state_view.dart';
 import '../../core/widgets/settings_app_bar.dart';
 import '../../core/themes/app_dark_colors.dart';
@@ -111,7 +112,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         // 2. Empty State — only when there's truly nothing to show (no
         // follow notifications AND no active promo cards).
         if (provider.pageState == PageState.empty) {
-          return RefreshIndicator(
+          return AppRefreshIndicator(
             onRefresh: () => provider.fetchNotifications(),
             child: LayoutBuilder(
               builder: (context, constraints) => ListView(

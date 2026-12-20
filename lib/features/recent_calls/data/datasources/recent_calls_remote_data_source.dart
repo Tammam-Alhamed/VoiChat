@@ -30,10 +30,11 @@ class RecentCallsRemoteDataSourceImpl implements RecentCallsRemoteDataSource {
 
   @override
   Future<void> deleteCalls(List<String> callIds) async {
-    await _serviceHelper.deleteHelper(
+    final response = await _serviceHelper.deleteHelper(
       target: '/v1/calls/history',
       token: 'provide',
       data: {'callIds': callIds},
     );
+    response.ensureSuccess();
   }
 }

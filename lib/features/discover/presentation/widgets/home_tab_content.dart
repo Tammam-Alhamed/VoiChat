@@ -2,6 +2,7 @@ import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../profile/profile_screen.dart';
 import '../../../../core/widgets/premium_grid_card.dart';
@@ -30,9 +31,8 @@ class HomeTabContent extends StatelessWidget {
       children: [
         if (showFilter) _CountryFilterBar(onTap: onFilterTap),
         Expanded(
-          child: RefreshIndicator(
+          child: AppRefreshIndicator(
             key: refreshKey,
-            color: const Color(0xFFB862E1),
             onRefresh: () => Get.find<DiscoverController>().refreshTab(tabName),
             child: GetBuilder<DiscoverController>(
               builder: (viewModel) {
@@ -100,7 +100,7 @@ class _UserCard extends StatelessWidget {
       bgUrl: user.profileImage,
       avatarUrl: user.profileImage,
       name: user.name,
-      diamonds: user.followersCount.toString(),
+      diamonds: user.totalEarnings,
       liveViews: user.streams!.isEmpty
           ? "0"
           : user.streams!.first.viewersCount.toString(),

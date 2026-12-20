@@ -10,6 +10,7 @@ class ClientUser {
   bool isLive;
   bool isOnline;
   final int followersCount;
+  final String? totalEarnings;
   final String? country;
   final String? bio;
   final List<LiveStream>? streams;
@@ -24,6 +25,7 @@ class ClientUser {
     this.isOnline = false,
     this.streams,
     this.followersCount = 0,
+    this.totalEarnings,
     this.country,
     this.bio,
   });

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/core/widgets/app_search_field.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'chat_with_support.dart';
@@ -61,6 +62,7 @@ class _FaqScreenState extends State<FaqScreen> {
                   .where((section) => section.items.isNotEmpty)
                   .toList();
               return ListView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.zero,
                 children: [
                   Stack(
@@ -204,7 +206,7 @@ class _FaqScreenState extends State<FaqScreen> {
         const Icon(Icons.search, size: 22, color: _purple),
         const SizedBox(width: 10),
         Expanded(
-          child: TextField(
+          child: AppSearchInput(
             controller: _searchController,
             onChanged: (value) => setState(() => _query = value),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -334,7 +336,11 @@ class _FaqScreenState extends State<FaqScreen> {
       children: [
         FixedButtonLayout(
           child: TextButton(
-            onPressed: () => Get.to(() => const SupportChatScreen()),
+            onPressed: () => Get.to(
+              () => const SupportChatScreen(),
+              transition: Transition.rightToLeft,
+              popGesture: false,
+            ),
             child: ButtonLabel(
               'faq_footer_support'.tr,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

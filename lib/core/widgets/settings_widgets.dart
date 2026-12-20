@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import '../localization/localization_service.dart';
 import '../themes/app_dark_colors.dart';
+
+extension SettingsDirection on Widget {
+  /// Gives the settings content its Arabic reading direction.
+  Widget withSettingsDirection() => LocalizationService.isArabic
+      ? Directionality(textDirection: TextDirection.rtl, child: this)
+      : this;
+}
 
 /// Shared building blocks for the settings-style screens (Account, Privacy,
 /// Notifications, Account Center...). Shares row spacing and the gap
@@ -96,6 +104,7 @@ class SettingsRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleDirection,
     this.leadingIcon,
     this.trailing,
     this.onTap,
@@ -105,6 +114,7 @@ class SettingsRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final TextDirection? subtitleDirection;
   final IconData? leadingIcon;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -140,6 +150,10 @@ class SettingsRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle!,
+                      textDirection: subtitleDirection,
+                      textAlign: Directionality.of(context) == TextDirection.rtl
+                          ? TextAlign.right
+                          : TextAlign.left,
                       style: textTheme.bodyMedium?.copyWith(
                         color: context.shellTextSecondary,
                       ),

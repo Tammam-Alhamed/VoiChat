@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
 
+import '../../../core/localization/localization_service.dart';
 import '../../../core/themes/app_dark_colors.dart';
 import '../../../core/helpers/avatar_helper.dart';
 import '../../../core/helpers/wallet_helper.dart';
+import '../../../core/widgets/app_refresh_indicator.dart';
 import '../../../core/widgets/app_search_field.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/button_label.dart';
@@ -44,6 +47,7 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
     return Scaffold(
       backgroundColor: context.shellBackground,
       appBar: AppBar(
+        centerTitle: LocalizationService.isArabic ? false : null,
         leadingWidth: 44,
         titleSpacing: 4,
         backgroundColor: Colors.transparent,
@@ -57,12 +61,12 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Manage Creators',
+          'manage_creators'.tr,
           style: TextStyle(
             color: context.shellTextPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
+            letterSpacing: LocalizationService.isArabic ? 0 : -0.5,
           ),
         ),
         actions: [
@@ -104,9 +108,11 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
                   }
 
                   if (provider.pageState == PageState.empty) {
-                    return RefreshIndicator(
+                    return AppRefreshIndicator(
                       onRefresh: () => provider.fetchCreators(),
                       child: ListView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         physics: const AlwaysScrollableScrollPhysics(),
                         children: [
                           SizedBox(
@@ -133,6 +139,8 @@ class _ManageCreatorsScreenState extends State<ManageCreatorsScreen> {
                   return Skeletonizer(
                     enabled: isLoading,
                     child: GridView.builder(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,

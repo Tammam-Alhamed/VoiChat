@@ -10,6 +10,7 @@ import '../../features/chat/viewmodel/chat_viewmodel.dart';
 import '../../features/follow/followings_followers_provider.dart';
 import '../../features/home/tabs/messages/viewmodel/messages_tab_viewmodel.dart';
 import '../../features/notification/notifications_provider.dart';
+import '../../features/profile/data/profile_remote_data_source.dart';
 import '../../features/profile/state/target_profile_provider.dart';
 import '../../features/settings/block/blocked_users_provider.dart';
 import '../../features/settings/creators/manage_creators_provider.dart';
@@ -61,6 +62,9 @@ Future<void> init() async {
 
   // Providers
   _initializeProviders(sl);
+  SessionManager.addResetHook(
+    () => sl<ProfileRemoteDataSource>().clearEarningsCache(),
+  );
   SessionManager.addResetHook(() {
     final BuildContext? ctx = Get.context;
     if (ctx != null) {
@@ -101,8 +105,12 @@ void _initializeProviders(GetIt sl) {
   sl.registerFactory(
     () => BlockedUsersProvider(serviceHelper: sl<ServiceHelper>()),
   );
+  sl.registerLazySingleton(() => ProfileRemoteDataSource(sl<ServiceHelper>()));
   sl.registerFactory(
-    () => TargetProfileProvider(serviceHelper: sl<ServiceHelper>()),
+    () => TargetProfileProvider(
+      serviceHelper: sl<ServiceHelper>(),
+      profileSource: sl<ProfileRemoteDataSource>(),
+    ),
   );
 
   sl.registerLazySingleton(

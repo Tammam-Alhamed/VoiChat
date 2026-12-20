@@ -30,6 +30,38 @@ class BlockedUsersProvider extends ChangeNotifier {
   BlockedUsersProvider({required ServiceHelper serviceHelper})
     : _serviceHelper = serviceHelper;
 
+  Future<ApiStatus> _fetchBlockedPage(int page) => _serviceHelper.getHelper(
+    target: '/v1/users/blocked?page=$page&limit=$_limit',
+    token: 'provider',
+  );
+
+  /// Checks the server list without changing the settings page's pagination.
+  Future<bool?> isUserBlocked(String userId) async {
+    final token = _serviceHelper.storeHelper.getAccessToken();
+    var loaded = 0;
+    try {
+      for (var page = 1; ; page++) {
+        final response = await _fetchBlockedPage(page);
+        if (response is! Success ||
+            token != _serviceHelper.storeHelper.getAccessToken()) {
+          return null;
+        }
+        final body = jsonDecode(response.data) as Map<String, dynamic>;
+        final users = body['data'] as List;
+        if (users.whereType<Map<String, dynamic>>().any(
+          (user) => user['id']?.toString() == userId,
+        )) {
+          return true;
+        }
+        loaded += users.length;
+        final total = (body['total'] as num?)?.toInt() ?? loaded;
+        if (users.isEmpty || loaded >= total) return false;
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+
   void reset() {
     _listGeneration++;
     blockedUsers.clear();
@@ -47,10 +79,7 @@ class BlockedUsersProvider extends ChangeNotifier {
     final generation = _listGeneration;
     notifyListeners();
 
-    ApiStatus response = await _serviceHelper.getHelper(
-      target: "/v1/users/blocked?page=$_currentPage&limit=$_limit",
-      token: "provider",
-    );
+    final response = await _fetchBlockedPage(_currentPage);
     if (generation != _listGeneration) return;
 
     if (response is Success) {
@@ -86,10 +115,7 @@ class BlockedUsersProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await _serviceHelper.getHelper(
-        target: "/v1/users/blocked?page=$nextPage&limit=$_limit",
-        token: "provider",
-      );
+      final response = await _fetchBlockedPage(nextPage);
       if (generation != _listGeneration || response is! Success) return false;
       final decodedData = jsonDecode(response.data);
       final List<dynamic> dataList = decodedData['data'] ?? [];
@@ -114,11 +140,11 @@ class BlockedUsersProvider extends ChangeNotifier {
   }
 
   /// إلغاء حظر مستخدم
-  Future<void> unblockUser({
+  Future<bool> unblockUser({
     required String userId,
     required String userName,
   }) async {
-    if (unblockLoaders[userId] == true) return;
+    if (unblockLoaders[userId] == true) return false;
 
     unblockLoaders[userId] = true;
     notifyListeners();
@@ -146,5 +172,6 @@ class BlockedUsersProvider extends ChangeNotifier {
       ToastHelper.showErrorToast(message: response.errorResponse.toString());
     }
     notifyListeners();
+    return response is Success;
   }
 }

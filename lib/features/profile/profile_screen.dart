@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -9,14 +8,19 @@ import 'package:shoeebapk/features/chat/chat_screen.dart';
 import 'package:shoeebapk/features/profile/state/target_profile_provider.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
-import 'package:shoeebapk/core/widgets/profile_photo_viewer.dart';
 import 'package:shoeebapk/core/widgets/app_state_view.dart';
-import 'package:shoeebapk/core/helpers/wallet_helper.dart';
+import 'package:shoeebapk/core/widgets/settings_app_bar.dart';
 import '../calls/state/calls_provider.dart';
+import '../follow/following_followers.dart';
+import '../home/tabs/profile/widget/full_screen_image_viewer.dart';
 import '../home/tabs/profile/widget/state_item.dart';
+import 'profile_count_format.dart';
 import 'profile_location_label.dart';
 import 'state/profile_page_state.dart';
 import 'widgets/block_user_dialog.dart';
+import 'widgets/profile_connection_preview.dart';
+import 'widgets/profile_likes_dialog.dart';
+import 'widgets/profile_media_scroll.dart';
 import 'widgets/report_user_dialog.dart';
 import 'widgets/states_widgets.dart';
 
@@ -50,6 +54,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
 
     // استدعاء الباكيند عند الدخول للشاشة
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<TargetProfileProvider>().reset(userId: widget.userId);
       context.read<TargetProfileProvider>().getProfile(userId: widget.userId);
     });
@@ -59,6 +64,25 @@ class _ProfileScreenState extends State<TargetProfileScreen>
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openFollowList(FollowList initialList) async {
+    final provider = context.read<TargetProfileProvider>();
+    final currentProfile =
+        provider.targetId == widget.userId ? provider.profile : null;
+    await Get.to<void>(
+      () => FollowingScreen(
+        userId: widget.userId,
+        initialList: initialList,
+        followersCount: currentProfile?.followersCount,
+        followingCount: currentProfile?.followingCount,
+      ),
+    );
+    if (!mounted || provider.targetId == widget.userId) return;
+
+    // A profile opened from the list may have replaced the shared profile.
+    provider.reset(userId: widget.userId);
+    provider.getProfile(userId: widget.userId);
   }
 
   void _onTabTapped(int index) {
@@ -213,6 +237,20 @@ class _ProfileScreenState extends State<TargetProfileScreen>
         if (provider.pageState == ProfilePageState.empty) {
           return ProfileEmptyWidget(onBack: () => Get.back());
         }
+        if (provider.targetId == widget.userId &&
+            provider.pageState == ProfilePageState.offline) {
+          return Scaffold(
+            backgroundColor: context.shellBackground,
+            appBar: SettingsAppBar(title: 'profile'.tr),
+            body: widget.userName.trim().isEmpty
+                ? AppStateView.offline(onRetry: provider.retry)
+                : ProfileConnectionPreview(
+                    name: widget.userName,
+                    avatar: widget.userImage,
+                    onRetry: provider.retry,
+                  ),
+          );
+        }
         if (provider.pageState.hasError) {
           return ProfileErrorWidget(
             error: provider.error ?? 'profile_load_failed'.tr,
@@ -223,6 +261,9 @@ class _ProfileScreenState extends State<TargetProfileScreen>
 
         // إذا كانت الستيت تحميل (Loading) أو جاهزة (Loaded)
         final isLoading = provider.pageState == ProfilePageState.loading;
+        final profileImage = isLoading
+            ? widget.userImage
+            : provider.profile?.profileImage;
 
         return Scaffold(
           backgroundColor: context.shellBackground,
@@ -328,16 +369,12 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                             // pinch-to-zoom (uses the freshest photo once
                             // the profile has loaded).
                             GestureDetector(
-                              onTap: () => ProfilePhotoViewer.open(
-                                context,
-                                AvatarHelper.hasRealPhoto(
-                                      provider.profile?.profileImage,
+                              onTap: AvatarHelper.hasRealPhoto(profileImage)
+                                  ? () => FullScreenImageViewer.open(
+                                      context,
+                                      profileImage,
                                     )
-                                    ? provider.profile!.profileImage
-                                    : widget.userImage,
-                                heroTag:
-                                    'profile_avatar_${widget.userName}_${widget.index}',
-                              ),
+                                  : null,
                               child: Hero(
                                 tag:
                                     'profile_avatar_${widget.userName}_${widget.index}',
@@ -345,7 +382,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                   backgroundColor: Colors.grey[100],
                                   radius: 35,
                                   backgroundImage: AvatarHelper.resolve(
-                                    widget.userImage,
+                                    profileImage,
                                   ),
                                 ),
                               ),
@@ -404,6 +441,7 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                                     child: ProfileLocationCaption(
                                       country: provider.profile?.country,
                                       birthdate: provider.profile?.birthdate,
+                                      showUnknownCountry: isLoading,
                                     ),
                                   ),
                                 ],
@@ -425,33 +463,44 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             Flexible(
-                              child: StatItem(
-                                number: isLoading
-                                    ? "000"
-                                    : WalletHelper.formatAmount(
-                                        provider.profile!.totalEarnings,
-                                      ),
-                                label: 'profile_earned'.tr,
+                              child: InkWell(
+                                onTap: isLoading
+                                    ? null
+                                    : () => _openFollowList(FollowList.followers),
+                                child: StatItem(
+                                  number: isLoading
+                                      ? '000'
+                                      : formatProfileCount(
+                                          provider.profile!.followersCount,
+                                        ),
+                                  label: 'followers'.tr,
+                                ),
                               ),
                             ),
                             Flexible(
-                              child: StatItem(
-                                number: isLoading
-                                    ? "000"
-                                    : provider.profile!.followersCount
-                                          .toString()
-                                          .replaceFirst(".00", ""),
-                                label: 'followers'.tr,
+                              child: InkWell(
+                                onTap: isLoading
+                                    ? null
+                                    : () => _openFollowList(FollowList.following),
+                                child: StatItem(
+                                  number: isLoading
+                                      ? '000'
+                                      : formatProfileCount(
+                                          provider.profile!.followingCount,
+                                        ),
+                                  label: 'following'.tr,
+                                ),
                               ),
                             ),
                             Flexible(
-                              child: StatItem(
-                                number: isLoading
-                                    ? "000"
-                                    : provider.profile!.followingCount
-                                          .toString()
-                                          .replaceFirst(".00", ""),
-                                label: 'following'.tr,
+                              child: InkWell(
+                                onTap: isLoading
+                                    ? null
+                                    : () => showProfileLikesDialog(context),
+                                child: StatItem(
+                                  number: isLoading ? '000' : '—',
+                                  label: 'profile_likes'.tr,
+                                ),
                               ),
                             ),
                           ],
@@ -499,8 +548,13 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                       ),
 
                       const SizedBox(height: 24),
-
-                      // Tabs Area (التصميم الأصلي الثابت للزبون)
+                    ],
+                  ),
+                ),
+                ProfileMediaHeader(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       _buildTabs(),
                       const SizedBox(height: 8),
                       Container(
@@ -524,9 +578,28 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                 children: [
                   Skeletonizer(
                     enabled: isLoading,
-                    child: _buildPhotosGrid(provider),
+                    child: ProfileMediaScroll(
+                      key: PageStorageKey('${widget.userId}_profile_posts'),
+                      sliver: ProfilePostsGrid(
+                        posts: provider.profile?.posts ?? [],
+                        videos: false,
+                        isLoading: isLoading,
+                        emptyMessageKey: 'user_photos_will_appear_here',
+                      ),
+                    ),
                   ),
-                  _buildNoVideosPlaceholder(),
+                  Skeletonizer(
+                    enabled: isLoading,
+                    child: ProfileMediaScroll(
+                      key: PageStorageKey('${widget.userId}_profile_videos'),
+                      sliver: ProfilePostsGrid(
+                        posts: provider.profile?.posts ?? [],
+                        videos: true,
+                        isLoading: isLoading,
+                        emptyMessageKey: 'user_videos_will_appear_here',
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -575,12 +648,10 @@ class _ProfileScreenState extends State<TargetProfileScreen>
                   labelStyle: labelStyle,
                   textColor: Colors.black,
                   bgColor: const Color(0xFFEDEDED),
-                  onTap: () => Get.to(
-                    ChatScreen(
-                      receiverId: widget.userId,
-                      userName: widget.userName,
-                      userAvatar: widget.userImage,
-                    ),
+                  onTap: () => ChatScreen.open(
+                    receiverId: widget.userId,
+                    userName: widget.userName,
+                    userAvatar: widget.userImage,
                   ),
                 ),
               ),
@@ -631,56 +702,6 @@ class _ProfileScreenState extends State<TargetProfileScreen>
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPhotosGrid(TargetProfileProvider provider) {
-    final posts = provider.profile?.posts ?? [];
-
-    if (provider.pageState != ProfilePageState.loading && posts.isEmpty) {
-      return AppStateView.centeredEmpty(
-        key: const ValueKey('no_photos'),
-        title: 'no_photos_yet'.tr,
-        message: 'user_photos_will_appear_here'.tr,
-      );
-    }
-
-    // في حال وجود صور، خلي الـ Grid هو اللي يعمل Scroll
-    return GridView.builder(
-      key: const ValueKey('photos_grid'),
-      shrinkWrap: true,
-      physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 2,
-        mainAxisSpacing: 2,
-        childAspectRatio: 0.9,
-      ),
-      itemCount: provider.pageState == ProfilePageState.loading
-          ? 4
-          : posts.length,
-      itemBuilder: (context, index) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[200],
-            image: provider.pageState == ProfilePageState.loading
-                ? null
-                : DecorationImage(
-                    image: CachedNetworkImageProvider(posts[index].mediaUrl),
-                    fit: BoxFit.cover,
-                  ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildNoVideosPlaceholder() {
-    return AppStateView.centeredEmpty(
-      key: const ValueKey('no_videos'),
-      title: 'no_videos_yet'.tr,
-      message: 'user_videos_will_appear_here'.tr,
     );
   }
 }

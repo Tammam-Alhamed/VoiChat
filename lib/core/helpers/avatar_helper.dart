@@ -10,7 +10,7 @@ import '../assets_manager.dart';
 /// real uploaded photo.
 ///
 /// Two things count as "no real photo":
-///  1. `null` / empty string — the person never set one.
+///  1. Missing values and the bundled default avatar.
 ///  2. A Google-hosted photo URL (`*.googleusercontent.com`, the domain
 ///     Google's OAuth `picture` claim always comes from) — that's a photo
 ///     the person never actually chose in this app, just whatever Google
@@ -20,9 +20,12 @@ class AvatarHelper {
 
   /// True only when [url] is a photo the user actually chose in-app.
   static bool hasRealPhoto(String? url) {
-    if (url == null || url.isEmpty) return false;
-    if (url.contains('googleusercontent.com')) return false;
-    return true;
+    final value = url?.trim();
+    return value != null &&
+        value.isNotEmpty &&
+        value != 'null' &&
+        value != AssetsManager.defaultProfileImage &&
+        !value.contains('googleusercontent.com');
   }
 
   /// Resolves [url] to the right [ImageProvider] — the bundled default

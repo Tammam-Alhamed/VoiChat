@@ -3,17 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/features/chat/chat_screen.dart';
+import 'package:shoeebapk/features/profile/profile_count_format.dart';
 import 'package:shoeebapk/features/profile/profile_location_label.dart';
 import 'package:shoeebapk/features/profile/state/profile_page_state.dart';
 import 'package:shoeebapk/features/profile/state/target_profile_provider.dart';
 import 'package:shoeebapk/features/profile/widgets/block_user_dialog.dart';
+import 'package:shoeebapk/features/profile/widgets/profile_likes_dialog.dart';
 import 'package:shoeebapk/features/profile/widgets/report_user_dialog.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../core/helpers/store_helper.dart';
 import '../core/helpers/toast_helper.dart';
 import '../core/helpers/avatar_helper.dart';
-import '../core/helpers/wallet_helper.dart';
 import '../core/network/service_helper.dart';
 import '../core/utils/api_status.dart';
 import '../core/widgets/app_state_view.dart';
@@ -221,20 +222,27 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                               _statItem(
                                 isLoading
                                     ? '--'
-                                    : WalletHelper.formatAmount(
-                                        profile!.totalEarnings,
+                                    : formatProfileCount(
+                                        profile!.followersCount,
                                       ),
-                                'profile_earned'.tr,
-                              ),
-                              const SizedBox(width: 20),
-                              _statItem(
-                                isLoading ? '--' : '${profile!.followersCount}',
                                 'followers'.tr,
                               ),
                               const SizedBox(width: 20),
                               _statItem(
-                                isLoading ? '--' : '${profile!.followingCount}',
+                                isLoading
+                                    ? '--'
+                                    : formatProfileCount(
+                                        profile!.followingCount,
+                                      ),
                                 'following'.tr,
+                              ),
+                              const SizedBox(width: 20),
+                              _statItem(
+                                isLoading ? '--' : '—',
+                                'profile_likes'.tr,
+                                onTap: isLoading
+                                    ? null
+                                    : () => showProfileLikesDialog(context),
                               ),
                             ],
                           ),
@@ -272,12 +280,10 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
                             ? null
                             : () {
                                 if (profile?.isFollowing == true) {
-                                  Get.to(
-                                    () => ChatScreen(
-                                      receiverId: widget.userId,
-                                      userName: widget.userName,
-                                      userAvatar: widget.userImage,
-                                    ),
+                                  ChatScreen.open(
+                                    receiverId: widget.userId,
+                                    userName: widget.userName,
+                                    userAvatar: widget.userImage,
                                   );
                                 } else {
                                   provider.followUser(userId: widget.userId);
@@ -355,26 +361,29 @@ class _MiniProfileSheetState extends State<MiniProfileSheet> {
     );
   }
 
-  Widget _statItem(String value, String label) {
+  Widget _statItem(String value, String label, {VoidCallback? onTap}) {
     return Flexible(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ButtonLabel(
-            value,
-            alignment: AlignmentDirectional.centerStart,
-            scaleWithSystem: true,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Colors.white,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ButtonLabel(
+              value,
+              alignment: AlignmentDirectional.centerStart,
+              scaleWithSystem: true,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+              ),
             ),
-          ),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.white54,
+            Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Colors.white54,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

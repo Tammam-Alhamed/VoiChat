@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
 
+import '../../../core/localization/localization_service.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../state/call_rating_state_provider.dart';
 import 'feed_back_item.dart';
@@ -28,6 +30,7 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
+        centerTitle: LocalizationService.isArabic ? false : null,
         leadingWidth: 44,
         titleSpacing: 4,
         backgroundColor: Colors.transparent,
@@ -41,10 +44,10 @@ class _CallRatingScreenState extends State<CallRatingScreen> {
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Text(
-          'Call Rating',
+          'call_rating'.tr,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             color: Colors.black87,
-            letterSpacing: -0.5,
+            letterSpacing: LocalizationService.isArabic ? 0 : -0.5,
           ),
         ),
       ),

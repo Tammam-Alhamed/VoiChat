@@ -22,6 +22,7 @@ import '../features/calls/state/calls_provider.dart';
 import '../features/profile/state/target_profile_provider.dart';
 import '../features/home/presentation/controllers/navigation_controller.dart';
 import '../features/home/tabs/messages/ui/messages_tab.dart';
+import '../features/live/presentation/controllers/live_entry_controller.dart';
 import 'gifts_bottom_sheet.dart';
 import 'gift_overlay.dart';
 import 'gift_banner_queue.dart';
@@ -128,6 +129,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
   bool _isCameraOff = false;
   bool _isConnecting = true;
   bool _isCleanedUp = false;
+  bool _hostEndConfirmed = false;
+  Future<bool>? _hostEndRequest;
   String? _connectionError;
   int _viewerCount = 0;
   bool _isFrontCamera = true;
@@ -407,7 +410,11 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
     });
 
     _socket.on('live_ended', (data) {
-      if (!widget.isHost && mounted) {
+      if (!mounted) return;
+      if (widget.isHost) {
+        _hostEndConfirmed = true;
+        Get.find<LiveEntryController>().markBroadcastEnded(widget.hostId);
+      } else {
         _onLiveEndedByBroadcaster();
       }
     });
@@ -849,7 +856,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
   }
 
   void _onLiveEndedByBroadcaster() {
-    if (!mounted) return;
+    if (!mounted || _streamEnded) return;
+    Get.find<LiveEntryController>().markBroadcastEnded(widget.hostId);
     // Replace the live UI with the real Stream Ended screen (host photo,
     // real Follow button, countdown into the next active live) instead of
     // a dead-end "OK" dialog.
@@ -1243,24 +1251,19 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
     );
   }
 
-  Future<void> _forceEndLive() async {
-    final token = _storeHelper.getAccessToken();
+  Future<bool> _endHostSession({bool showError = false}) {
+    if (_hostEndConfirmed) return Future.value(true);
+    return _hostEndRequest ??= _requestHostEnd(showError);
+  }
+
+  Future<bool> _requestHostEnd(bool showError) async {
     try {
-      if (widget.isHost) {
-        await _serviceHelper.postHelper(
-          target: '/v1/live/end',
-          token: token,
-          data: {"rem": "yes"},
-        );
-      } else {
-        await _serviceHelper.postHelper(
-          target: '/v1/live/${widget.liveId}/leave',
-          token: token,
-          data: {"hi": "ok"},
-        );
-      }
-    } catch (e) {
-      if (kDebugMode) print("Error in force end/leave: $e");
+      final ended = await Get.find<LiveEntryController>()
+          .endHostedBroadcast(widget.hostId, showError: showError);
+      _hostEndConfirmed = _hostEndConfirmed || ended;
+      return _hostEndConfirmed;
+    } finally {
+      _hostEndRequest = null;
     }
   }
 
@@ -1272,11 +1275,7 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
     final token = _storeHelper.getAccessToken();
     try {
       if (widget.isHost) {
-        await _serviceHelper.postHelper(
-          target: '/v1/live/end',
-          token: token,
-          data: {"rem": "yes"},
-        );
+        await _endHostSession();
       } else {
         await _serviceHelper.postHelper(
           target: '/v1/live/${widget.liveId}/leave',
@@ -1324,13 +1323,14 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
   }
 
   Future<void> _confirmExit() async {
+    if (_hostEndRequest != null) return;
     final shouldExit = widget.isHost
         ? await _showEndStreamSheet()
         : await _showLeaveSheet();
 
-    if (shouldExit == true) {
-      Get.back();
-    }
+    if (shouldExit != true || !mounted) return;
+    if (widget.isHost && !await _endHostSession(showError: true)) return;
+    if (mounted) Get.back();
   }
 
   // Matches the "End Stream?" bottom sheet: real diamonds earned this
@@ -1729,8 +1729,9 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
                 FixedButtonLayout(
                   child: ElevatedButton.icon(
                     onPressed: () async {
-                      await _forceEndLive();
-                      Get.back();
+                      if (await _endHostSession(showError: true) && mounted) {
+                        Get.back();
+                      }
                     },
                     icon: const Icon(Icons.stop_circle, color: Colors.white),
                     label: const ButtonLabel("Force End Live"),
@@ -2490,8 +2491,8 @@ class _LiveStreamingScreenState extends State<LiveStreamingScreen>
         ],
       );
     } else {
-      final current = WalletHelper.formatAmount(goal.currentAmount);
-      final target = WalletHelper.formatAmount(goal.targetAmount);
+      final current = WalletHelper.formatCoins(goal.currentAmount);
+      final target = WalletHelper.formatCoins(goal.targetAmount);
       label = Row(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -5,6 +5,7 @@ import 'package:shoeebapk/core/themes/app_dark_colors.dart';
 import 'package:shoeebapk/features/settings/notifications_settings_screen.dart';
 import 'package:shoeebapk/features/settings/payout/payout_screen.dart';
 
+import '../../core/localization/localization_service.dart';
 import '../../core/widgets/settings_app_bar.dart';
 import '../../core/widgets/settings_widgets.dart';
 import 'account_setting_screen.dart';
@@ -248,7 +249,10 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
 
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: SettingsAppBar(title: 'account_center'.tr),
+      appBar: SettingsAppBar(
+        title: 'account_center'.tr,
+        useSettingsDirection: true,
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -275,7 +279,7 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
             ),
           ],
         ),
-      ),
+      ).withSettingsDirection(),
     );
   }
 
@@ -289,7 +293,7 @@ class _AccountCenterScreenState extends State<AccountCenterScreen>
         title.toUpperCase(),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
           color: context.shellTextSecondary,
-          letterSpacing: 1.2,
+          letterSpacing: LocalizationService.isArabic ? 0 : 1.2,
         ),
       ),
     );

@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shoeebapk/features/calls/state/calls_provider.dart';
 import '../../../../core/themes/app_dark_colors.dart';
-import '../../../../core/themes/colors.dart';
 import '../../../../core/helpers/avatar_helper.dart';
 import '../../../profile/profile_screen.dart';
 import '../../domain/entities/call_history.dart';
@@ -15,20 +14,14 @@ class RecentCallsListItem extends StatelessWidget {
   final CallHistory call;
   final int index;
   final SessionData splashResponse;
-  final bool isSelected;
-  final bool isSelectionMode;
   final VoidCallback? onLongPress;
-  final VoidCallback? onTapToggle;
 
   const RecentCallsListItem({
     super.key,
     required this.call,
     required this.index,
     required this.splashResponse,
-    this.isSelected = false,
-    this.isSelectionMode = false,
     this.onLongPress,
-    this.onTapToggle,
   });
 
   /// Messaging-app-style compact date/time, from closest to farthest:
@@ -77,22 +70,12 @@ class RecentCallsListItem extends StatelessWidget {
         : "assets/icons/audio_call_accepted_incoming.png";
     const videoIcon = "assets/icons/call_video.png";
 
-    final durationString = call.duration > 0 ? "${call.duration}s" : null;
+    final duration = call.duration > 0 ? formatDuration(call.duration) : null;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeInOut,
-      width: double.infinity,
-      // No horizontal margin/border-radius: the highlight color must
-      // reach both screen edges, and stay square so two selected rows
-      // stacked back to back paint as one unbroken block with no seam.
+    return Padding(
       padding: const EdgeInsets.only(left: 21, right: 21, top: 12, bottom: 12),
-      color: isSelected
-          ? MainColors.primary.withOpacity(0.1)
-          : Colors.transparent,
       child: GestureDetector(
         onLongPress: onLongPress,
-        onTap: isSelectionMode ? onTapToggle : null,
         behavior: HitTestBehavior.opaque,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -101,116 +84,82 @@ class RecentCallsListItem extends StatelessWidget {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: isSelectionMode
-                        ? onTapToggle
-                        : () {
-                            Get.to(
-                              () => TargetProfileScreen(
-                                userId: user.id,
-                                userName: name,
-                                userImage: avatar,
-                                index: index,
-                              ),
-                            );
-                          },
+                    onTap: () => Get.to(
+                      () => TargetProfileScreen(
+                        userId: user.id,
+                        userName: name,
+                        userImage: avatar,
+                        index: index,
+                      ),
+                    ),
                     child: Hero(
                       tag: 'profile_avatar_${name}_$index',
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: context.shellAvatarPlaceholder,
-                            radius: 24,
-                            backgroundImage: AvatarHelper.resolve(avatar),
-                          ),
-                          if (isSelected)
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: MainColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.check,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ),
-                            ),
-                        ],
+                      child: CircleAvatar(
+                        backgroundColor: context.shellAvatarPlaceholder,
+                        radius: 24,
+                        backgroundImage: AvatarHelper.resolve(avatar),
                       ),
                     ),
                   ),
                   const SizedBox(width: 21),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Hero(
-                        tag: 'profile_name_${name}_$index',
-                        child: Material(
-                          color: Colors.transparent,
-                          child: Text(
-                            name,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: context.shellTextPrimary,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Hero(
+                          tag: 'profile_name_${name}_$index',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(color: context.shellTextPrimary),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        subtitle,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: context.themedColor(
-                            Colors.black54,
-                            AppDarkColors.textSecondary,
-                          ),
+                        const SizedBox(height: 6),
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: context.shellTextSecondary),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
             Row(
               children: [
-                if (durationString != null)
+                if (duration != null)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
                     child: Text(
-                      durationString == null
-                          ? ""
-                          : formatDuration(
-                              int.parse(
-                                durationString.toString().replaceAll('s', ''),
-                              ),
-                            ),
+                      duration,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: context.shellTextPrimary,
                       ),
                     ),
                   ),
-                // Hidden in selection mode so a stray tap can't place a call
-                // while the user is picking rows to delete.
-                if (!isSelectionMode) ...[
-                  _AnimatedIconButton(
-                    imagePath: audioIcon,
-                    call: call,
-                    name: name,
-                    id: user.id,
-                    avatar: avatar,
-                  ),
-                  const SizedBox(width: 10),
-                  _AnimatedIconButton(
-                    imagePath: videoIcon,
-                    call: call,
-                    id: user.id,
-                    name: user.name,
-                    avatar: avatar,
-                  ),
-                ],
+                _AnimatedIconButton(
+                  imagePath: audioIcon,
+                  call: call,
+                  name: name,
+                  id: user.id,
+                  avatar: avatar,
+                ),
+                const SizedBox(width: 10),
+                _AnimatedIconButton(
+                  imagePath: videoIcon,
+                  call: call,
+                  id: user.id,
+                  name: user.name,
+                  avatar: avatar,
+                ),
               ],
             ),
           ],

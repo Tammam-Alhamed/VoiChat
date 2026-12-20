@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 
+import '../../../../app/di/injection_container.dart';
 import '../../../../core/constants.dart';
 import '../../../../core/domain/entities/client_user.dart';
 import '../../../../core/error/result.dart';
@@ -11,6 +12,8 @@ import '../../../../testlivekit/live_goal.dart';
 import '../../../../testlivekit/live_premium.dart';
 import '../../../../testlivekit/premium_join_screen.dart';
 import '../../../../testlivekit/test_designed_live_room.dart';
+import '../../../discover/presentation/controllers/discover_controller.dart';
+import '../../../home/tabs/messages/viewmodel/messages_tab_viewmodel.dart';
 import '../../../session/presentation/controllers/session_controller.dart';
 import '../../domain/entities/live_session_access.dart';
 import '../../domain/usecases/end_live.dart';
@@ -41,6 +44,27 @@ class LiveEntryController extends GetxController {
   static const String _sfuHost = 'wss://sfu-st.voichat.live';
 
   bool _checkingResumable = false;
+
+  void markBroadcastEnded(String hostId) {
+    if (hostId.isEmpty) return;
+    sl<MessagesTabViewModel>().updateLiveStatus(hostId, isLive: false);
+    Get.find<DiscoverController>().onUserEndLive(hostId);
+  }
+
+  Future<bool> endHostedBroadcast(
+    String hostId, {
+    required bool showError,
+  }) async {
+    final result = await _endLive(const NoParams());
+    if (result case Err(:final failure)) {
+      if (showError) ToastHelper.showErrorToast(message: failure.message);
+      return false;
+    }
+    if (Get.find<SessionController>().session?.user?.id == hostId) {
+      markBroadcastEnded(hostId);
+    }
+    return true;
+  }
 
   /// Opens [user]'s broadcast [stream] as a viewer. Premium rooms the user
   /// hasn't paid for open the "Join now" screen instead.
@@ -153,7 +177,8 @@ class LiveEntryController extends GetxController {
         ToastHelper.showInfoToast(message: 'That live has already ended');
       }
     } else if (resume == false) {
-      await _endLive(const NoParams());
+      final hostId = Get.find<SessionController>().session?.user?.id;
+      if (hostId != null) await endHostedBroadcast(hostId, showError: true);
     }
   }
 

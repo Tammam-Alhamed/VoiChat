@@ -20,6 +20,7 @@ class AppSearchField extends StatelessWidget {
     this.hintText = 'search',
     this.onChanged,
     this.onTap,
+    this.onTapOutside,
     this.readOnly = false,
     this.autofocus = false,
     this.focusNode,
@@ -32,6 +33,7 @@ class AppSearchField extends StatelessWidget {
   final String hintText;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
+  final TapRegionCallback? onTapOutside;
   final bool readOnly;
   final bool autofocus;
   final FocusNode? focusNode;
@@ -62,10 +64,11 @@ class AppSearchField extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: TextField(
+            child: AppSearchInput(
               controller: controller,
               onChanged: onChanged,
               onTap: onTap,
+              onTapOutside: onTapOutside,
               readOnly: readOnly,
               autofocus: autofocus,
               focusNode: focusNode,
@@ -88,6 +91,71 @@ class AppSearchField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Search input shared by the standard field and search screens with a
+/// custom decoration. An inactive route cannot restore focus to this input.
+class AppSearchInput extends StatefulWidget {
+  const AppSearchInput({
+    super.key,
+    required this.decoration,
+    this.controller,
+    this.focusNode,
+    this.style,
+    this.onChanged,
+    this.onSubmitted,
+    this.onTap,
+    this.onTapOutside,
+    this.textInputAction,
+    this.readOnly = false,
+    this.autofocus = false,
+  });
+
+  final InputDecoration decoration;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final TextStyle? style;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onTap;
+  final TapRegionCallback? onTapOutside;
+  final TextInputAction? textInputAction;
+  final bool readOnly;
+  final bool autofocus;
+
+  @override
+  State<AppSearchInput> createState() => _AppSearchInputState();
+}
+
+class _AppSearchInputState extends State<AppSearchInput> {
+  FocusNode? _ownedFocusNode;
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownedFocusNode ??= FocusNode());
+
+  @override
+  void dispose() {
+    _ownedFocusNode?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+    return TextField(
+      controller: widget.controller,
+      focusNode: _focusNode,
+      canRequestFocus: isCurrent,
+      autofocus: isCurrent && widget.autofocus,
+      readOnly: widget.readOnly,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onTap: widget.onTap,
+      onTapOutside: widget.onTapOutside ?? (_) => _focusNode.unfocus(),
+      textInputAction: widget.textInputAction,
+      style: widget.style,
+      decoration: widget.decoration,
     );
   }
 }

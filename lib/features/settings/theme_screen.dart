@@ -109,33 +109,30 @@ class _ThemeScreenState extends State<ThemeScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 44,
-                        child: IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: context.shellTextPrimary,
-                            size: 22,
-                          ),
-                        ),
+                  SizedBox(
+                    width: 44,
+                    child: IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: context.shellTextPrimary,
+                        size: 22,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'display'.tr,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: context.shellTextPrimary,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      'display'.tr,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: context.shellTextPrimary,
+                        fontWeight: FontWeight.w500,
                       ),
-                    ],
+                    ),
                   ),
                 ],
-              ),
+              ).withSettingsDirection(),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 36, 20, 0),
@@ -166,7 +163,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                     ),
                   ),
                 ],
-              ),
+              ).withSettingsDirection(),
             ),
           ],
         ),

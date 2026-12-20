@@ -1,3 +1,5 @@
+import '../../../../profile/data/post_model.dart';
+
 class MyProfileResponse {
   final bool success;
   final String message;
@@ -46,7 +48,7 @@ class UserProfile {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final bool isOnline;
-  final List<Post> posts;
+  final List<PostModel> posts;
 
   UserProfile({
     required this.id,
@@ -78,6 +80,7 @@ class UserProfile {
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final country = json['country'];
     return UserProfile(
       id: json['id'] ?? '',
       profileId: json['profile_id'] ?? '',
@@ -87,7 +90,7 @@ class UserProfile {
       birthdate: json['birthdate'],
       bio: json['bio'],
       profileImage: json['profile_image'],
-      country: json['country'],
+      country: country is String ? country : null,
       walletBalance: json['wallet_balance'] ?? '0',
       role: json['role'] ?? '',
       isLive: json['is_live'] ?? false,
@@ -110,11 +113,7 @@ class UserProfile {
           ? DateTime.tryParse(json['updatedAt'])
           : null,
       isOnline: json['is_online'] ?? false,
-      posts:
-          (json['posts'] as List<dynamic>?)
-              ?.map((e) => Post.fromJson(e))
-              .toList() ??
-          [],
+      posts: PostModel.listFromJson(json['posts']),
     );
   }
 
@@ -145,51 +144,5 @@ class UserProfile {
     'updatedAt': updatedAt?.toIso8601String(),
     'is_online': isOnline,
     'posts': posts.map((e) => e.toJson()).toList(),
-  };
-}
-
-class Post {
-  final String id;
-  final String userId;
-  final String mediaType;
-  final String mediaUrl;
-  final String? thumbnail;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
-
-  Post({
-    required this.id,
-    required this.userId,
-    required this.mediaType,
-    required this.mediaUrl,
-    this.thumbnail,
-    this.createdAt,
-    this.updatedAt,
-  });
-
-  factory Post.fromJson(Map<String, dynamic> json) {
-    return Post(
-      id: json['id'] ?? '',
-      userId: json['user_id'] ?? '',
-      mediaType: json['media_type'] ?? '',
-      mediaUrl: json['media_url'] ?? '',
-      thumbnail: json['thumbnail'],
-      createdAt: json['createdAt'] != null
-          ? DateTime.tryParse(json['createdAt'])
-          : null,
-      updatedAt: json['updatedAt'] != null
-          ? DateTime.tryParse(json['updatedAt'])
-          : null,
-    );
-  }
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'user_id': userId,
-    'media_type': mediaType,
-    'media_url': mediaUrl,
-    'thumbnail': thumbnail,
-    'createdAt': createdAt?.toIso8601String(),
-    'updatedAt': updatedAt?.toIso8601String(),
   };
 }

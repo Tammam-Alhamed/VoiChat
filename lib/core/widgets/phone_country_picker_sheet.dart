@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 
 import '../country_helper.dart';
 import '../themes/app_dark_colors.dart';
+import 'app_search_field.dart';
 
 class PhoneCountryPickerSheet extends StatefulWidget {
   const PhoneCountryPickerSheet._({
@@ -101,7 +102,7 @@ class _PhoneCountryPickerSheetState extends State<PhoneCountryPickerSheet> {
                       horizontal: 20,
                       vertical: 12,
                     ),
-                    child: TextField(
+                    child: AppSearchInput(
                       onChanged: (value) =>
                           setState(() => _query = value.trim().toLowerCase()),
                       style: TextStyle(color: foreground, fontSize: 14),

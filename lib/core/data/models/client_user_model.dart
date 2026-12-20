@@ -13,6 +13,7 @@ class ClientUserModel extends ClientUser {
     super.isOnline,
     super.streams,
     super.followersCount,
+    super.totalEarnings,
     super.country,
     super.bio,
   });
@@ -35,6 +36,7 @@ class ClientUserModel extends ClientUser {
       isLive: json['is_live'] == true,
       isOnline: json['is_online'] == true,
       followersCount: (json['followers_count'] as num?)?.toInt() ?? 0,
+      totalEarnings: json['total_earnings']?.toString(),
       country: json['country']?.toString(),
       bio: json['bio']?.toString(),
       streams: parsedStreams,

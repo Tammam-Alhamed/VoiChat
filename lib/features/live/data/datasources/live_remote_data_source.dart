@@ -102,10 +102,20 @@ class LiveRemoteDataSourceImpl implements LiveRemoteDataSource {
 
   @override
   Future<void> endLive() async {
-    await _serviceHelper.postHelper(
+    final response = await _serviceHelper.postHelper(
       target: '/v1/live/end',
       token: 'provide',
       data: const {},
     );
+    if (response is! Success) throw response.toServerException();
+
+    if ((response.data as String).trim().isEmpty) return;
+    final body = response.bodyOrThrow;
+    if (body is Map && body['success'] == false) {
+      throw ServerException(
+        code: Constants.invalidResponse,
+        message: body['message']?.toString() ?? 'Could not end the live stream',
+      );
+    }
   }
 }

@@ -10,6 +10,7 @@ class ProfileLocationCaption extends StatelessWidget {
     super.key,
     required this.country,
     required this.birthdate,
+    this.showUnknownCountry = false,
     this.showUnknownAge = true,
     this.showLocationIcon = true,
     this.style,
@@ -17,6 +18,7 @@ class ProfileLocationCaption extends StatelessWidget {
 
   final String? country;
   final String? birthdate;
+  final bool showUnknownCountry;
   final bool showUnknownAge;
   final bool showLocationIcon;
   final TextStyle? style;
@@ -24,11 +26,8 @@ class ProfileLocationCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final countryName =
-        CountryHelper.localizedName(
-          country,
-          Get.locale?.languageCode ?? 'en',
-        ) ??
-        'profile_country_unknown'.tr;
+        CountryHelper.localizedName(country, Get.locale?.languageCode ?? 'en') ??
+        (showUnknownCountry ? 'profile_country_unknown'.tr : null);
     final date = DateTime.tryParse(birthdate ?? '');
     final age = date != null
         ? 'profile_age'.trParams({'years': AgePolicy.ageOf(date).toString()})
@@ -40,6 +39,12 @@ class ProfileLocationCaption extends StatelessWidget {
                 const TextStyle(fontSize: 14, height: 20 / 14))
             .copyWith(color: context.shellTextSecondary)
             .merge(style);
+    if (countryName == null) {
+      return age == null
+          ? const SizedBox.shrink()
+          : Text(age, style: captionStyle);
+    }
+
     final textScaler = MediaQuery.textScalerOf(context);
     final caption = age == null
         ? Text(countryName, style: captionStyle)

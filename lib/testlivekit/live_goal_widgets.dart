@@ -100,7 +100,7 @@ class GoalAchievedBanner extends StatelessWidget {
                 ).textTheme.titleLarge?.copyWith(color: Colors.white),
               ),
               Text(
-                '${_formatCoins(targetAmount)} coins reached',
+                '${WalletHelper.formatCoins(targetAmount)} coins reached',
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: Colors.white70),
@@ -121,8 +121,6 @@ const _kPurple = Color(0xFF6A3BF5);
 const _kCardColor = Color(0xFFF8F6FD);
 const _kTitleColor = Color(0xFF14142B);
 const _kMutedColor = Color(0xFF6E6E80);
-
-String _formatCoins(num value) => WalletHelper.formatAmount(value);
 
 /// Shared card shell: drag handle, close button, icon badge.
 class _GoalCard extends StatelessWidget {
@@ -236,7 +234,8 @@ class _SetGoalDialogState extends State<_SetGoalDialog> {
     }
     if (amount > _maxGoal) {
       ToastHelper.showErrorToast(
-        message: 'Goal can be at most ${_formatCoins(_maxGoal)} coins',
+        message:
+            'Goal can be at most ${WalletHelper.formatAmount(_maxGoal)} coins',
       );
       return;
     }
@@ -408,6 +407,7 @@ class _CurrentGoalDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = currentAmount;
+    final targetLabel = WalletHelper.formatCoins(amount);
     final progress = (current == null || amount <= 0)
         ? null
         : (current / amount).clamp(0.0, 1.0).toDouble();
@@ -426,7 +426,7 @@ class _CurrentGoalDialog extends StatelessWidget {
             Image.asset(AssetsManager.coin, width: 26, height: 26),
             const SizedBox(width: 10),
             Text(
-              '${_formatCoins(amount)} Coins',
+              '$targetLabel Coins',
               style: Theme.of(
                 context,
               ).textTheme.titleLarge?.copyWith(color: Color(0xFF4A4A5C)),
@@ -448,9 +448,7 @@ class _CurrentGoalDialog extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            isCompleted
-                ? '🎉 ${_formatCoins(current!)} / ${_formatCoins(amount)}'
-                : '${_formatCoins(current!)} / ${_formatCoins(amount)}',
+            '${isCompleted ? '🎉 ' : ''}${WalletHelper.formatCoins(current)} / $targetLabel',
             style: Theme.of(
               context,
             ).textTheme.bodyMedium?.copyWith(color: _kMutedColor),

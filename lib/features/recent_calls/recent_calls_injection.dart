@@ -1,5 +1,6 @@
 import '../../app/di/controller_registry.dart';
 import '../../app/di/injection_container.dart';
+import '../../core/session/session_manager.dart';
 import 'data/datasources/recent_calls_remote_data_source.dart';
 import 'data/repositories/recent_calls_repository_impl.dart';
 import 'domain/repositories/recent_calls_repository.dart';
@@ -20,5 +21,8 @@ void initRecentCallsFeature() {
 
   registerAppController(
     () => RecentCallsController(getCallHistory: sl(), deleteCallHistory: sl()),
+  );
+  SessionManager.addResetHook(
+    () => ifControllerCreated<RecentCallsController>((c) => c.reset()),
   );
 }

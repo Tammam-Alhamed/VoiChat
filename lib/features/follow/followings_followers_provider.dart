@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shoeebapk/core/constants.dart';
 import 'package:shoeebapk/core/helpers/toast_helper.dart';
+import 'package:shoeebapk/core/network/api_response.dart';
 import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 
@@ -10,6 +11,7 @@ import 'follow_user_model.dart';
 enum FollowPageState { loading, loaded, error, empty, offline }
 
 class FollowingProvider extends ChangeNotifier {
+  static const _pageSize = 50;
   final ServiceHelper _serviceHelper;
 
   List<FollowUserModel> _allFollowers = [];
@@ -23,9 +25,16 @@ class FollowingProvider extends ChangeNotifier {
 
   String _searchQuery = '';
   String get searchQuery => _searchQuery;
+  bool _disposed = false;
 
   FollowingProvider({required ServiceHelper serviceHelper})
     : _serviceHelper = serviceHelper;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   /// Performs instant filter updates locally without remote DB interaction
   void updateLocalSearch(String query) {
@@ -61,6 +70,7 @@ class FollowingProvider extends ChangeNotifier {
       target: "/v1/users/$userId/followers?page=1&limit=50",
       token: token,
     );
+    if (_disposed) return;
 
     if (response is Success) {
       final List dynamicList = jsonDecode(response.data)['data'] ?? [];
@@ -89,10 +99,8 @@ class FollowingProvider extends ChangeNotifier {
       notifyListeners();
     }
 
-    final response = await _serviceHelper.getHelper(
-      target: '/v1/users/$userId/following?page=1&limit=50',
-      token: token,
-    );
+    final response = await _fetchFollowingPage(userId, page: 1, token: token);
+    if (_disposed) return;
 
     if (response is Success) {
       final List dynamicList = jsonDecode(response.data)['data'] ?? [];
@@ -109,16 +117,53 @@ class FollowingProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? _ownerId; // whose lists are loaded (the signed-in user)
+  Future<List<FollowUserModel>> fetchMutualFollowing(String userId) async {
+    final friends = <FollowUserModel>[];
+    final seenIds = <String>{};
+    for (var page = 1; !_disposed; page++) {
+      final response = await _fetchFollowingPage(userId, page: page);
+      if (_disposed) break;
+      final body = response.bodyOrThrow;
+      if (body is! Map<String, dynamic> ||
+          body['success'] == false ||
+          body['data'] is! List) {
+        throw const FormatException('Invalid following page');
+      }
+      final rows = body['data'] as List;
+      final previousCount = seenIds.length;
+      for (final row in rows.whereType<Map<String, dynamic>>()) {
+        final user = FollowUserModel.fromJson(row);
+        if (user.id.isEmpty || user.id == userId || !seenIds.add(user.id)) {
+          continue;
+        }
+        if (user.isFriend) friends.add(user);
+      }
+      if (rows.length < _pageSize || seenIds.length == previousCount) break;
+    }
+    return friends;
+  }
+
+  Future<ApiStatus> _fetchFollowingPage(
+    String userId, {
+    required int page,
+    String token = 'provide',
+  }) => _serviceHelper.getHelper(
+    target: '/v1/users/$userId/following?page=$page&limit=$_pageSize',
+    token: token,
+  );
+
+  String? _ownerId; // The profile whose lists are loaded.
   final Set<String> _busyIds = {};
   bool isBusy(String userId) => _busyIds.contains(userId);
 
   /// Heart tap: follow if I don't follow them yet, otherwise unfollow.
   /// Updates both lists immediately, then confirms with the server (and
   /// rolls back if the server refuses).
-  Future<void> toggleFollow(FollowUserModel user, {String? ownerId}) async {
+  Future<void> toggleFollow(
+    FollowUserModel user, {
+    required String? viewerId,
+  }) async {
     if (_busyIds.contains(user.id)) return;
-    _ownerId = ownerId ?? _ownerId;
     final follow = !user.isFollowing;
 
     _busyIds.add(user.id);
@@ -134,18 +179,18 @@ class FollowingProvider extends ChangeNotifier {
             target: '/v1/users/${user.id}/unfollow',
             token: 'provide',
           );
+    if (_disposed) return;
 
     _busyIds.remove(user.id);
 
     if (response is Success) {
-      if (!follow) {
-        // No longer following → leaves my "Following" list.
-        _allFollowing.removeWhere((u) => u.id == user.id);
-        _applyFollowingFilter();
-      } else if (!_allFollowing.any((u) => u.id == user.id) &&
-          _ownerId != null) {
-        // Newly followed → shows up in "Following" too.
-        loadFollowing(_ownerId!, silent: true);
+      if (viewerId != null && _ownerId == viewerId) {
+        if (!follow) {
+          _allFollowing.removeWhere((u) => u.id == user.id);
+          _applyFollowingFilter();
+        } else if (!_allFollowing.any((u) => u.id == user.id)) {
+          loadFollowing(viewerId, silent: true);
+        }
       }
       notifyListeners();
       return;

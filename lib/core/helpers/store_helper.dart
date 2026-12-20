@@ -105,4 +105,49 @@ class StoreHelper {
   void setVibrationsEnabled(bool enabled) {
     box.write(_vibrationsKey, enabled);
   }
+
+  // Device-local preferences scoped to the account and conversation.
+  String _conversationMuteKey(String userId, String conversationId) =>
+      'chat_mute:$userId:$conversationId';
+
+  bool isConversationMuted(String userId, String conversationId) =>
+      box.read(_conversationMuteKey(userId, conversationId)) == true;
+
+  Future<void> setConversationMuted(
+    String userId,
+    String conversationId, {
+    required bool muted,
+  }) {
+    final key = _conversationMuteKey(userId, conversationId);
+    return muted ? box.write(key, true) : box.remove(key);
+  }
+
+  String _messageDeletionsKey(String userId, String conversationId) =>
+      'chat_message_deletions:$userId:$conversationId';
+
+  Map<String, dynamic> readMessageDeletions(
+    String userId,
+    String conversationId,
+  ) {
+    final raw = box.read(_messageDeletionsKey(userId, conversationId));
+    return raw is Map ? Map<String, dynamic>.from(raw) : {};
+  }
+
+  Future<void> rememberMessageDeletion(
+    String userId,
+    String conversationId,
+    String messageId, {
+    Map<String, dynamic>? deletedMessage,
+  }) {
+    final deletions = readMessageDeletions(userId, conversationId);
+    // Null means hidden locally and takes precedence over a deletion notice.
+    if (deletedMessage != null && deletions.containsKey(messageId)) {
+      final previous = deletions[messageId];
+      if (previous == null || previous is Map && previous['sender_id'] != '') {
+        return Future.value();
+      }
+    }
+    deletions[messageId] = deletedMessage;
+    return box.write(_messageDeletionsKey(userId, conversationId), deletions);
+  }
 }

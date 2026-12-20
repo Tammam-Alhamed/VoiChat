@@ -121,7 +121,7 @@ class SVIPMembershipScreen extends StatelessWidget {
                           iconPath: 'assets/icons/monthly_coins.png',
                           title: 'svip_monthly_coins'.tr,
                           description: 'svip_monthly_coins_desc'.trParams({
-                            'coins': '1,500',
+                            'coins': WalletHelper.formatCoins(1500),
                           }),
                         ),
                         SizedBox(height: 28.h),

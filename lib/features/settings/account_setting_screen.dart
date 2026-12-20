@@ -31,7 +31,7 @@ class AccountSettingScreen extends StatelessWidget {
   Widget _buildSessionScope(BuildContext context) {
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: SettingsAppBar(title: "account".tr),
+      appBar: SettingsAppBar(title: "account".tr, useSettingsDirection: true),
       body: ListView(
         padding: const EdgeInsets.symmetric(
           horizontal: SettingsMetrics.pagePadding,
@@ -48,6 +48,7 @@ class AccountSettingScreen extends StatelessWidget {
               ? SettingsRow(
                   leadingIcon: Icons.phone,
                   title: "phone_number".tr,
+                  subtitleDirection: TextDirection.ltr,
                   subtitle:
                       Get.find<SessionController>().session!.user!.phone!,
                   onTap: () => showUpdateFieldSheet(context, isPhone: true),
@@ -64,6 +65,7 @@ class AccountSettingScreen extends StatelessWidget {
               ? SettingsRow(
                   leadingIcon: Icons.mail_outline,
                   title: "Google", // brand name — not translated
+                  subtitleDirection: TextDirection.ltr,
                   subtitle:
                       Get.find<SessionController>().session!.user!.email!,
                   trailing: const Icon(
@@ -123,7 +125,7 @@ class AccountSettingScreen extends StatelessWidget {
             },
           ),
         ],
-      ),
+      ).withSettingsDirection(),
     );
   }
 
@@ -338,139 +340,144 @@ class AccountSettingScreen extends StatelessWidget {
     );
   }
 
+  static const _accountRecoveryDays = 30;
+
   void showDeleteAccountSheet(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        final buttonTextStyle = Theme.of(context).textTheme.labelLarge;
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(15),
-              topRight: Radius.circular(15),
-            ),
+        final textTheme = Theme.of(context).textTheme;
+        final foreground = context.shellTextPrimary;
+        final recoveryPeriod = 'delete_account_recovery_period'.trParams({
+          'days': _accountRecoveryDays.toString(),
+        });
+        final recoveryText = 'delete_account_recovery_notice'.tr.split(
+          '@period',
+        );
+
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.shellSurface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
             top: false,
             child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 16, 22, 32),
               child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 20),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              Text(
-                "delete_this_account".tr,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                "delete_account_desc".tr,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: "${"all_word".tr} ",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 48,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: context.themedColor(
+                          Colors.grey.shade300,
+                          AppDarkColors.border,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    TextSpan(
-                      text: "personal_data".tr,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF7B13E2),
-                      ),
-                    ),
-                    TextSpan(
-                      text: " ${"will_be_removed".tr}",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    gradient: GradientHelper.primaryButton,
-                    borderRadius: BorderRadius.all(Radius.circular(50)),
                   ),
-                  child: FixedButtonLayout(
-                    child: TextButton(
-                      onPressed: () {
-                        // TODO: Implement delete account functionality
-                        Navigator.pop(context);
-                        ToastHelper.showInfoToast(
-                          message: "delete_account_coming_soon".tr,
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
+                  const SizedBox(height: 24),
+                  Text(
+                    'delete_this_account'.tr,
+                    textAlign: TextAlign.center,
+                    style: textTheme.titleLarge?.copyWith(
+                      color: foreground,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  _DeleteAccountNotice(
+                    icon: Icons.power_settings_new_rounded,
+                    message: TextSpan(text: 'delete_account_deactivation'.tr),
+                  ),
+                  const SizedBox(height: 24),
+                  _DeleteAccountNotice(
+                    icon: Icons.access_time_rounded,
+                    message: TextSpan(
+                      children: [
+                        TextSpan(text: recoveryText.first),
+                        if (recoveryText.length > 1) ...[
+                          TextSpan(
+                            text: recoveryPeriod,
+                            style: TextStyle(
+                              color: context.themedColor(
+                                const Color(0xFF7B13E2),
+                                AppDarkColors.accent,
+                              ),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextSpan(text: recoveryText.last),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _DeleteAccountNotice(
+                    icon: Icons.delete_outline_rounded,
+                    message: TextSpan(text: 'delete_account_data_removal'.tr),
+                  ),
+                  const SizedBox(height: 36),
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(
+                      gradient: GradientHelper.primaryButton,
+                      shape: StadiumBorder(),
+                    ),
+                    child: FixedButtonLayout(
+                      child: TextButton(
+                        onPressed: () {
+                          // TODO: Implement delete account functionality
+                          Navigator.pop(context);
+                          ToastHelper.showInfoToast(
+                            message: 'delete_account_coming_soon'.tr,
+                          );
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 60),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          shape: const StadiumBorder(),
+                          textStyle: textTheme.labelLarge,
+                        ),
+                        child: ButtonLabel('confirm_account_deletion'.tr),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FixedButtonLayout(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: foreground,
                         minimumSize: const Size(0, 60),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
                           vertical: 12,
                         ),
+                        side: BorderSide(
+                          color: context.themedColor(
+                            const Color(0xFFBBBBBB),
+                            AppDarkColors.border,
+                          ),
+                        ),
                         shape: const StadiumBorder(),
-                        textStyle: buttonTextStyle,
+                        textStyle: textTheme.labelLarge,
                       ),
-                      child: ButtonLabel(
-                        "confirm_account_deletion".tr,
-                      ),
+                      child: ButtonLabel('cancel'.tr),
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: FixedButtonLayout(
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.black,
-                      minimumSize: const Size(0, 60),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      side: const BorderSide(color: Color(0xFFBBBBBB)),
-                      shape: const StadiumBorder(),
-                      textStyle: buttonTextStyle,
-                    ),
-                    child: ButtonLabel(
-                      "cancel".tr,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
+                ],
               ),
             ),
           ),
@@ -495,6 +502,33 @@ class AccountSettingScreen extends StatelessWidget {
     // ToastHelper.showInfoToast(
     //   message: 'language_set_to'.trParams({'language': language}),
     // );
+  }
+}
+
+class _DeleteAccountNotice extends StatelessWidget {
+  const _DeleteAccountNotice({required this.icon, required this.message});
+
+  final IconData icon;
+  final InlineSpan message;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = context.shellTextPrimary;
+
+    return Row(
+      children: [
+        Icon(icon, size: 30, color: foreground),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text.rich(
+            message,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: foreground,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

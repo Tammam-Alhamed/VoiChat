@@ -7,6 +7,7 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import 'blocked_users_provider.dart';
 import '../../../core/themes/app_dark_colors.dart';
+import '../../../core/widgets/app_refresh_indicator.dart';
 import '../../../core/widgets/app_search_field.dart';
 import '../../../core/widgets/settings_app_bar.dart';
 import '../../../core/widgets/app_state_view.dart';
@@ -93,7 +94,6 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
   void _clearSearch() {
     _searchController.clear();
     _updateSearch('');
-    _searchFocus.requestFocus();
   }
 
   void _updateSearch(String text) {
@@ -244,11 +244,12 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
 
           // 3. حالة القائمة فارغة
           if (users.isEmpty && !showFooter) {
-            return RefreshIndicator(
-              color: const Color(0xFF7247EF),
+            return AppRefreshIndicator(
               onRefresh: _refreshBlockedUsers,
               child: LayoutBuilder(
                 builder: (context, constraints) => ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     ConstrainedBox(
@@ -270,6 +271,7 @@ class _BlockedUsersScreenState extends State<BlockedUsersScreen> {
 
           // 4. حالة عرض البيانات (Loaded)
           return ListView.builder(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             controller: _scrollController,
             physics: const ClampingScrollPhysics(),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

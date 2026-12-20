@@ -1,11 +1,25 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 
 class FullScreenImageViewer extends StatefulWidget {
   final String? imageUrl;
   const FullScreenImageViewer({super.key, this.imageUrl});
+
+  static void open(BuildContext context, String? imageUrl) {
+    if (!AvatarHelper.hasRealPhoto(imageUrl)) return;
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'photo_preview'.tr,
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (_, _, _) => FullScreenImageViewer(imageUrl: imageUrl),
+    );
+  }
 
   @override
   State<FullScreenImageViewer> createState() => _FullScreenImageViewerState();

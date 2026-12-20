@@ -16,6 +16,7 @@ import '../../../core/helpers/toast_helper.dart';
 import '../../../core/helpers/wallet_helper.dart';
 import '../../../core/network/service_helper.dart';
 import '../../../core/utils/api_status.dart';
+import '../../../core/widgets/app_refresh_indicator.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/settings_app_bar.dart';
 import '../../../core/themes/app_dark_colors.dart';
@@ -521,7 +522,7 @@ class _PayoutHistoryScreenState extends State<PayoutHistoryScreen> {
       return AppStateView.error(isOffline: _isOffline, onRetry: _load);
     }
     final entries = _filteredEntries;
-    return RefreshIndicator(
+    return AppRefreshIndicator(
       onRefresh: _load,
       child: LayoutBuilder(
         builder: (context, constraints) {

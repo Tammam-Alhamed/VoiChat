@@ -4,6 +4,7 @@ import 'package:shoeebapk/core/enums/page_state.dart';
 import 'package:shoeebapk/core/extentions.dart';
 
 import '../../../../core/themes/app_dark_colors.dart';
+import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../core/widgets/app_search_field.dart';
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../profile/profile_screen.dart';
@@ -104,10 +105,11 @@ class _FollowTabState extends State<FollowTab>
             (provider.pageState == PageState.loaded && filteredItems.isEmpty)) {
           // No refresh button — pull down to refresh instead, same as
           // every other empty state in the app.
-          return RefreshIndicator(
+          return AppRefreshIndicator(
             onRefresh: () => provider.getUserFollowings(),
             child: LayoutBuilder(
               builder: (context, constraints) => ListView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   ConstrainedBox(
@@ -125,7 +127,7 @@ class _FollowTabState extends State<FollowTab>
           );
         }
 
-        return RefreshIndicator(
+        return AppRefreshIndicator(
           onRefresh: () => provider.getUserFollowings(),
           child: provider.pageState == PageState.loading
               ? const PremiumGridSkeleton()
@@ -137,6 +139,7 @@ class _FollowTabState extends State<FollowTab>
 
   Widget _buildGrid(List<ClientUser> items) {
     return GridView.builder(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: const ClampingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
@@ -169,7 +172,7 @@ class _FollowTabState extends State<FollowTab>
               liveViews: item.streams!.isEmpty
                   ? "0"
                   : item.streams!.first.viewersCount.toString(),
-              diamonds: item.followersCount.toString(),
+              diamonds: item.totalEarnings,
               isLive: item.isLive ?? false,
               userId: item.id ?? '',
               index: index,

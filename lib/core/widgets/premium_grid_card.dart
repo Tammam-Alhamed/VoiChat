@@ -1,8 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shoeebapk/app/di/injection_container.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
+import 'package:shoeebapk/core/helpers/wallet_helper.dart';
+import 'package:shoeebapk/features/profile/data/profile_remote_data_source.dart';
+import 'package:shoeebapk/features/profile/profile_count_format.dart';
 import 'package:shoeebapk/features/profile/profile_screen.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -37,7 +41,7 @@ class PremiumGridCard extends StatefulWidget {
   final String avatarUrl;
   final String name;
   final String liveViews;
-  final String diamonds;
+  final String? diamonds;
   final bool isLive;
   final bool isOnline;
   final String viewsIconUrl;
@@ -64,6 +68,65 @@ class PremiumGridCard extends StatefulWidget {
 
 class _PremiumGridCardState extends State<PremiumGridCard> {
   bool _isPressed = false;
+  Future<String?>? _earningsRequest;
+  String? _cachedEarnings;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMissingEarnings();
+  }
+
+  @override
+  void didUpdateWidget(covariant PremiumGridCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.userId != widget.userId ||
+        oldWidget.diamonds != widget.diamonds) {
+      _loadMissingEarnings();
+    }
+  }
+
+  void _loadMissingEarnings() {
+    final hasEarnings = widget.diamonds?.trim().isNotEmpty ?? false;
+    _earningsRequest = null;
+    _cachedEarnings = null;
+    if (hasEarnings || widget.userId.isEmpty) return;
+
+    final source = sl<ProfileRemoteDataSource>();
+    _cachedEarnings = source.cachedTotalEarnings(widget.userId);
+    if (_cachedEarnings == null) {
+      _earningsRequest = source.getTotalEarnings(widget.userId);
+    }
+  }
+
+  Widget _buildDiamondLabel(TextStyle? style) {
+    return FutureBuilder<String?>(
+      future: _earningsRequest,
+      builder: (context, snapshot) {
+        final profileAmount = snapshot.connectionState == ConnectionState.done
+            ? snapshot.data
+            : null;
+        final amount =
+            (profileAmount ?? _cachedEarnings ?? widget.diamonds)?.trim();
+        return Text(
+          _formatDiamondCount(amount),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
+    );
+  }
+
+  String _formatDiamondCount(String? amount) {
+    if (amount == null || amount.isEmpty) return '—';
+
+    final wholeDiamonds = WalletHelper.formatAmount(amount).split('.').first;
+    final count = int.tryParse(wholeDiamonds.replaceAll(',', ''));
+    return count == null
+        ? wholeDiamonds
+        : formatProfileCount(count).toLowerCase();
+  }
 
   ImageProvider _getImageProvider(String url) {
     if (url.startsWith('http')) {
@@ -87,6 +150,11 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
         final (:nameFontSize, :avatarRadius) = _profileCardMetrics(
           context,
           constraints.maxWidth,
+        );
+        final diamondStyle = textTheme.bodySmall?.copyWith(
+          color: const Color(0xFFBBBBBB),
+          fontSize: nameFontSize * _diamondTextScale,
+          fontFeatures: const [FontFeature.tabularFigures()],
         );
 
         return GestureDetector(
@@ -246,22 +314,8 @@ class _PremiumGridCardState extends State<PremiumGridCard> {
                                             ),
                                             const SizedBox(width: 4),
                                             Flexible(
-                                              child: Text(
-                                                widget.diamonds,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: textTheme.bodySmall
-                                                    ?.copyWith(
-                                                      color: const Color(
-                                                        0xFFBBBBBB,
-                                                      ),
-                                                      fontSize:
-                                                          nameFontSize *
-                                                          _diamondTextScale,
-                                                      fontFeatures: const [
-                                                        FontFeature.tabularFigures(),
-                                                      ],
-                                                    ),
+                                              child: _buildDiamondLabel(
+                                                diamondStyle,
                                               ),
                                             ),
                                           ],

@@ -5,6 +5,7 @@ import '../../../core/themes/app_dark_colors.dart';
 import 'payout_widgets.dart';
 import '../../session/presentation/controllers/session_controller.dart';
 import 'package:shoeebapk/core/country_helper.dart';
+import 'package:shoeebapk/core/widgets/app_search_field.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 // Note: Ensure you have your CountryFlag package imported if you are using it.
 // import 'package:country_flag/country_flag.dart';
@@ -353,7 +354,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: TextField(
+              child: AppSearchInput(
                 controller: _search,
                 style: const TextStyle(fontSize: 16),
                 decoration: InputDecoration(
@@ -371,6 +372,7 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
           // List of Countries
           Expanded(
             child: ListView.builder(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: _filtered.length,
               itemBuilder: (context, i) {

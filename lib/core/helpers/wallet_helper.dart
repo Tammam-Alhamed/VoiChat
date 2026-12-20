@@ -54,6 +54,30 @@ class WalletHelper {
     return amount.startsWith('-') ? '-\$${amount.substring(1)}' : '\$$amount';
   }
 
+  /// Shifts the decimal point for Coin labels without rounding any digits.
+  static String formatCoins(Object? value) {
+    final amount = formatAmount(value);
+    final match = _decimal.firstMatch(amount);
+    if (match == null || match[4] != null) return amount;
+
+    final whole = match[2]!.replaceAll(',', '');
+    final (shift, suffix) = switch (whole.length) {
+      >= 7 => (6, 'M'),
+      >= 4 => (3, 'K'),
+      _ => (0, ''),
+    };
+    if (shift == 0) return amount;
+
+    final point = whole.length - shift;
+    final units = whole.substring(0, point).replaceAll(_thousands, ',');
+    final fraction = (whole.substring(point) + (match[3] ?? ''))
+        .replaceFirst(_trailingZeros, '');
+    final signedUnits = '${match[1]!}$units';
+    return fraction.isEmpty
+        ? '$signedUnits$suffix'
+        : '$signedUnits.$fraction$suffix';
+  }
+
   /// Presents a whole-unit counter without a decimal fraction or grouping.
   static String format(dynamic value) {
     if (value == null) return '0';

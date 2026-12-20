@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
@@ -10,6 +11,10 @@ import 'package:shoeebapk/core/widgets/button_label.dart';
 
 import '../../../../../core/themes/app_dark_colors.dart';
 import '../../../../../core/helpers/avatar_helper.dart';
+import '../../../../profile/profile_location_label.dart';
+import '../../../../profile/widgets/profile_connection_preview.dart';
+import '../../../../session/presentation/controllers/session_controller.dart';
+import '../../../../settings/account_center_screen.dart';
 import '../viewmodel/profile_tab_viewmodel.dart';
 import '../widget/full_screen_image_viewer.dart';
 import '../widget/profile_loaded_content.dart';
@@ -119,18 +124,6 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
     );
   }
 
-  void _openFullScreenImage(BuildContext context, String? profileImage) {
-    showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'photo_preview'.tr,
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 300),
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          FullScreenImageViewer(imageUrl: profileImage),
-    );
-  }
-
   void _showDeleteConfirmationDialog(BuildContext context, String postId) {
     final provider = context.read<ProfileTabViewModel>();
     showDialog(
@@ -228,41 +221,75 @@ class _ProfileTabState extends State<ProfileTab> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.shellBackground,
-      body: Consumer<ProfileTabViewModel>(
-        builder: (context, provider, child) {
-          switch (provider.pageState) {
-            case PageState.loading:
-              return const ProfileLoadingView();
-
-            case PageState.error:
-            case PageState.offline:
-              return ProfileErrorView(
-                message: provider.error ?? 'profile_load_failed'.tr,
-                isOffline: provider.pageState == PageState.offline,
+      body: GetBuilder<SessionController>(
+        builder: (session) => Consumer<ProfileTabViewModel>(
+          builder: (context, provider, child) {
+            final saved = session.session?.user;
+            if (saved != null &&
+                session.hasStoredLogin &&
+                !session.isBlocked &&
+                !saved.isBanned &&
+                provider.pageState == PageState.offline) {
+              return ProfileConnectionPreview(
+                name: saved.name.isEmpty ? 'profile'.tr : saved.name,
+                avatar: saved.profileImage,
+                profileId: saved.profileId,
+                bio: saved.bio,
+                location: ProfileLocationCaption(
+                  country: saved.country,
+                  birthdate: saved.birthdate?.toIso8601String(),
+                  showUnknownAge: false,
+                ),
+                headerAction: IconButton(
+                  tooltip: 'settings'.tr,
+                  onPressed: () => Get.to(() => const AccountCenterScreen()),
+                  icon: SvgPicture.asset(
+                    AssetsManager.setting,
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(
+                      context.shellTextPrimary,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
                 onRetry: provider.retry,
               );
+            }
 
-            case PageState.empty:
-              return ProfileEmptyView(onRetry: provider.retry);
+            switch (provider.pageState) {
+              case PageState.loading:
+                return const ProfileLoadingView();
 
-            case PageState.loaded:
-              return ProfileLoadedContent(
-                provider: provider,
-                pageController: _pageController,
-                selectedTabIndex: _selectedTabIndex,
-                fadeAnimation: _fadeAnimation,
-                slideAnimation: _slideAnimation,
-                onPageChanged: (index) =>
-                    setState(() => _selectedTabIndex = index),
-                onTabTapped: _onTabTapped,
-                onAvatarTap: (context, image) =>
-                    _openFullScreenImage(context, image),
-                onEditPhotoTap: () => _showImageOptions(context),
-                onPostLongPress: (postId) =>
-                    _showDeleteConfirmationDialog(context, postId),
-              );
-          }
-        },
+              case PageState.error:
+              case PageState.offline:
+                return ProfileErrorView(
+                  message: provider.error ?? 'profile_load_failed'.tr,
+                  isOffline: provider.pageState == PageState.offline,
+                  onRetry: provider.retry,
+                );
+
+              case PageState.empty:
+                return ProfileEmptyView(onRetry: provider.retry);
+
+              case PageState.loaded:
+                return ProfileLoadedContent(
+                  provider: provider,
+                  pageController: _pageController,
+                  selectedTabIndex: _selectedTabIndex,
+                  fadeAnimation: _fadeAnimation,
+                  slideAnimation: _slideAnimation,
+                  onPageChanged: (index) =>
+                      setState(() => _selectedTabIndex = index),
+                  onTabTapped: _onTabTapped,
+                  onAvatarTap: FullScreenImageViewer.open,
+                  onEditPhotoTap: () => _showImageOptions(context),
+                  onPostLongPress: (postId) =>
+                      _showDeleteConfirmationDialog(context, postId),
+                );
+            }
+          },
+        ),
       ),
     );
   }

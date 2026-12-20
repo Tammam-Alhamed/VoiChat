@@ -243,7 +243,7 @@ class _LeaderboardTabState extends State<_LeaderboardTab> {
               ),
               const SizedBox(width: 6),
               Text(
-                WalletHelper.format(entry.coins),
+                WalletHelper.formatCoins(entry.coins),
                 style: const TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

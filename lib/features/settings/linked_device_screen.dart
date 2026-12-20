@@ -27,7 +27,10 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: SettingsAppBar(title: 'linked_device'.tr),
+      appBar: SettingsAppBar(
+        title: 'linked_device'.tr,
+        useSettingsDirection: true,
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
@@ -74,6 +77,11 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
                             ipAddress == null || ipAddress.isEmpty
                                 ? date
                                 : '$date - $ipAddress',
+                            textDirection: TextDirection.ltr,
+                            textAlign: Directionality.of(context) ==
+                                    TextDirection.rtl
+                                ? TextAlign.right
+                                : TextAlign.left,
                             style: textTheme.bodySmall?.copyWith(
                               color: context.shellTextSecondary,
                             ),
@@ -87,7 +95,7 @@ class _LinkedDeviceScreenState extends State<LinkedDeviceScreen> {
             ),
           ],
         ),
-      ),
+      ).withSettingsDirection(),
     );
   }
 }

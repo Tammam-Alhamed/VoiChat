@@ -56,7 +56,10 @@ class _NotificationsSettingsScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: SettingsAppBar(title: "notifications".tr),
+      appBar: SettingsAppBar(
+        title: "notifications".tr,
+        useSettingsDirection: true,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: SettingsMetrics.pagePadding,
@@ -81,7 +84,7 @@ class _NotificationsSettingsScreenState
 
             /// In-App Sound
             _settingSwitchRow(
-              title: "in_app_sound".tr,
+              title: 'notification_play_sound_in_app'.tr,
               value: _inAppSound,
               onChanged: (value) {
                 setState(() => _inAppSound = value);
@@ -91,7 +94,7 @@ class _NotificationsSettingsScreenState
 
             /// Vibrations
             _settingSwitchRow(
-              title: "in_app_vibrations".tr,
+              title: 'notification_vibrate_in_app'.tr,
               value: _vibrations,
               onChanged: (value) {
                 setState(() => _vibrations = value);
@@ -100,7 +103,7 @@ class _NotificationsSettingsScreenState
             ),
           ],
         ),
-      ),
+      ).withSettingsDirection(),
     );
   }
 

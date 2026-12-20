@@ -40,24 +40,61 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
   };
 
   late final TabController _tabController;
-  final GlobalKey<RefreshIndicatorState> _homeRefreshKey =
-      GlobalKey<RefreshIndicatorState>();
+  final _scrollViewKey = GlobalKey<NestedScrollViewState>();
+  final _refreshKeys = {
+    for (final tab in _tabs.keys) tab: GlobalKey<RefreshIndicatorState>(),
+  };
 
   void showHome() {
     if (_tabController.index != 0) _tabController.index = 0;
   }
 
-  Future<void> refreshHomeWithIndicator() async {
-    if (_homeRefreshKey.currentState == null) {
+  bool refreshCurrentTabIfScrolled() {
+    final scrollView = _scrollViewKey.currentState;
+    if (scrollView == null || !scrollView.outerController.hasClients) {
+      return false;
+    }
+
+    final tab = _tabs.keys.elementAt(index);
+    final indicator = _refreshKeys[tab]!.currentState;
+    final outer = scrollView.outerController.position;
+    // The nested controller can have positions from multiple pages attached.
+    final gridIsScrolled =
+        indicator != null &&
+        scrollView.innerController.positions.any(
+          (position) =>
+              _isScrolled(position) &&
+              position.context.storageContext
+                      .findAncestorStateOfType<RefreshIndicatorState>() ==
+                  indicator,
+        );
+    if (!_isScrolled(outer) && !gridIsScrolled) return false;
+
+    // Moving the outer position to its start also resets the nested grid.
+    outer.jumpTo(outer.minScrollExtent);
+    _refreshWithIndicator(tab);
+    return true;
+  }
+
+  bool _isScrolled(ScrollPosition position) =>
+      position.hasPixels &&
+      position.hasContentDimensions &&
+      position.pixels > position.minScrollExtent;
+
+  Future<void> refreshHomeWithIndicator() => _refreshWithIndicator('Home');
+
+  Future<void> _refreshWithIndicator(String tab) async {
+    final refreshKey = _refreshKeys[tab]!;
+    if (refreshKey.currentState == null) {
       WidgetsBinding.instance.scheduleFrame();
       await WidgetsBinding.instance.endOfFrame;
     }
     if (!mounted) return;
-    final indicator = _homeRefreshKey.currentState;
+    final indicator = refreshKey.currentState;
     if (indicator != null) {
       await indicator.show();
     } else {
-      await Get.find<DiscoverController>().fetchHomeClients();
+      await Get.find<DiscoverController>().refreshTab(tab);
     }
   }
 
@@ -132,6 +169,7 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                 offset: isActive ? Offset.zero : const Offset(0, 0.04),
 
                 child: NestedScrollView(
+                  key: _scrollViewKey,
                   floatHeaderSlivers: true,
                   physics: const ClampingScrollPhysics(),
 
@@ -227,6 +265,7 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
 
                               const Spacer(),
 
+
                               // IconButton(
                               //   icon: SvgPicture.asset(
                               //     "assets/icons/cub.svg",
@@ -241,7 +280,6 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                               //   onPressed: () =>
                               //       Get.to(const LeaderboardScreen()),
                               // ),
-
                               IconButton(
                                 icon: SvgPicture.asset(
                                   "assets/icons/search.svg",
@@ -343,15 +381,22 @@ class HomeTabState extends State<HomeTab> with TickerProviderStateMixin {
                     children: [
                       HomeTabContent(
                         tabName: 'Home',
-                        refreshKey: _homeRefreshKey,
+                        refreshKey: _refreshKeys['Home'],
                       ),
 
-                      const HomeTabContent(tabName: 'Live'),
+                      HomeTabContent(
+                        tabName: 'Live',
+                        refreshKey: _refreshKeys['Live'],
+                      ),
 
-                      const HomeTabContent(tabName: 'Online'),
+                      HomeTabContent(
+                        tabName: 'Online',
+                        refreshKey: _refreshKeys['Online'],
+                      ),
 
                       HomeTabContent(
                         tabName: 'Country',
+                        refreshKey: _refreshKeys['Country'],
                         showFilter: true,
                         onFilterTap: () => _onCountryFilterTap(context),
                       ),

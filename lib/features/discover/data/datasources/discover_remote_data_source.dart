@@ -46,22 +46,29 @@ class DiscoverRemoteDataSourceImpl implements DiscoverRemoteDataSource {
           ? jsonDecode(response.data as String)
           : response.data as Map<String, dynamic>;
 
-      if (body['success'] != true) return [];
+      if (body['success'] != true) {
+        if (query.isLive) throw const FormatException('Unsuccessful live list');
+        return [];
+      }
 
       final raw = body['data'];
       if (raw == null) return [];
 
-      final List<dynamic> list = raw is List
-          ? raw
-          : (raw is Map && raw['data'] is List ? raw['data'] as List : []);
+      final list = raw is List ? raw : (raw is Map ? raw['data'] : null);
+      if (list is! List) {
+        if (query.isLive) throw const FormatException('Invalid live list');
+        return [];
+      }
 
       return list
           .whereType<Map<String, dynamic>>()
           .map(ClientUserModel.fromJson)
           .toList();
     } catch (e, st) {
-      if (kDebugMode)
+      if (kDebugMode) {
         debugPrint('DiscoverRemoteDataSource parse error: $e\n$st');
+      }
+      if (query.isLive) rethrow;
       return [];
     }
   }

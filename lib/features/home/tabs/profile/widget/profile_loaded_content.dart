@@ -1,21 +1,24 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
-import 'package:shoeebapk/core/helpers/wallet_helper.dart';
-import 'package:shoeebapk/core/widgets/app_state_view.dart';
+import 'package:shoeebapk/core/helpers/media_picker_helper.dart';
+import 'package:shoeebapk/core/helpers/toast_helper.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
 import 'package:shoeebapk/features/settings/account_center_screen.dart';
 import 'package:shoeebapk/core/themes/gradient_helper.dart';
 
 import '../../../../../testlivekit/test_livekit_screen.dart';
-import '../../../shared/widgets/add_photo_or_video_sheet.dart';
 import '../viewmodel/profile_tab_viewmodel.dart';
 
 import '../../../../follow/following_followers.dart';
+import '../../../../profile/profile_count_format.dart';
 import '../../../../profile/profile_location_label.dart';
+import '../../../../profile/widgets/profile_likes_dialog.dart';
+import '../../../../profile/widgets/profile_media_scroll.dart';
 import '../../../../../core/themes/app_dark_colors.dart';
 import 'state_item.dart';
 
@@ -44,17 +47,11 @@ class ProfileLoadedContent extends StatelessWidget {
     required this.onEditPhotoTap,
     required this.onPostLongPress,
   });
-  String _formatNumber(int num) {
-    if (num >= 1000000) {
-      return '${(num / 1000000).toStringAsFixed(1)} M';
-    } else if (num >= 1000) {
-      return '${(num / 1000).toStringAsFixed(1)} K';
-    }
-    return num.toString();
-  }
 
   @override
   Widget build(BuildContext context) {
+    final profile = provider.profile!.data!;
+    final userId = profile.id;
     return SafeArea(
       child: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -71,18 +68,17 @@ class ProfileLoadedContent extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       Flexible(
-                        child: StatItem(
-                          number: WalletHelper.formatAmount(
-                            provider.profile!.data!.totalEarnings,
-                          ),
-                          label: 'profile_earned'.tr,
-                        ),
-                      ),
-                      Flexible(
                         child: InkWell(
-                          onTap: () => Get.to(FollowingScreen()),
+                          onTap: () => Get.to(
+                            () => FollowingScreen(
+                              userId: userId,
+                              initialList: FollowList.followers,
+                              followersCount: profile.followersCount,
+                              followingCount: profile.followingCount,
+                            ),
+                          ),
                           child: StatItem(
-                            number: _formatNumber(
+                            number: formatProfileCount(
                               provider.profile!.data!.followersCount,
                             ),
                             label: 'followers'.tr,
@@ -91,12 +87,28 @@ class ProfileLoadedContent extends StatelessWidget {
                       ),
                       Flexible(
                         child: InkWell(
-                          onTap: () => Get.to(FollowingScreen()),
+                          onTap: () => Get.to(
+                            () => FollowingScreen(
+                              userId: userId,
+                              initialList: FollowList.following,
+                              followersCount: profile.followersCount,
+                              followingCount: profile.followingCount,
+                            ),
+                          ),
                           child: StatItem(
-                            number: _formatNumber(
+                            number: formatProfileCount(
                               provider.profile!.data!.followingCount,
                             ),
                             label: 'following'.tr,
+                          ),
+                        ),
+                      ),
+                      Flexible(
+                        child: InkWell(
+                          onTap: () => showProfileLikesDialog(context),
+                          child: StatItem(
+                            number: '—',
+                            label: 'profile_likes'.tr,
                           ),
                         ),
                       ),
@@ -107,9 +119,13 @@ class ProfileLoadedContent extends StatelessWidget {
                   const SizedBox(height: 24),
                   _buildAddPostButton(context),
                   const SizedBox(height: 24),
-                  _buildTabs(context),
-                  const SizedBox(height: 8),
                 ],
+              ),
+            ),
+            ProfileMediaHeader(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _buildTabs(context),
               ),
             ),
           ];
@@ -118,8 +134,24 @@ class ProfileLoadedContent extends StatelessWidget {
           controller: pageController,
           onPageChanged: onPageChanged,
           children: [
-            _buildPhotosGrid(context),
-            _buildNoVideosPlaceholder(),
+            ProfileMediaScroll(
+              key: PageStorageKey('${userId}_own_profile_posts'),
+              sliver: ProfilePostsGrid(
+                posts: provider.posts,
+                videos: false,
+                emptyMessageKey: 'photos_will_appear_here',
+                onPostLongPress: onPostLongPress,
+              ),
+            ),
+            ProfileMediaScroll(
+              key: PageStorageKey('${userId}_own_profile_videos'),
+              sliver: ProfilePostsGrid(
+                posts: provider.posts,
+                videos: true,
+                emptyMessageKey: 'videos_will_appear_here',
+                onPostLongPress: onPostLongPress,
+              ),
+            ),
           ],
         ),
       ),
@@ -190,9 +222,8 @@ class ProfileLoadedContent extends StatelessWidget {
     // Falls back to the bundled default avatar when the user has no photo
     // set, or when the only photo on file is the one Google auto-fetched
     // (never something the user actually picked in-app) — see AvatarHelper.
-    final imageProvider = AvatarHelper.resolve(
-      provider.profile!.data!.profileImage,
-    );
+    final profileImage = provider.profile!.data!.profileImage;
+    final imageProvider = AvatarHelper.resolve(profileImage);
     return FadeTransition(
       opacity: fadeAnimation,
       child: SlideTransition(
@@ -205,10 +236,9 @@ class ProfileLoadedContent extends StatelessWidget {
               Stack(
                 children: [
                   GestureDetector(
-                    onTap: () => onAvatarTap(
-                      context,
-                      provider.profile!.data!.profileImage,
-                    ),
+                    onTap: AvatarHelper.hasRealPhoto(profileImage)
+                        ? () => onAvatarTap(context, profileImage)
+                        : null,
                     child: CircleAvatar(
                       backgroundColor: context.shellAvatarPlaceholder,
                       radius: 35,
@@ -300,7 +330,30 @@ class ProfileLoadedContent extends StatelessWidget {
   Widget _buildAddPostButton(BuildContext context) {
     return Center(
       child: GestureDetector(
-        onTap: () => showAddPostSheet(context),
+        onTap: () async {
+          if (provider.isBusy) return;
+          final media = await MediaPickerHelper.pick(
+            context,
+            preferAndroidPhotoPicker: true,
+          );
+          if (!context.mounted || media == null || provider.isBusy) return;
+          final result = await provider.addPost(
+            File(media.path),
+            mimeType: media.mimeType,
+          );
+          if (!context.mounted || result == null) return;
+          if (result == PostUploadResult.added) {
+            onTabTapped(media.isVideo ? 1 : 0);
+            return;
+          }
+          final messageKey = switch (result) {
+            PostUploadResult.offline => 'no_internet_connection_desc',
+            PostUploadResult.tooLarge => 'profile_post_too_large',
+            PostUploadResult.unsupported => 'profile_post_unsupported_format',
+            _ => 'profile_post_upload_failed',
+          };
+          ToastHelper.showErrorToast(message: messageKey.tr);
+        },
         child: Container(
           width: 235,
           height: 42,
@@ -363,63 +416,6 @@ class ProfileLoadedContent extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPhotosGrid(BuildContext context) {
-    final posts = provider.posts;
-    if (posts.isEmpty) {
-      return AppStateView.centeredEmpty(
-        title: 'no_photos_yet'.tr,
-        message: 'photos_will_appear_here'.tr,
-      );
-    }
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 2,
-        mainAxisSpacing: 2,
-        childAspectRatio: 0.9,
-      ),
-      itemCount: posts.length,
-      itemBuilder: (context, index) {
-        final post = posts[index];
-        final isVideo = post.mediaType == 'video';
-        final imageProvider = CachedNetworkImageProvider(post.mediaUrl);
-
-        return GestureDetector(
-          onLongPress: () => onPostLongPress(post.id),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: imageProvider,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-              if (isVideo)
-                const Center(
-                  child: Icon(
-                    Icons.play_circle_fill,
-                    color: Colors.white70,
-                    size: 40,
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildNoVideosPlaceholder() {
-    return AppStateView.centeredEmpty(
-      title: 'no_videos_yet'.tr,
-      message: 'videos_will_appear_here'.tr,
     );
   }
 }

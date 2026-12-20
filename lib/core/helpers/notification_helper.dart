@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import '../../app/di/injection_container.dart';
 import '../../features/calls/state/calls_provider.dart';
+import '../../features/session/presentation/controllers/session_controller.dart';
 import 'store_helper.dart';
 
 /// Notification channel IDs and action IDs — must match AndroidManifest &
@@ -207,14 +208,43 @@ class NotificationHelper {
       ); // ألغي إشعار المكالمة فوراً بأي حالة
     } else {
       if (isForeground) {
+        final text = _foregroundNotificationText(message.notification);
         showForegroundNotification(
-          title: message.notification?.title ?? 'Voichat',
-          body: message.notification?.body ?? '',
+          title: text.title,
+          body: text.body,
           payload: jsonEncode(data),
+          conversationId:
+              data['conversationId']?.toString() ??
+              data['conversation_id']?.toString(),
         );
       }
     }
   }
+
+  static ({String title, String body}) _foregroundNotificationText(
+    RemoteNotification? notification,
+  ) {
+    final title = notification?.title ?? 'Voichat';
+    final body = notification?.body ?? '';
+    if (title.trim() != 'New Gift Received!') {
+      return (title: title, body: body);
+    }
+
+    // Legacy gift pushes include the sender at the start of the English body.
+    final giftBody = body.trim();
+    const detailPrefix = ' sent you ';
+    final senderEnd = giftBody.indexOf(detailPrefix);
+    if (senderEnd <= 0 || senderEnd + detailPrefix.length >= giftBody.length) {
+      return (title: title, body: body);
+    }
+
+    final details = giftBody.substring(senderEnd + 1);
+    return (
+      title: giftBody.substring(0, senderEnd).trimRight(),
+      body: details[0].toUpperCase() + details.substring(1),
+    );
+  }
+
   // ── Route incoming call to CallsProvider ──────────────────────────────────
 
   static void _routeIncomingCall(Map<String, dynamic> callData) {
@@ -312,6 +342,7 @@ class NotificationHelper {
     required String title,
     required String body,
     String? payload,
+    String? conversationId,
   }) async {
     if (kIsWeb ||
         (defaultTargetPlatform != TargetPlatform.android &&
@@ -320,6 +351,12 @@ class NotificationHelper {
     }
 
     final store = sl<StoreHelper>();
+    if (conversationId != null && Get.isRegistered<SessionController>()) {
+      final userId = Get.find<SessionController>().session?.user?.id;
+      if (userId != null && store.isConversationMuted(userId, conversationId)) {
+        return;
+      }
+    }
     final sound = store.getInAppSoundEnabled();
     final vibrate = store.getVibrationsEnabled();
 

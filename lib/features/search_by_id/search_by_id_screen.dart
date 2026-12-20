@@ -116,7 +116,6 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
           padding: const EdgeInsets.only(right: 16.0),
           child: AppSearchField(
             controller: _searchController,
-            autofocus: true,
             hintText: 'search_by_id'.tr,
             textInputAction: TextInputAction.search,
             onSubmitted: _performSearch,
@@ -216,7 +215,7 @@ class _SearchByIdScreenState extends State<SearchByIdScreen> {
                 _searchResult!.profileImage ??
                 AssetsManager.defaultProfileImage,
             name: _searchResult!.name,
-            diamonds: "",
+            diamonds: _searchResult!.totalEarnings,
             liveViews: "21",
             isLive: _searchResult!.isLive,
             isOnline: _searchResult!.isOnline,

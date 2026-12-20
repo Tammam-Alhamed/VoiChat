@@ -6,16 +6,32 @@ import '../data/report_user_enum.dart';
 import '../state/target_profile_provider.dart'; // Make sure the provider path is correct
 import '../../../core/themes/app_dark_colors.dart';
 
-class ReportUserDialog extends StatelessWidget {
+class ReportUserDialog extends StatefulWidget {
   final String userId;
   final String userName;
 
-  ReportUserDialog({super.key, required this.userId, required this.userName});
+  const ReportUserDialog({
+    super.key,
+    required this.userId,
+    required this.userName,
+  });
 
+  @override
+  State<ReportUserDialog> createState() => _ReportUserDialogState();
+}
+
+class _ReportUserDialogState extends State<ReportUserDialog> {
   // Using Enum as default value instead of text strings
   final ValueNotifier<ReportReason> selectedReason =
       ValueNotifier<ReportReason>(ReportReason.spam);
   final TextEditingController descController = TextEditingController();
+
+  @override
+  void dispose() {
+    selectedReason.dispose();
+    descController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pickReason(BuildContext context, ReportReason current) async {
     FocusScope.of(context).unfocus();
@@ -38,7 +54,7 @@ class ReportUserDialog extends StatelessWidget {
             top: false,
             child: Column(
               children: [
-                SizedBox(height: 11,),
+                SizedBox(height: 11),
                 Center(
                   child: Container(
                     width: 40,
@@ -247,7 +263,7 @@ class ReportUserDialog extends StatelessWidget {
                             ),
                             onPressed: provider.reportLoader
                                 ? null
-                                : () => Get.back(),
+                                : () => Navigator.pop(context),
                             child: ButtonLabel(
                               'cancel'.tr,
                               style: TextStyle(
@@ -272,7 +288,7 @@ class ReportUserDialog extends StatelessWidget {
                             ),
                             onPressed: provider.reportLoader
                                 ? null
-                                : () {
+                                : () async {
                                     // Passing the string value required by the API directly from the Extension
                                     final reason = selectedReason.value;
                                     final details = descController.text.trim();
@@ -281,12 +297,18 @@ class ReportUserDialog extends StatelessWidget {
                                             reason != ReportReason.other
                                         ? '${reason.titleKey.tr}${details.isEmpty ? '' : ': $details'}'
                                         : details;
-                                    provider.reportUser(
-                                      userId: userId,
-                                      userName: userName,
+                                    final reported = await provider.reportUser(
+                                      userId: widget.userId,
+                                      userName: widget.userName,
                                       reason: reason.value,
                                       description: description,
                                     );
+                                    if (reported &&
+                                        context.mounted &&
+                                        ModalRoute.of(context)?.isCurrent ==
+                                            true) {
+                                      Navigator.pop(context);
+                                    }
                                   },
                             child: provider.reportLoader
                                 ? const SizedBox(

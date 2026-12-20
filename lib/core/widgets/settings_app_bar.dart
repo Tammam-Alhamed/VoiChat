@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../localization/localization_service.dart';
 import '../themes/app_dark_colors.dart';
+import 'settings_widgets.dart';
 
 /// The standard top bar for every sub-screen (Account, Notifications,
 /// Privacy, Linked Devices...). One widget so the back-arrow-to-title gap,
@@ -13,12 +15,14 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.bottom,
     this.backgroundColor,
+    this.useSettingsDirection = false,
   });
 
   final String title;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
   final Color? backgroundColor;
+  final bool useSettingsDirection;
 
   @override
   Size get preferredSize =>
@@ -26,11 +30,12 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
+    final appBar = AppBar(
       backgroundColor: backgroundColor ?? context.shellBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
       foregroundColor: context.shellTextPrimary,
+      centerTitle: LocalizationService.isArabic ? false : null,
       // Tight leading slot -> the arrow sits close to the title.
       leadingWidth: 44,
       leading: IconButton(
@@ -53,5 +58,6 @@ class SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
     );
+    return useSettingsDirection ? appBar.withSettingsDirection() : appBar;
   }
 }

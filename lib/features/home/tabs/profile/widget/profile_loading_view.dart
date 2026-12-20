@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../../core/assets_manager.dart';
 import '../../../../../core/themes/app_dark_colors.dart';
 import '../../../../../core/widgets/app_state_view.dart';
 
@@ -42,7 +44,11 @@ class ProfileLoadingView extends StatelessWidget {
 
                     const Icon(Icons.share, size: 20),
                     const SizedBox(width: 18),
-                    const Icon(Icons.settings, size: 20),
+                    SvgPicture.asset(
+                      AssetsManager.setting,
+                      width: 20,
+                      height: 20,
+                    ),
                   ],
                 ),
               ),
@@ -87,9 +93,9 @@ class ProfileLoadingView extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Flexible(child: _StatSkeleton(label: 'profile_earned'.tr)),
                     Flexible(child: _StatSkeleton(label: 'followers'.tr)),
                     Flexible(child: _StatSkeleton(label: 'following'.tr)),
+                    Flexible(child: _StatSkeleton(label: 'profile_likes'.tr)),
                   ],
                 ),
               ),

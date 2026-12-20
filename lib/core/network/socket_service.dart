@@ -210,7 +210,7 @@ class SocketService {
   }
 
   void onUserStatus(void Function(String userId, String status) callback) {
-    _socket?.off('user_status');
+    offUserStatus();
     _socket?.on('user_status', (data) {
       if (data is Map) {
         callback(
@@ -220,6 +220,8 @@ class SocketService {
       }
     });
   }
+
+  void offUserStatus() => _socket?.off('user_status');
 
   void onMessageRead(void Function(Map<String, dynamic>) callback) {
     _socket?.off('message_read_receipt');
@@ -232,7 +234,7 @@ class SocketService {
     _socket?.off('new_message');
     _socket?.off('user_typing');
     _socket?.off('user_stop_typing');
-    _socket?.off('user_status');
+    offUserStatus();
     _socket?.off('message_read_receipt');
   }
 }

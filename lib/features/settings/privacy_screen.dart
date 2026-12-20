@@ -109,10 +109,11 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       backgroundColor: context.shellBackground,
       appBar: SettingsAppBar(
         title: "privacy".tr,
+        useSettingsDirection: true,
         actions: [
           if (_isLoading)
             const Padding(
-              padding: EdgeInsets.only(right: 16),
+              padding: EdgeInsetsDirectional.only(end: 16),
               child: Center(
                 child: SizedBox(
                   width: 18,
@@ -123,7 +124,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             ),
         ],
       ),
-      body: _buildSettings(context),
+      body: _buildSettings(context).withSettingsDirection(),
     );
   }
 

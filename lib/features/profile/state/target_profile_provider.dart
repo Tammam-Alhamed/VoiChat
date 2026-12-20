@@ -5,11 +5,13 @@ import 'package:shoeebapk/core/network/service_helper.dart';
 import 'package:shoeebapk/core/utils/api_status.dart';
 import 'package:shoeebapk/features/profile/data/profile_response.dart';
 import 'package:shoeebapk/core/helpers/toast_helper.dart';
+import '../data/profile_remote_data_source.dart';
 import '../data/user_profile_model.dart';
 import 'profile_page_state.dart';
 
 class TargetProfileProvider extends ChangeNotifier {
   final ServiceHelper _serviceHelper;
+  final ProfileRemoteDataSource _profileSource;
 
   bool followLoader = false;
   UserProfile? profile;
@@ -17,12 +19,17 @@ class TargetProfileProvider extends ChangeNotifier {
 
   ProfilePageState pageState = ProfilePageState.loading;
   String? error;
+  int _profileRequest = 0;
   String? banReason; // لتخزين سبب الحظر وعرضه في الـ UI
 
-  TargetProfileProvider({required ServiceHelper serviceHelper})
-    : _serviceHelper = serviceHelper;
+  TargetProfileProvider({
+    required ServiceHelper serviceHelper,
+    required ProfileRemoteDataSource profileSource,
+  }) : _serviceHelper = serviceHelper,
+       _profileSource = profileSource;
 
   void reset({required String userId}) {
+    _profileRequest++;
     targetId = userId;
     pageState = ProfilePageState.loading;
     profile = null;
@@ -55,21 +62,22 @@ class TargetProfileProvider extends ChangeNotifier {
 
   /// جلب بيانات البروفايل وتهندل الحالات المتقدمة (Banned / Blocked)
   void getProfile({required String userId}) async {
+    final request = ++_profileRequest;
     targetId = userId;
 
     pageState = ProfilePageState.loading;
     notifyListeners();
 
-    ApiStatus response = await _serviceHelper.getHelper(
-      target: "/v1/users/$userId/profile",
-      token: "provide", // تركناها كرمال الكلاس المساعد يقرأ التوكن صح
-    );
+    final response = await _profileSource.getProfile(userId);
+    if (request != _profileRequest) return;
 
     if (response is Success) {
-      UserProfileResponse profileResponse = UserProfileResponse.fromJson(
-        jsonDecode(response.data),
-      );
-      profile = profileResponse.data;
+      try {
+        profile = UserProfileResponse.fromJson(jsonDecode(response.data)).data;
+      } catch (_) {
+        setErrorState('profile_load_failed'.tr);
+        return;
+      }
 
       if (profile == null) {
         setEmptyState();
@@ -170,8 +178,11 @@ class TargetProfileProvider extends ChangeNotifier {
   bool reportLoader = false;
 
   /// حظر مستخدم
-  void blockUser({required String userId, required String userName}) async {
-    if (blockLoader) return;
+  Future<bool> blockUser({
+    required String userId,
+    required String userName,
+  }) async {
+    if (blockLoader) return false;
 
     blockLoader = true;
     notifyListeners();
@@ -183,10 +194,7 @@ class TargetProfileProvider extends ChangeNotifier {
     );
 
     if (response is Success) {
-      Get.back(); // نسكر الديايلوج فوراً
-
-      // منغير حالة الصفحة فوراً لـ blocked مشان الـ UI يتحدث وما يضل شايف بروفايل الشخص
-      pageState = ProfilePageState.blocked;
+      if (targetId == userId) pageState = ProfilePageState.blocked;
 
       ToastHelper.showSuccessToast(
         message: 'profile_block_success'.trParams({'name': userName}),
@@ -197,16 +205,17 @@ class TargetProfileProvider extends ChangeNotifier {
 
     blockLoader = false;
     notifyListeners();
+    return response is Success;
   }
 
   /// الإبلاغ عن مستخدم
-  void reportUser({
+  Future<bool> reportUser({
     required String userId,
     required String userName,
     required String reason,
     required String description,
   }) async {
-    if (reportLoader) return;
+    if (reportLoader) return false;
 
     reportLoader = true;
     notifyListeners();
@@ -218,7 +227,6 @@ class TargetProfileProvider extends ChangeNotifier {
     );
 
     if (response is Success) {
-      Get.back(); // نسكر ديايلوج الإبلاغ
       ToastHelper.showSuccessToast(
         message: 'profile_report_success'.trParams({'name': userName}),
       );
@@ -228,5 +236,6 @@ class TargetProfileProvider extends ChangeNotifier {
 
     reportLoader = false;
     notifyListeners();
+    return response is Success;
   }
 }

@@ -5,6 +5,7 @@ class ConversationUserModel {
   final String profileImage;
   final bool isVerified;
   final bool isVip;
+  final bool? isOnline;
 
   const ConversationUserModel({
     required this.id,
@@ -12,15 +13,17 @@ class ConversationUserModel {
     required this.profileImage,
     this.isVerified = false,
     this.isVip = false,
+    this.isOnline,
   });
 
   factory ConversationUserModel.fromJson(Map<String, dynamic> json) {
     return ConversationUserModel(
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Unknown',
-      profileImage: json['profile_image'],
+      profileImage: json['profile_image']?.toString() ?? '',
       isVerified: json['is_verified'] == true,
       isVip: json['vip_member'] == true,
+      isOnline: json['is_online'] is bool ? json['is_online'] as bool : null,
     );
   }
 }
@@ -35,11 +38,12 @@ class MessageModel {
   final String? mediaUrl;
   // Preview image for 'video' messages only (uploaded alongside the video).
   final String? thumbnailUrl;
-  final DateTime createdAt;
+  final DateTime? createdAt;
   final String senderId;
   bool
   isRead; // mutable: updated in-place when a 'message_read_receipt' arrives
   final MessageStatus status;
+  final bool isDeleted;
 
   // Populated only when this message is a reply to another one (WhatsApp-
   // style quote). All null for a normal message.
@@ -58,32 +62,64 @@ class MessageModel {
     required this.senderId,
     this.isRead = false,
     this.status = MessageStatus.sent,
+    this.isDeleted = false,
     this.replyToId,
     this.replyToContent,
     this.replyToType,
     this.replyToSenderId,
   });
 
+  static DateTime? readCreatedAt(Map<String, dynamic> json) {
+    return DateTime.tryParse(json['created_at']?.toString().trim() ?? '') ??
+        DateTime.tryParse(json['createdAt']?.toString().trim() ?? '');
+  }
+
   factory MessageModel.fromJson(Map<String, dynamic> json) {
+    final deleted = _isDeleted(json['is_deleted']);
+    if (deleted) {
+      return MessageModel(
+        id: json['id']?.toString() ?? '',
+        createdAt: readCreatedAt(json),
+        senderId: json['sender_id']?.toString() ?? '',
+        isDeleted: true,
+      );
+    }
     final reply = json['repliedMessage'] as Map<String, dynamic>?;
+    final replyDeleted = reply != null && _isDeleted(reply['is_deleted']);
     return MessageModel(
       id: json['id']?.toString() ?? '',
       content: json['content']?.toString(),
       messageType: json['message_type']?.toString() ?? 'text',
       mediaUrl: json['media_url']?.toString(),
       thumbnailUrl: json['thumbnail_url']?.toString(),
-      createdAt:
-          DateTime.tryParse(json['created_at']?.toString() ?? '') ??
-          DateTime.now(),
+      createdAt: readCreatedAt(json),
       senderId: json['sender_id']?.toString() ?? '',
       isRead: json['is_read'] == true,
       status: MessageStatus.sent,
       replyToId: reply?['id']?.toString(),
-      replyToContent: reply?['content']?.toString(),
-      replyToType: reply?['message_type']?.toString(),
+      replyToContent: replyDeleted ? null : reply?['content']?.toString(),
+      replyToType: replyDeleted
+          ? 'deleted'
+          : reply?['message_type']?.toString(),
       replyToSenderId: reply?['sender_id']?.toString(),
     );
   }
+
+  static bool _isDeleted(Object? value) => value == true || value == 1;
+
+  MessageModel asDeleted() => MessageModel(
+    id: id,
+    createdAt: createdAt,
+    senderId: senderId,
+    isDeleted: true,
+  );
+
+  Map<String, dynamic> toDeletionRecord() => {
+    'id': id,
+    'sender_id': senderId,
+    'created_at': createdAt?.toIso8601String(),
+    'is_deleted': true,
+  };
 }
 
 /// Server-side conversation status values (see backend Conversation.status).

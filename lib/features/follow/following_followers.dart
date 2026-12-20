@@ -1,21 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shoeebapk/core/helpers/avatar_helper.dart';
 import 'package:shoeebapk/core/widgets/button_label.dart';
-import '../home/presentation/controllers/navigation_controller.dart';
+import '../../app/di/injection_container.dart';
 import '../../core/themes/app_dark_colors.dart';
+import '../../core/widgets/app_refresh_indicator.dart';
 import '../../core/widgets/app_search_field.dart';
 import '../../core/widgets/app_state_view.dart';
+import '../../core/widgets/settings_app_bar.dart';
 import '../profile/profile_screen.dart';
 import 'follow_user_model.dart';
+import 'follow_visibility_sheet.dart';
 import 'followings_followers_provider.dart';
 
 import '../session/presentation/controllers/session_controller.dart';
 
+enum FollowList { followers, following }
+
 class FollowingScreen extends StatefulWidget {
-  const FollowingScreen({super.key});
+  const FollowingScreen({
+    super.key,
+    required this.userId,
+    required this.initialList,
+    this.followersCount,
+    this.followingCount,
+  });
+
+  final String userId;
+  final FollowList initialList;
+  final int? followersCount;
+  final int? followingCount;
 
   @override
   State<FollowingScreen> createState() => _FollowingFragmentState();
@@ -24,7 +42,10 @@ class FollowingScreen extends StatefulWidget {
 class _FollowingFragmentState extends State<FollowingScreen>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late TabController _tabController;
+  late int _activeListIndex;
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  final FollowingProvider _provider = sl<FollowingProvider>();
 
   @override
   bool get wantKeepAlive => true;
@@ -32,20 +53,29 @@ class _FollowingFragmentState extends State<FollowingScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Pass your target context userId string safely here
-      final String targetUserId =
-          Get.find<SessionController>().session!.user!.id;
-      context.read<FollowingProvider>().loadFollowers(targetUserId);
-      context.read<FollowingProvider>().loadFollowing(targetUserId);
-    });
+    _activeListIndex = widget.initialList.index;
+    _tabController = TabController(
+      length: FollowList.values.length,
+      initialIndex: _activeListIndex,
+      vsync: this,
+    )..addListener(_dismissSearchOnListChange);
+    _provider.loadFollowers(widget.userId);
+    _provider.loadFollowing(widget.userId);
+  }
+
+  void _dismissSearchOnListChange() {
+    final index = _tabController.index;
+    if (index == _activeListIndex) return;
+    _activeListIndex = index;
+    _searchFocus.unfocus();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _searchFocus.dispose();
     _searchController.dispose();
+    _provider.dispose();
     super.dispose();
   }
 
@@ -53,91 +83,128 @@ class _FollowingFragmentState extends State<FollowingScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
-    return GetBuilder<NavigationController>(
-      builder: (navProvider) {
-        return Scaffold(
-          backgroundColor: context.shellBackground,
-          body: SafeArea(
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              opacity: 1.0,
-              child: AnimatedSlide(
-                duration: const Duration(milliseconds: 450),
-                curve: Curves.easeOutQuart,
-                offset: Offset.zero,
-                child: NestedScrollView(
-                  physics: const ClampingScrollPhysics(),
-                  headerSliverBuilder: (context, innerBoxIsScrolled) {
-                    return [
-                      SliverToBoxAdapter(child: _buildSearchBar()),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _SliverAppBarDelegate(
-                          TabBar(
-                            controller: _tabController,
-                            labelColor: context.shellTextPrimary,
-                            unselectedLabelColor: const Color(0xFF7A7A7A),
-                            indicatorColor: context.shellTextPrimary,
-                            indicatorSize: TabBarIndicatorSize.label,
-                            dividerColor: Colors.transparent,
-                            labelStyle: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            unselectedLabelStyle: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.normal,
-                            ),
-                            tabs: [
-                              Tab(child: ButtonLabel('followers'.tr)),
-                              Tab(child: ButtonLabel('following'.tr)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ];
-                  },
-                  body: TabBarView(
-                    controller: _tabController,
-                    physics: const ClampingScrollPhysics(),
-                    children: [_buildFollowersList(), _buildFollowingList()],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+    return ChangeNotifierProvider.value(
+      value: _provider,
+      child: _buildScreen(context),
     );
   }
 
-  // --- Search Bar ---
-  Widget _buildSearchBar() {
-    return Row(
-      children: [
-        const SizedBox(width: 16),
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: context.shellTextPrimary,
+  Widget _buildScreen(BuildContext context) {
+    final isOwner =
+        Get.find<SessionController>().session?.user?.id == widget.userId;
+    final textTheme = Theme.of(context).textTheme;
+    final foreground = context.shellTextPrimary;
+
+    return ListenableBuilder(
+      listenable: _tabController,
+      builder: (context, body) => Scaffold(
+        backgroundColor: context.shellBackground,
+        appBar: SettingsAppBar(
+          title: FollowList.values[_tabController.index].name.tr,
+          actions: [
+            if (isOwner)
+              IconButton(
+                padding: EdgeInsetsGeometry.fromLTRB(3, 0, 4, 0),
+                tooltip: 'follow_visibility_title'.tr,
+                onPressed: () => showFollowVisibilitySheet(context),
+                iconSize: 15,
+                icon: SvgPicture.asset(
+                  'assets/icons/follow_visibility.svg',
+                  width: 25,
+                  height: 24,
+                  colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+                ),
+              ),
+          ],
+          bottom: TabBar(
+            controller: _tabController,
+            labelColor: foreground,
+            unselectedLabelColor: context.shellTextSecondary,
+            labelStyle: textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            unselectedLabelStyle: textTheme.titleMedium,
+            dividerColor: context.shellDivider,
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: UnderlineTabIndicator(
+              borderSide: BorderSide(color: foreground, width: 3),
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+              insets: const EdgeInsets.symmetric(horizontal: 24),
+            ),
+            tabs: [
+              Tab(child: _tabLabel(FollowList.followers, widget.followersCount)),
+              Tab(child: _tabLabel(FollowList.following, widget.followingCount)),
+            ],
           ),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: AppSearchField(
-              controller: _searchController,
-              hintText: 'search'.tr,
-              onChanged: (v) {
-                context.read<FollowingProvider>().updateLocalSearch(v);
-                setState(() {});
+        body: body,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Consumer<FollowingProvider>(
+              builder: (context, provider, child) {
+                if (provider.filteredFollowers.isEmpty &&
+                    provider.filteredFollowing.isEmpty &&
+                    provider.searchQuery.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: AppSearchField(
+                    controller: _searchController,
+                    focusNode: _searchFocus,
+                    hintText: 'search'.tr,
+                    onChanged: _provider.updateLocalSearch,
+                  ),
+                );
               },
             ),
-          ),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [_buildFollowersList(), _buildFollowingList()],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _tabLabel(FollowList list, int? count) {
+    final label = list.name.tr;
+    return ButtonLabel(
+      count == null
+          ? label
+          : '$label (${NumberFormat.decimalPattern().format(count)})',
+      scaleWithSystem: true,
+    );
+  }
+
+  Widget _buildEmptyList({
+    required String title,
+    required Future<void> Function() onRefresh,
+  }) {
+    return AppRefreshIndicator(
+      onRefresh: onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) => ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: AppStateView.centeredEmpty(
+                title: title,
+                message: 'pull_down_to_refresh'.tr,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -147,32 +214,20 @@ class _FollowingFragmentState extends State<FollowingScreen>
       builder: (context, provider, child) {
         if (provider.followersState == FollowPageState.offline) {
           return AppStateView.offline(
-            onRetry: () => provider.loadFollowers(
-              Get.find<SessionController>().session!.user!.id,
-            ),
+            onRetry: () => provider.loadFollowers(widget.userId),
           );
         }
         if (provider.followersState == FollowPageState.error) {
           return Center(child: Text('failed_load_followers'.tr));
         }
-        if (provider.followersState == FollowPageState.empty) {
-          final userId = Get.find<SessionController>().session!.user!.id;
-          return RefreshIndicator(
-            onRefresh: () => provider.loadFollowers(userId),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * .5,
-                  child: Center(
-                    child: Text(
-                      '${'no_followers_found'.tr}\n${'pull_down_to_refresh'.tr}',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        if (provider.followersState == FollowPageState.empty ||
+            (provider.followersState == FollowPageState.loaded &&
+                provider.filteredFollowers.isEmpty)) {
+          return _buildEmptyList(
+            title: provider.searchQuery.isEmpty
+                ? 'no_followers_found'.tr
+                : 'no_results_found'.tr,
+            onRefresh: () => provider.loadFollowers(widget.userId),
           );
         }
 
@@ -185,6 +240,7 @@ class _FollowingFragmentState extends State<FollowingScreen>
         return Skeletonizer(
           enabled: isLoading,
           child: ListView.builder(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const ClampingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(26, 24, 26, 20),
             itemCount: list.length,
@@ -247,32 +303,20 @@ class _FollowingFragmentState extends State<FollowingScreen>
       builder: (context, provider, child) {
         if (provider.followingState == FollowPageState.offline) {
           return AppStateView.offline(
-            onRetry: () => provider.loadFollowing(
-              Get.find<SessionController>().session!.user!.id,
-            ),
+            onRetry: () => provider.loadFollowing(widget.userId),
           );
         }
         if (provider.followingState == FollowPageState.error) {
           return Center(child: Text('failed_load_following'.tr));
         }
-        if (provider.followingState == FollowPageState.empty) {
-          final userId = Get.find<SessionController>().session!.user!.id;
-          return RefreshIndicator(
-            onRefresh: () => provider.loadFollowing(userId),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * .5,
-                  child: Center(
-                    child: Text(
-                      '${'no_results_found'.tr}\n${'pull_down_to_refresh'.tr}',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        if (provider.followingState == FollowPageState.empty ||
+            (provider.followingState == FollowPageState.loaded &&
+                provider.filteredFollowing.isEmpty)) {
+          return _buildEmptyList(
+            title: provider.searchQuery.isEmpty
+                ? 'no_following_found'.tr
+                : 'no_results_found'.tr,
+            onRefresh: () => provider.loadFollowing(widget.userId),
           );
         }
 
@@ -285,6 +329,7 @@ class _FollowingFragmentState extends State<FollowingScreen>
         return Skeletonizer(
           enabled: isLoading,
           child: ListView.builder(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const ClampingScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(26, 24, 26, 20),
             itemCount: list.length,
@@ -309,29 +354,6 @@ class _FollowingFragmentState extends State<FollowingScreen>
       },
     );
   }
-}
-
-// --- Sticky Tab Bar Delegate ---
-class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
-  _SliverAppBarDelegate(this._tabBar);
-  final TabBar _tabBar;
-
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return Container(color: context.shellSurface, child: _tabBar);
-  }
-
-  @override
-  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) => false;
 }
 
 // --- Following User Row ---
@@ -433,7 +455,7 @@ class FollowHeart extends StatelessWidget {
 
   Future<void> _onTap(BuildContext context) async {
     final provider = context.read<FollowingProvider>();
-    final ownerId = Get.find<SessionController>().session?.user?.id;
+    final viewerId = Get.find<SessionController>().session?.user?.id;
 
     if (user.isFollowing) {
       final confirmed = await showDialog<bool>(
@@ -466,10 +488,10 @@ class FollowHeart extends StatelessWidget {
           ],
         ),
       );
-      if (confirmed != true) return;
+      if (confirmed != true || !context.mounted) return;
     }
 
-    await provider.toggleFollow(user, ownerId: ownerId);
+    await provider.toggleFollow(user, viewerId: viewerId);
   }
 
   @override

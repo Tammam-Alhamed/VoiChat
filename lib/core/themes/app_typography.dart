@@ -57,7 +57,6 @@ abstract final class AppTypography {
   static TextTheme apply(TextTheme base, {required Color color}) {
     return base.merge(_roles).apply(
       fontFamily: 'Roboto',
-      fontFamilyFallback: const ['NotoSansArabic'],
       bodyColor: color,
       displayColor: color,
     );

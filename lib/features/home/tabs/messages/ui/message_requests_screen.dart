@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:timeago/timeago.dart' as timeago;
-import 'package:shoeebapk/core/widgets/button_label.dart';
 
+import '../../../../../core/assets_manager.dart';
 import '../../../../../core/helpers/avatar_helper.dart';
 import '../../../../../core/helpers/toast_helper.dart';
 import '../../../../../core/themes/app_dark_colors.dart';
+import '../../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../../core/widgets/app_state_view.dart';
+import '../../../../../core/widgets/button_label.dart';
 import '../../../../../core/widgets/settings_app_bar.dart';
 import '../../../../chat/chat_screen.dart';
 import '../models/conversation_model.dart';
 import '../viewmodel/messages_tab_viewmodel.dart';
 
-/// "Message requests" inbox. Conversations someone started with me land here
-/// (Received) until I reply or tap Accept; requests I started wait under
-/// Sent until the other person accepts. Accepted ones move to the normal
-/// Messages list.
 class MessageRequestsScreen extends StatefulWidget {
   const MessageRequestsScreen({super.key});
 
@@ -25,180 +24,191 @@ class MessageRequestsScreen extends StatefulWidget {
 }
 
 class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
-  static const _accent = Color(0xFF7B13E2);
+  String? _deletingRequestId;
+  bool _deletingAll = false;
+
+  bool get _isDeleting => _deletingAll || _deletingRequestId != null;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<MessagesTabViewModel>().fetchRequests();
+      if (mounted) context.read<MessagesTabViewModel>().fetchRequests();
     });
   }
 
-  String _preview(ConversationModel conv) {
-    final msg = conv.lastMessage;
-    if (msg == null) return '';
-    switch (msg.messageType) {
-      case 'image':
-        return 'message_preview_photo'.tr;
-      case 'video':
-        return 'message_preview_video'.tr;
-      case 'audio':
-        return 'message_preview_voice'.tr;
-      default:
-        return msg.content ?? '';
-    }
+  String _preview(ConversationModel request) {
+    final message = request.lastMessage;
+    return switch (message?.messageType) {
+      'image' => 'message_preview_photo'.tr,
+      'video' => 'message_preview_video'.tr,
+      'audio' => 'message_preview_voice'.tr,
+      _ => message?.content ?? '',
+    };
   }
 
-  void _openChat(ConversationModel conv) {
-    Get.to(
-      () => ChatScreen(
-        receiverId: conv.otherUser.id,
-        userName: conv.otherUser.name,
-        userAvatar: conv.otherUser.profileImage,
+  void _openChat(ConversationModel request) {
+    final user = request.otherUser;
+    ChatScreen.open(
+      receiverId: user.id,
+      userName: user.name,
+      userAvatar: user.profileImage,
+    );
+  }
+
+  Future<void> _showRequestMenu(
+    BuildContext rowContext,
+    ConversationModel request,
+  ) async {
+    final row = rowContext.findRenderObject();
+    final overlay = Navigator.of(
+      rowContext,
+    ).overlay?.context.findRenderObject();
+    if (row is! RenderBox || overlay is! RenderBox) return;
+
+    final anchor = row.localToGlobal(
+      Offset(12, row.size.height - 2),
+      ancestor: overlay,
+    );
+    final error = Theme.of(rowContext).colorScheme.error;
+    final delete = await showMenu<bool>(
+      context: rowContext,
+      position: RelativeRect.fromSize(anchor & Size.zero, overlay.size),
+      popUpAnimationStyle: const AnimationStyle(
+        duration: Duration(milliseconds: 140),
+        curve: Curves.easeOutCubic,
       ),
+      constraints: const BoxConstraints(minWidth: 180, maxWidth: 224),
+      color: rowContext.shellCard,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      menuPadding: const EdgeInsets.symmetric(vertical: 4),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: rowContext.shellDivider),
+      ),
+      items: [
+        PopupMenuItem(
+          value: true,
+          child: Row(
+            children: [
+              SvgPicture.asset(
+                AssetsManager.chatDelete,
+                width: 23,
+                height: 23,
+                colorFilter: ColorFilter.mode(error, BlendMode.srcIn),
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('delete'.tr, style: TextStyle(color: error)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
+    if (mounted && delete == true) await _deleteRequests(request: request);
   }
 
-  Future<void> _accept(ConversationModel conv) async {
-    final ok = await context.read<MessagesTabViewModel>().acceptRequest(
-      conv.id,
-    );
-    if (!mounted) return;
-    if (ok) {
-      ToastHelper.showSuccessToast(
-        message: 'message_request_accepted'.trParams({
-          'name': conv.otherUser.name,
-        }),
-      );
-    } else {
-      ToastHelper.showErrorToast(message: 'message_request_accept_failed'.tr);
-    }
-  }
-
-  Future<void> _remove(ConversationModel conv, {required bool sent}) async {
+  Future<void> _deleteRequests({ConversationModel? request}) async {
+    if (_isDeleting) return;
+    final vm = context.read<MessagesTabViewModel>();
+    final all = request == null;
+    final action = all ? 'message_requests_delete_all'.tr : 'delete'.tr;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          (sent ? 'message_request_cancel' : 'message_request_delete').tr,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        backgroundColor: context.shellCard,
+        title: Text(all ? action : 'message_request_delete'.tr),
         content: Text(
-          (sent ? 'message_request_cancel_desc' : 'message_request_delete_desc')
-              .trParams({'name': conv.otherUser.name}),
+          all
+              ? 'message_requests_delete_all_desc'.tr
+              : 'message_request_delete_desc'.trParams({
+                  'name': request.otherUser.name,
+                }),
         ),
         actions: [
-          FixedButtonLayout(
-            child: TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: ButtonLabel(
-                'go_back'.tr,
-                style: const TextStyle(color: Colors.grey),
-              ),
-            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('cancel'.tr),
           ),
-          FixedButtonLayout(
-            child: TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: ButtonLabel(
-                (sent ? 'message_request_cancel' : 'delete').tr,
-                style: const TextStyle(color: Colors.redAccent),
-              ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
             ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(action),
           ),
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (!mounted || confirmed != true || _isDeleting) return;
+    if (request != null &&
+        !vm.receivedRequests.any((item) => item.id == request.id)) {
+      return;
+    }
 
-    final ok = await context.read<MessagesTabViewModel>().removeRequest(
-      conv.id,
-    );
+    setState(() {
+      _deletingAll = all;
+      _deletingRequestId = request?.id;
+    });
+    final ok = all
+        ? await vm.removeAllRequests()
+        : await vm.removeRequest(request.id);
     if (!mounted) return;
+    setState(() {
+      _deletingAll = false;
+      _deletingRequestId = null;
+    });
     if (!ok) ToastHelper.showErrorToast(message: 'something_went_wrong'.tr);
   }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: context.shellBackground,
-        appBar: SettingsAppBar(
-          title: 'message_requests_title'.tr,
-          bottom: TabBar(
-            indicatorColor: _accent,
-            labelColor: _accent,
-            unselectedLabelColor: context.shellTextSecondary,
-            labelStyle: Theme.of(context).textTheme.labelLarge,
-            tabs: [
-              Consumer<MessagesTabViewModel>(
-                builder: (context, vm, _) => Tab(
-                  child: ButtonLabel(
-                    vm.requestsCount > 0
-                        ? 'message_requests_received_count'.trParams({
-                            'count': '${vm.requestsCount}',
-                          })
-                        : 'message_requests_received'.tr,
-                    scaleWithSystem: true,
-                  ),
-                ),
-              ),
-              Tab(
-                child: ButtonLabel(
-                  'message_requests_sent'.tr,
-                  scaleWithSystem: true,
-                ),
-              ),
-            ],
+    final vm = context.watch<MessagesTabViewModel>();
+    final showDeleteAll =
+        vm.receivedRequests.isNotEmpty && !vm.requestsOffline && !vm.requestsError;
+    return Scaffold(
+      backgroundColor: context.themedColor(
+        const Color(0xFFF5F5F7),
+        AppDarkColors.background,
+      ),
+      appBar: SettingsAppBar(title: 'message_requests_title'.tr),
+      body: SafeArea(
+        top: false,
+        bottom: !showDeleteAll,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Material(
+            color: context.shellCard,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            clipBehavior: Clip.antiAlias,
+            child: _buildInbox(vm),
           ),
         ),
-        body: Consumer<MessagesTabViewModel>(
-          builder: (context, vm, _) {
-            return TabBarView(
-              children: [
-                _buildList(
-                  vm,
-                  vm.receivedRequests,
-                  sent: false,
-                  emptyTitle: 'message_requests_received_empty'.tr,
-                  emptyText: 'message_requests_received_empty_desc'.tr,
-                ),
-                _buildList(
-                  vm,
-                  vm.sentRequests,
-                  sent: true,
-                  emptyTitle: 'message_requests_sent_empty'.tr,
-                  emptyText: 'message_requests_sent_empty_desc'.tr,
-                ),
-              ],
-            );
-          },
-        ),
       ),
+      bottomNavigationBar: showDeleteAll ? _buildDeleteAllButton() : null,
     );
   }
 
-  Widget _buildList(
-    MessagesTabViewModel vm,
-    List<ConversationModel> items, {
-    required bool sent,
-    required String emptyTitle,
-    required String emptyText,
-  }) {
+  Widget _buildInbox(MessagesTabViewModel vm) {
+    final requests = vm.receivedRequests;
     if (vm.requestsOffline) {
       return AppStateView.offline(onRetry: vm.fetchRequests);
     }
-    if (vm.requestsLoading && items.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: _accent));
+    if (vm.requestsError) {
+      return AppStateView.error(onRetry: vm.fetchRequests);
+    }
+    final accent = Theme.of(context).colorScheme.primary;
+    if (requests.isEmpty && vm.requestsLoading) {
+      return Center(child: CircularProgressIndicator(color: accent));
     }
 
-    return RefreshIndicator(
-      color: _accent,
+    return AppRefreshIndicator(
       onRefresh: vm.fetchRequests,
-      child: items.isEmpty
+      child: requests.isEmpty
           ? LayoutBuilder(
               builder: (context, constraints) => ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -208,158 +218,173 @@ class _MessageRequestsScreenState extends State<MessageRequestsScreen> {
                       minHeight: constraints.maxHeight,
                     ),
                     child: AppStateView.centeredEmpty(
-                      title: emptyTitle,
-                      message: emptyText,
+                      title: 'message_requests_received_empty'.tr,
+                      message: 'message_requests_received_empty_desc'.tr,
                     ),
                   ),
                 ],
               ),
             )
-          : ListView.separated(
+          : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: items.length + 1,
-              separatorBuilder: (_, __) => const SizedBox.shrink(),
+              itemCount: requests.length + 1,
               itemBuilder: (context, index) {
-                if (index == 0) return _buildHint(sent);
-                return _buildRow(items[index - 1], sent: sent);
+                if (index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                    child: Text(
+                      'message_requests_received_hint'.tr,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.shellTextSecondary,
+                      ),
+                    ),
+                  );
+                }
+                final request = requests[index - 1];
+                return Builder(
+                  key: ValueKey(request.id),
+                  builder: (rowContext) => _buildRow(rowContext, request),
+                );
               },
             ),
     );
   }
 
-  Widget _buildHint(bool sent) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-      child: Text(
-        (sent ? 'message_requests_sent_hint' : 'message_requests_received_hint')
-            .tr,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: context.shellTextSecondary,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRow(ConversationModel conv, {required bool sent}) {
-    final textTheme = Theme.of(context).textTheme;
-    final user = conv.otherUser;
-    final hasUnread = !sent && conv.unreadCount > 0;
-
-    return InkWell(
-      onTap: () => _openChat(conv),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        child: Row(
+  Widget _buildDeleteAllButton() {
+    final error = Theme.of(context).colorScheme.error;
+    return Material(
+      color: context.shellCard,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: context.shellAvatarPlaceholder,
-                shape: BoxShape.circle,
-                image: DecorationImage(
-                  image: AvatarHelper.resolve(user.profileImage),
-                  fit: BoxFit.cover,
-                ),
+            Divider(height: 1, color: context.shellDivider),
+            SizedBox(
+              height: 56,
+              child: TextButton(
+                onPressed: _isDeleting ? null : () => _deleteRequests(),
+                style: TextButton.styleFrom(foregroundColor: error),
+                child: _deletingAll
+                    ? SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: error,
+                        ),
+                      )
+                    : ButtonLabel(
+                        'message_requests_delete_all'.tr,
+                        scaleWithSystem: true,
+                      ),
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    user.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.titleMedium?.copyWith(
-                      color: context.shellTextPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    _preview(conv),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: hasUnread
-                          ? context.shellTextPrimary
-                          : context.shellTextSecondary,
-                      fontWeight: hasUnread
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
-                  ),
-                  if (conv.updatedAt != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      timeago.format(
-                        conv.updatedAt!,
-                        locale: '${Get.locale?.languageCode ?? 'en'}_short',
-                      ),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: context.shellTextSecondary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (sent)
-              FixedButtonLayout(
-                child: TextButton(
-                  onPressed: () => _remove(conv, sent: true),
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.shellTextSecondary,
-                  ),
-                  child: ButtonLabel('cancel'.tr),
-                ),
-              )
-            else ...[
-              _roundAction(
-                icon: Icons.close,
-                color: Colors.redAccent,
-                tooltip: 'delete'.tr,
-                onTap: () => _remove(conv, sent: false),
-              ),
-              const SizedBox(width: 8),
-              _roundAction(
-                icon: Icons.check,
-                color: _accent,
-                tooltip: 'message_request_accept'.tr,
-                filled: true,
-                onTap: () => _accept(conv),
-              ),
-            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _roundAction({
-    required IconData icon,
-    required Color color,
-    required String tooltip,
-    required VoidCallback onTap,
-    bool filled = false,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: filled ? color : Colors.transparent,
-            border: Border.all(color: color, width: 1.4),
-          ),
-          child: Icon(icon, size: 20, color: filled ? Colors.white : color),
+  Widget _buildRow(BuildContext context, ConversationModel request) {
+    final user = request.otherUser;
+    final name = user.name.trim();
+    final hasPhoto = AvatarHelper.hasRealPhoto(user.profileImage);
+    final date = request.updatedAt ?? request.lastMessage?.createdAt;
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    return InkWell(
+      onTap: _isDeleting ? null : () => _openChat(request),
+      onLongPress: _isDeleting
+          ? null
+          : () => _showRequestMenu(context, request),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: colors.primaryContainer,
+              foregroundColor: colors.onPrimaryContainer,
+              backgroundImage: hasPhoto
+                  ? AvatarHelper.resolve(user.profileImage)
+                  : null,
+              child: !hasPhoto && name.isNotEmpty
+                  ? Text(
+                      name.characters.first.toUpperCase(),
+                      style: textTheme.titleLarge?.copyWith(
+                        color: colors.onPrimaryContainer,
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: context.shellTextPrimary,
+                          ),
+                        ),
+                      ),
+                      if (_deletingRequestId == request.id) ...[
+                        const SizedBox(width: 8),
+                        SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: colors.error,
+                          ),
+                        ),
+                      ] else if (date != null) ...[
+                        const SizedBox(width: 8),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.sizeOf(context).width * .28,
+                          ),
+                          child: Text(
+                            DateFormat.MMMd(
+                              Localizations.localeOf(context).toString(),
+                            ).format(date.toLocal()),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: context.shellTextSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _preview(request),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: context.shellTextSecondary,
+                      fontWeight: request.unreadCount > 0
+                          ? FontWeight.w600
+                          : null,
+                      fontFamilyFallback: const [],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

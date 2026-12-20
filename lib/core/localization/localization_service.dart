@@ -16,6 +16,8 @@ class LocalizationService extends Translations {
   static const Locale locale = Locale('en', 'US');
   static const Locale fallbackLocale = Locale('en', 'US');
 
+  static bool get isArabic => (Get.locale ?? locale).languageCode == 'ar';
+
   static const languages = [
     "العربية",
     "English",

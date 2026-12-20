@@ -22,6 +22,20 @@ class AssetsManager {
   static const String block = "assets/icons/block.svg";
   static const String search = "assets/icons/search.svg";
 
+  static const String chatPin = "assets/icons/chat_pin.svg";
+  static const String chatUnpin = "assets/icons/chat_unpin.svg";
+  static const String chatDelete = "assets/icons/chat_delete.svg";
+  static const String chatReply = "assets/icons/chat_reply.svg";
+  static const String chatForward = "assets/icons/chat_forward.svg";
+  static const String chatCopy = "assets/icons/chat_copy.svg";
+  static const String chatMute = "assets/icons/chat_mute.svg";
+  static const String chatUnmute = "assets/icons/chat_unmute.svg";
+  static const String chatMic = "assets/icons/chat_mic.svg";
+  static const String chatCamera = "assets/icons/chat_camera.svg";
+  static const String chatGallery = "assets/icons/chat_gallery.svg";
+  static const String chatGift = "assets/icons/chat_gift.svg";
+  static const String chatSend = "assets/icons/chat_send.svg";
+
   //live
   static const String svip = "assets/icons/svip.svg";
   static const String vip = "assets/icons/vip.svg";

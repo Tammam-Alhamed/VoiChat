@@ -33,7 +33,7 @@ class GiftItem {
     required this.durationSeconds,
   }) : _priceText = priceText;
 
-  String get formattedPrice => WalletHelper.formatAmount(_priceText ?? price);
+  String get formattedPrice => WalletHelper.formatCoins(_priceText ?? price);
 
   factory GiftItem.fromJson(Map<String, dynamic> json) {
     String resolve(dynamic raw) {

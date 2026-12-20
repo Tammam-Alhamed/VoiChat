@@ -1,6 +1,5 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
-import '../../features/follow/followings_followers_provider.dart';
 import '../../features/home/tabs/messages/viewmodel/messages_tab_viewmodel.dart';
 import '../../features/home/tabs/profile/viewmodel/profile_tab_viewmodel.dart';
 import '../../features/notification/notifications_provider.dart';
@@ -25,7 +24,6 @@ class ProviderManager {
       ChangeNotifierProvider(create: (_) => di.sl<PerformanceStateProvider>()),
       ChangeNotifierProvider(create: (_) => di.sl<CallRatingStateProvider>()),
       ChangeNotifierProvider(create: (_) => di.sl<ManageCreatorsProvider>()),
-      ChangeNotifierProvider(create: (_) => di.sl<FollowingProvider>()),
       ChangeNotifierProvider(create: (_) => di.sl<AccountSettingProvider>()),
       ChangeNotifierProvider(create: (_) => di.sl<NotificationsProvider>()),
     ];

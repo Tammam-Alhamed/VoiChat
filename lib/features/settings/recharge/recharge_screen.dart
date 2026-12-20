@@ -62,7 +62,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                           itemBuilder: (context, index) {
                             final package = _coinPackages[index];
                             return _CoinPackageCard(
-                              amount: WalletHelper.formatAmount(package.coins),
+                              amount: WalletHelper.formatCoins(package.coins),
                               price: WalletHelper.formatUsd(package.price),
                               selected: _selectedPackageIndex == index,
                               onTap: () {
@@ -84,7 +84,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                           child: DecoratedBox(
                             decoration: const ShapeDecoration(
                               shape: StadiumBorder(),
-                              gradient: GradientHelper.rechargeButton,
+                              gradient: GradientHelper.primaryButton,
                             ),
                             child: SizedBox(
                               height: 46,
@@ -96,13 +96,15 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
                                     horizontal: 16,
                                   ),
                                   foregroundColor: Colors.white,
-                                  textStyle: textTheme.labelLarge,
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: ButtonLabel(
                                   'recharge_action'.tr,
                                   scaleWithSystem: true,
+                                  style: textTheme.labelLarge?.copyWith(
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -228,7 +230,7 @@ class _RechargeCenterScreenState extends State<RechargeCenterScreen> {
             const SizedBox(width: 8),
             GetBuilder<SessionController>(
               builder: (controller) {
-                final balance = WalletHelper.formatAmount(
+                final balance = WalletHelper.formatCoins(
                   controller.session?.user?.walletBalance,
                 );
                 return Container(

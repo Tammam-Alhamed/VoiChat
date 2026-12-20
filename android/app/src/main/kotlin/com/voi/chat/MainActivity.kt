@@ -10,8 +10,22 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var chatVoiceCapture: ChatVoiceCapture? = null
+    private var chatScreenCapture: ChatScreenCapture? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        chatVoiceCapture = ChatVoiceCapture(this, flutterEngine.dartExecutor.binaryMessenger)
+        chatScreenCapture = ChatScreenCapture(this, flutterEngine.dartExecutor.binaryMessenger)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            flutterEngine.platformViewsController.registry.registerViewFactory(
+                SecureChatThumbnailFactory.viewType, SecureChatThumbnailFactory(),
+            )
+            flutterEngine.platformViewsController.registry.registerViewFactory(
+                SecureChatVideoFactory.viewType,
+                SecureChatVideoFactory(flutterEngine.dartExecutor.binaryMessenger),
+            )
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.voi.chat/settings")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -19,6 +33,14 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        chatScreenCapture?.close()
+        chatScreenCapture = null
+        chatVoiceCapture?.close()
+        chatVoiceCapture = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun openNotificationSettings(): Boolean {

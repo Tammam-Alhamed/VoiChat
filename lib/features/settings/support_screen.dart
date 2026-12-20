@@ -15,7 +15,7 @@ class SupportScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.shellBackground,
-      appBar: SettingsAppBar(title: 'support'.tr),
+      appBar: SettingsAppBar(title: 'support'.tr, useSettingsDirection: true),
       body: ListView(
         padding: const EdgeInsets.symmetric(
           horizontal: SettingsMetrics.pagePadding,
@@ -37,10 +37,14 @@ class SupportScreen extends StatelessWidget {
             title: 'support_chat'.tr,
             subtitle: 'support_chat_description'.tr,
             trailing: const SettingsChevron(),
-            onTap: () => Get.to(() => const SupportChatScreen()),
+            onTap: () => Get.to(
+              () => const SupportChatScreen(),
+              transition: Transition.rightToLeft,
+              popGesture: false,
+            ),
           ),
         ],
-      ),
+      ).withSettingsDirection(),
     );
   }
 }

@@ -987,7 +987,7 @@ class _GiftsDialogState extends State<GiftsDialog> {
                           const SizedBox(width: 2),
                           Flexible(
                             child: ButtonLabel(
-                              WalletHelper.formatAmount(gift.coinCost),
+                              WalletHelper.formatCoins(gift.coinCost),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey,

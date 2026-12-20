@@ -9,7 +9,7 @@ class UserProfile {
   final String? birthdate;
   final String? bio;
   final String? profileImage;
-  final String country;
+  final String? country;
   final String walletBalance;
   final String role;
 
@@ -71,6 +71,8 @@ class UserProfile {
   });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
+    final country = json['country'];
+    final hideCountry = json['hide_country'];
     return UserProfile(
       id: json['id'],
       profileId: json['profile_id'],
@@ -80,7 +82,9 @@ class UserProfile {
       birthdate: json['birthdate'],
       bio: json['bio'],
       profileImage: json['profile_image'],
-      country: json['country'],
+      country: hideCountry != true && hideCountry != 1 && country is String
+          ? country
+          : null,
       walletBalance: json['wallet_balance'].toString(),
       role: json['role'],
       isLive: json['is_live'],
@@ -96,9 +100,7 @@ class UserProfile {
       lastSeen: json['last_seen'],
       createdAt: json['createdAt'],
       updatedAt: json['updatedAt'],
-      posts: (json['posts'] as List<dynamic>? ?? [])
-          .map((e) => PostModel.fromJson(e))
-          .toList(),
+      posts: PostModel.listFromJson(json['posts']),
       isFollowing: json['is_following'] ?? false,
       isBlocked: json['is_blocked'] ?? false,
       isOnline: json['is_online'] ?? false,

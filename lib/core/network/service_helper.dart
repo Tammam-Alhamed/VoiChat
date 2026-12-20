@@ -89,9 +89,14 @@ class ServiceHelper {
 
   Future<http.MultipartFile> createMultipartFile(
     String field,
-    File file,
-  ) async {
-    return await http.MultipartFile.fromPath(field, file.path);
+    File file, {
+    String? mimeType,
+  }) {
+    return http.MultipartFile.fromPath(
+      field,
+      file.path,
+      contentType: mimeType == null ? null : http.MediaType.parse(mimeType),
+    );
   }
 
   Map<String, String> getHeaders(String? token) {
@@ -176,6 +181,12 @@ class ServiceHelper {
         return Failure(
           code: Constants.invalidResponse,
           errorResponse: 'Page Not Found',
+        );
+      case HttpStatus.requestEntityTooLarge:
+      case HttpStatus.unsupportedMediaType:
+        return Failure(
+          code: response.statusCode,
+          errorResponse: response.reasonPhrase ?? 'Upload rejected',
         );
       case HttpStatus.tooManyRequests:
         return Failure(

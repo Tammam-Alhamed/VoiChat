@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shoeebapk/core/assets_manager.dart';
 import 'package:shoeebapk/core/themes/app_dark_colors.dart';
-import 'package:shoeebapk/core/themes/colors.dart';
 import 'package:shoeebapk/core/enums/page_state.dart';
+import 'package:shoeebapk/core/widgets/app_refresh_indicator.dart';
+import 'package:shoeebapk/core/widgets/deletion_undo_bar.dart';
+import '../../../home/tabs/messages/ui/conversation_menu.dart';
 import '../widgets/recent_calls_skeleton.dart';
 import '../widgets/recent_calls_empty.dart';
 import '../widgets/recent_calls_error.dart';
@@ -21,6 +25,8 @@ class RecentCallsTab extends StatefulWidget {
   RecentCallsTabState createState() => RecentCallsTabState();
 }
 
+enum _CallMenuAction { delete, deleteAll }
+
 class RecentCallsTabState extends State<RecentCallsTab>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
@@ -28,38 +34,106 @@ class RecentCallsTabState extends State<RecentCallsTab>
   late Animation<Offset> _headerSlideAnimation;
   late SessionData splashModel;
 
-  // ─── Selection state ──────────────────────────────────────────────────────
-  final Set<String> _selectedIds = {};
-  bool get isSelectionMode => _selectedIds.isNotEmpty;
+  String? _menuCallId;
 
-  void _toggleSelected(String id) {
-    setState(() {
-      if (_selectedIds.contains(id)) {
-        _selectedIds.remove(id);
-      } else {
-        _selectedIds.add(id);
+  Future<void> _showCallMenu(
+    BuildContext rowContext,
+    CallHistory call,
+    int index,
+  ) async {
+    final controller = Get.find<RecentCallsController>();
+    if (_menuCallId != null || controller.isDeleting) return;
+    final row = rowContext.findRenderObject();
+    final overlay = Navigator.of(
+      rowContext,
+    ).overlay?.context.findRenderObject();
+    if (row is! RenderBox || !row.hasSize || overlay is! RenderBox) return;
+
+    final anchor = row.localToGlobal(Offset.zero, ancestor: overlay) & row.size;
+    final errorColor = Theme.of(rowContext).colorScheme.error;
+    void restoreRow() {
+      if (mounted && _menuCallId == call.id) {
+        setState(() => _menuCallId = null);
       }
-    });
+    }
+
+    setState(() => _menuCallId = call.id);
+    final _CallMenuAction? action;
+    try {
+      action = await showConversationMenu<_CallMenuAction>(
+        context: rowContext,
+        anchor: anchor,
+        onClosing: restoreRow,
+        previewBuilder: (_) => HeroMode(
+          enabled: false,
+          child: RecentCallsListItem(
+            call: call,
+            index: index,
+            splashResponse: splashModel,
+          ),
+        ),
+        items: [
+          _callMenuItem(
+            _CallMenuAction.delete,
+            'recent_calls_delete_call'.tr,
+            rowContext.shellTextPrimary,
+          ),
+          _callMenuItem(
+            _CallMenuAction.deleteAll,
+            'recent_calls_delete_all'.tr,
+            errorColor,
+          ),
+        ],
+      );
+    } finally {
+      restoreRow();
+    }
+    if (!mounted) return;
+    switch (action) {
+      case _CallMenuAction.delete:
+        if (controller.visibleCalls.any((entry) => entry.id == call.id)) {
+          controller.scheduleDeletion({call.id});
+        }
+      case _CallMenuAction.deleteAll:
+        controller.scheduleDeletion(
+          controller.visibleCalls.map((entry) => entry.id).toSet(),
+        );
+      case null:
+        break;
+    }
   }
 
-  bool _isAllSelected(List<CallHistory> calls) =>
-      calls.isNotEmpty && _selectedIds.length == calls.length;
+  PopupMenuItem<_CallMenuAction> _callMenuItem(
+    _CallMenuAction action,
+    String label,
+    Color color,
+  ) => PopupMenuItem(
+    value: action,
+    child: Row(
+      children: [
+        SvgPicture.asset(
+          AssetsManager.chatDelete,
+          width: 22,
+          height: 22,
+          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: color),
+          ),
+        ),
+      ],
+    ),
+  );
 
-  void _toggleSelectAll(List<CallHistory> calls) {
-    setState(() {
-      if (_isAllSelected(calls)) {
-        _selectedIds.clear();
-      } else {
-        _selectedIds
-          ..clear()
-          ..addAll(calls.map((c) => c.id));
-      }
-    });
-  }
-
-  void _deleteSelected() {
-    Get.find<RecentCallsController>().deleteCalls(_selectedIds);
-    setState(() => _selectedIds.clear());
+  Future<void> _refreshCalls(RecentCallsController controller) async {
+    if (controller.isDeleting) return;
+    await controller.getRecentCall();
   }
 
   @override
@@ -68,9 +142,11 @@ class RecentCallsTabState extends State<RecentCallsTab>
     splashModel = Get.find<SessionController>().session!;
     // Fetch live data on init
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       Get.find<SessionController>().setUnSeenZero();
-      Get.find<RecentCallsController>().reset();
-      Get.find<RecentCallsController>().getRecentCall();
+      final controller = Get.find<RecentCallsController>();
+      if (!controller.hasPendingDeletion) controller.reset();
+      controller.getRecentCall();
     });
 
     _animationController = AnimationController(
@@ -102,56 +178,17 @@ class RecentCallsTabState extends State<RecentCallsTab>
     super.dispose();
   }
 
-  // ─── Selection Toolbar ────────────────────────────────────────────────────
-  // Replaces the decorative 3-dot icon that used to sit in RecentCallsHeader
-  // — same pattern as MessagesTab's normal-header/selection-toolbar swap.
-
-  Widget _buildSelectionToolbar(List<CallHistory> calls) {
-    return Container(
-      key: const ValueKey('selection_header'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      color: context.shellBackground,
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(Icons.close, color: context.shellTextPrimary),
-            onPressed: () => setState(() => _selectedIds.clear()),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'selection_count'.trParams({'count': '${_selectedIds.length}'}),
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: context.shellTextPrimary,
-              ),
-            ),
-          ),
-          Tooltip(
-            message: 'select_all'.tr,
-            child: Checkbox(
-              value: _isAllSelected(calls),
-              activeColor: MainColors.primary,
-              onChanged: (_) => _toggleSelectAll(calls),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.red),
-            tooltip: 'delete'.tr,
-            onPressed: _deleteSelected,
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return GetBuilder<RecentCallsController>(
-      builder: (_) => _buildRecentCallsScope(context),
+      builder: (controller) => _buildRecentCallsScope(context, controller),
     );
   }
 
-  Widget _buildRecentCallsScope(BuildContext context) {
+  Widget _buildRecentCallsScope(
+    BuildContext context,
+    RecentCallsController controller,
+  ) {
     return Scaffold(
       backgroundColor: context.shellBackground,
       body: SafeArea(
@@ -162,42 +199,23 @@ class RecentCallsTabState extends State<RecentCallsTab>
               opacity: _headerFadeAnimation,
               child: SlideTransition(
                 position: _headerSlideAnimation,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, animation) {
-                    return SlideTransition(
-                      position:
-                          Tween<Offset>(
-                            begin: const Offset(0, -0.5),
-                            end: Offset.zero,
-                          ).animate(
-                            CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutQuart,
-                            ),
-                          ),
-                      child: FadeTransition(opacity: animation, child: child),
-                    );
-                  },
-                  child: isSelectionMode
-                      ? _buildSelectionToolbar(
-                          Get.find<RecentCallsController>().calls,
-                        )
-                      : const RecentCallsHeader(),
-                ),
+                child: const RecentCallsHeader(),
               ),
             ),
             Expanded(
               child: GetBuilder<RecentCallsController>(
                 builder: (provider) {
-                  // Handle different UI states from provider
-                  switch (provider.pageState) {
+                  final calls = provider.visibleCalls;
+                  final pageState =
+                      provider.pageState == PageState.loaded && calls.isEmpty
+                      ? PageState.empty
+                      : provider.pageState;
+                  switch (pageState) {
                     case PageState.loading:
                       return const RecentCallsSkeleton();
                     case PageState.empty:
-                      return RefreshIndicator(
-                        color: MainColors.primary,
-                        onRefresh: () => provider.getRecentCall(),
+                      return AppRefreshIndicator(
+                        onRefresh: () => _refreshCalls(provider),
                         child: LayoutBuilder(
                           builder: (context, constraints) => ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -235,25 +253,25 @@ class RecentCallsTabState extends State<RecentCallsTab>
                                 ),
                                 child: Text(
                                   'period_today'.tr,
-                                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    color: context.shellTextPrimary,
-                                  ),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        color: context.shellTextPrimary,
+                                      ),
                                 ),
                               ),
                             ),
                           ),
                           Expanded(
-                            child: RefreshIndicator(
-                              color: MainColors.primary,
-                              onRefresh: () => provider.getRecentCall(),
+                            child: AppRefreshIndicator(
+                              onRefresh: () => _refreshCalls(provider),
                               child: ListView.builder(
-                                itemCount: provider.calls.length,
+                                itemCount: calls.length,
                                 padding: EdgeInsets.zero,
                                 physics: const AlwaysScrollableScrollPhysics(
                                   parent: ClampingScrollPhysics(),
                                 ),
                                 itemBuilder: (context, index) {
-                                  final call = provider.calls[index];
+                                  final call = calls[index];
                                   final animation =
                                       Tween<double>(
                                         begin: 0.0,
@@ -270,14 +288,19 @@ class RecentCallsTabState extends State<RecentCallsTab>
                                         ),
                                       );
                                   return _AnimatedCallListItem(
+                                    key: ValueKey(call.id),
                                     animation: animation,
                                     call: call,
                                     index: index,
                                     splashResponse: splashModel,
-                                    isSelected: _selectedIds.contains(call.id),
-                                    isSelectionMode: isSelectionMode,
-                                    onLongPress: () => _toggleSelected(call.id),
-                                    onTapToggle: () => _toggleSelected(call.id),
+                                    hideForMenu: _menuCallId == call.id,
+                                    onLongPress: provider.isDeleting
+                                        ? null
+                                        : (rowContext) => _showCallMenu(
+                                            rowContext,
+                                            call,
+                                            index,
+                                          ),
                                   );
                                 },
                               ),
@@ -288,6 +311,14 @@ class RecentCallsTabState extends State<RecentCallsTab>
                   }
                 },
               ),
+            ),
+            DeletionUndoBar(
+              label: switch (controller.undoCallCount) {
+                0 => null,
+                1 => 'recent_calls_call_deleted'.tr,
+                _ => 'recent_calls_calls_deleted'.tr,
+              },
+              onUndo: controller.undoDeletion,
             ),
           ],
         ),
@@ -303,20 +334,17 @@ class _AnimatedCallListItem extends StatelessWidget {
   final CallHistory call;
   final int index;
   final SessionData splashResponse;
-  final bool isSelected;
-  final bool isSelectionMode;
-  final VoidCallback onLongPress;
-  final VoidCallback onTapToggle;
+  final bool hideForMenu;
+  final ValueChanged<BuildContext>? onLongPress;
 
   const _AnimatedCallListItem({
+    super.key,
     required this.animation,
     required this.call,
     required this.index,
     required this.splashResponse,
-    required this.isSelected,
-    required this.isSelectionMode,
+    required this.hideForMenu,
     required this.onLongPress,
-    required this.onTapToggle,
   });
 
   @override
@@ -337,18 +365,18 @@ class _AnimatedCallListItem extends StatelessWidget {
         position: slideAnimation,
         child: ScaleTransition(
           scale: scaleAnimation,
-          // No outer spacing here anymore — RecentCallsListItem now carries
-          // its own top/bottom padding *inside* the highlight container, so
-          // two selected rows in a row paint as one unbroken purple block
-          // instead of leaving a white sliver where this padding used to be.
-          child: RecentCallsListItem(
-            call: call,
-            index: index,
-            splashResponse: splashResponse,
-            isSelected: isSelected,
-            isSelectionMode: isSelectionMode,
-            onLongPress: onLongPress,
-            onTapToggle: onTapToggle,
+          child: Builder(
+            builder: (rowContext) => Opacity(
+              opacity: hideForMenu ? 0 : 1,
+              child: RecentCallsListItem(
+                call: call,
+                index: index,
+                splashResponse: splashResponse,
+                onLongPress: onLongPress == null
+                    ? null
+                    : () => onLongPress!(rowContext),
+              ),
+            ),
           ),
         ),
       ),

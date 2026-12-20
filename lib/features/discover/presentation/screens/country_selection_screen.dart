@@ -284,6 +284,7 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
             // List
             Expanded(
               child: ListView(
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const ClampingScrollPhysics(),
                 children: [
                   if (!isSearching) ...[

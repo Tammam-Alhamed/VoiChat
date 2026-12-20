@@ -42,6 +42,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _hasChanges = false;
   bool _isLoading = false; // <-- بديل لـ isBusy داخل الـ Widget
 
+  bool get _nameBlocked =>
+      _nameController.text != _originalName &&
+      DisplayNamePolicy.isBlocked(_nameController.text);
+
+  bool get _bioBlocked =>
+      _aboutController.text != _originalAbout &&
+      ProfileBioPolicy.isBlocked(_aboutController.text);
+
+  Map<String, String> _profileTextChanges() => {
+    if (_nameController.text != _originalName) 'name': _nameController.text,
+    if (_aboutController.text != _originalAbout) 'bio': _aboutController.text,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -75,7 +88,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _pickAndUploadImage() async {
-    if (_isLoading || DisplayNamePolicy.isBlocked(_nameController.text)) return;
+    if (_isLoading || _nameBlocked || _bioBlocked) return;
     // Instagram-style flow: pick from the gallery, then let the user pan
     // and zoom inside a circular crop frame before anything is uploaded.
     final File? cropped = await ImageCropHelper.pickAndCropProfileImage(
@@ -89,9 +102,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // دالة تحديث الصورة الشخصية
   Future<void> updateProfileImage(File imageFile) async {
-    final name = _nameController.text;
-    final bio = _aboutController.text;
-    if (_isLoading || DisplayNamePolicy.isBlocked(name)) return;
+    if (_isLoading || _nameBlocked || _bioBlocked) return;
+    final fields = _profileTextChanges();
     setState(() => _isLoading = true);
     ServiceHelper serviceHelper = sl<ServiceHelper>();
     try {
@@ -103,7 +115,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final response = await serviceHelper.putMultipartHelper(
         target: '/v1/users/profile',
         files: [multipartFile],
-        fields: {'name': name, 'bio': bio},
+        fields: fields,
         token: 'provide',
       );
 
@@ -113,10 +125,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           // تحديث البيانات في الـ SessionController مباشرة بعد نجاح الرفع
           final newImageUrl = body['data']['profile_image'];
           Get.find<SessionController>().updateUserData(
-            name: name,
-            bio: bio,
+            name: fields['name'],
+            bio: fields['bio'],
             profileImage: newImageUrl,
           );
+          if (mounted) _markTextSaved(fields);
         }
       }
     } catch (e) {
@@ -130,9 +143,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   // دالة حفظ البيانات النصية (الاسم و نبذة عني) عند الضغط على علامة الصح
   Future<void> _saveProfileTextData() async {
-    final name = _nameController.text;
-    final bio = _aboutController.text;
-    if (_isLoading || DisplayNamePolicy.isBlocked(name)) return;
+    if (_isLoading || !_hasChanges || _nameBlocked || _bioBlocked) return;
+    final fields = _profileTextChanges();
     setState(() => _isLoading = true);
     ServiceHelper serviceHelper = sl<ServiceHelper>();
     try {
@@ -140,7 +152,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final response = await serviceHelper.putMultipartHelper(
         target: '/v1/users/profile',
         files: [], // لا يوجد ملفات هنا، فقط نصوص
-        fields: {'name': name, 'bio': bio},
+        fields: fields,
         token: 'provide',
       );
 
@@ -149,14 +161,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         if (body['success'] == true) {
           // 1. تحديث الـ SessionController بالبيانات الجديدة لكي تتغير في كل التطبيق
           Get.find<SessionController>().updateUserData(
-            name: name,
-            bio: bio,
+            name: fields['name'],
+            bio: fields['bio'],
           );
 
           if (mounted) {
-            _originalName = name;
-            _originalAbout = bio;
-            _checkForChanges();
+            _markTextSaved(fields);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('profile_saved'.tr)),
             );
@@ -168,6 +178,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _markTextSaved(Map<String, String> fields) {
+    _originalName = fields['name'] ?? _originalName;
+    _originalAbout = fields['bio'] ?? _originalAbout;
+    _checkForChanges();
   }
 
   // دالة ذكية لإظهار رسالة التنبيه (Bottom Sheet) عند محاولة الرجوع مع وجود تعديلات
@@ -197,8 +213,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildSessionScope(BuildContext context) {
     // استخدمنا الاستماع لـ SessionController هنا لإعادة بناء الواجهة تلقائياً عند تغيير الصورة أو الاسم
     final userProvider = Get.find<SessionController>().session?.user;
-    final nameBlocked = DisplayNamePolicy.isBlocked(_nameController.text);
-    final canSave = _hasChanges && !_isLoading && !nameBlocked;
+    final nameBlocked = _nameBlocked;
+    final bioBlocked = _bioBlocked;
+    final canSave = _hasChanges && !_isLoading && !nameBlocked && !bioBlocked;
 
     return WillPopScope(
       onWillPop: _onWillPop,
@@ -217,45 +234,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: SizedBox(
                   height: 56,
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          SizedBox(
-                            width: 44,
-                            child: IconButton(
-                              onPressed: () async {
-                                if (await _onWillPop()) {
-                                  if (mounted) Navigator.pop(this.context);
-                                }
-                              },
-                              icon: Icon(
-                                Icons.arrow_back_ios_new,
-                                color: context.shellTextPrimary,
-                                size: 22,
-                              ),
-                            ),
+                      SizedBox(
+                        width: 44,
+                        child: IconButton(
+                          onPressed: () async {
+                            if (await _onWillPop()) {
+                              if (mounted) Navigator.pop(this.context);
+                            }
+                          },
+                          icon: Icon(
+                            Icons.arrow_back_ios_new,
+                            color: context.shellTextPrimary,
+                            size: 22,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                              'edit_profile'.tr,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: context.shellTextPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // زر الحفظ
-                      InkWell(
-                        onTap: canSave ? _saveProfileTextData : null,
-                        child: Icon(
-                          Icons.check,
-                          color: canSave
-                              ? const Color(0xFF6044FF)
-                              : Colors.grey,
-                          size: 28,
                         ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            'edit_profile'.tr,
+                            maxLines: 1,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(color: context.shellTextPrimary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton.filled(
+                        tooltip: 'save_changes'.tr,
+                        onPressed: canSave ? _saveProfileTextData : null,
+                        iconSize: 26,
+                        style: IconButton.styleFrom(
+                          fixedSize: const Size.square(48),
+                          shape: const CircleBorder(),
+                          backgroundColor: const Color(0xFF6044FF),
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: context.shellDivider,
+                          disabledForegroundColor: context.shellTextSecondary,
+                        ),
+                        icon: const Icon(Icons.check_rounded),
                       ),
                     ],
                   ),
@@ -293,7 +314,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                               ),
                               InkWell(
-                                onTap: nameBlocked || _isLoading
+                                onTap: nameBlocked || bioBlocked || _isLoading
                                     ? null
                                     : _pickAndUploadImage,
                                 child: Container(
@@ -338,6 +359,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           maxLength: 150,
                           hint: 'profile_about_me_hint'.tr,
                           maxLines: 3,
+                          errorText: bioBlocked
+                              ? 'profile_bio_not_allowed'.tr
+                              : null,
                         ),
 
                         const SizedBox(height: 24),
@@ -656,7 +680,7 @@ class DiscardChangesBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.only(
@@ -667,6 +691,15 @@ class DiscardChangesBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Container(
+            width: 40,
+            height: 4,
+            margin: const EdgeInsets.only(bottom: 17),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade300,
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
           Text(
             'profile_discard_changes_title'.tr,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(

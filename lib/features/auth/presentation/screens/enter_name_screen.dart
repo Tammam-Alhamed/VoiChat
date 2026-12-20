@@ -28,7 +28,7 @@ class _YourNameScreenState extends State<YourNameScreen> {
   @override
   Widget build(BuildContext context) {
     final name = _nameController.text.trim();
-    final nameBlocked = DisplayNamePolicy.isBlocked(name);
+    final nameBlocked = name.isNotEmpty && DisplayNamePolicy.isBlocked(name);
     final canContinue = name.isNotEmpty && !nameBlocked;
     const warningColor = Colors.redAccent;
 

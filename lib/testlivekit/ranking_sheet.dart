@@ -424,7 +424,7 @@ class _TopCreatorsTabState extends State<_TopCreatorsTab> {
               Image.asset(AssetsManager.coin, width: 16),
               const SizedBox(width: 6),
               Text(
-                WalletHelper.format(entry.coins),
+                WalletHelper.formatCoins(entry.coins),
                 style: Theme.of(
                   context,
                 ).textTheme.labelLarge?.copyWith(color: Colors.black),
@@ -612,7 +612,7 @@ class _PodiumSpot extends StatelessWidget {
             Image.asset(AssetsManager.coin, width: 14),
             const SizedBox(width: 3),
             Text(
-              WalletHelper.format(entry.coins),
+              WalletHelper.formatCoins(entry.coins),
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: Colors.black),
@@ -701,7 +701,7 @@ class _RankingRow extends StatelessWidget {
             Image.asset(AssetsManager.coin, width: 16),
             const SizedBox(width: 6),
             Text(
-              WalletHelper.format(entry.coins),
+              WalletHelper.formatCoins(entry.coins),
               style: Theme.of(
                 context,
               ).textTheme.labelLarge?.copyWith(color: Colors.black),

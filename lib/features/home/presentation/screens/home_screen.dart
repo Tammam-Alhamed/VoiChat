@@ -135,8 +135,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _handleBackPress(NavigationController navProvider) {
-    if (navProvider.currentIndex != 0 ||
-        (_homeTabKey.currentState?.index ?? 0) != 0) {
+    if (navProvider.currentIndex != 0) {
+      _goToHomeTab(navProvider);
+      return;
+    }
+
+    final homeTab = _homeTabKey.currentState;
+    if (homeTab?.refreshCurrentTabIfScrolled() ?? false) {
+      _clearExitHint();
+      return;
+    }
+
+    if ((homeTab?.index ?? 0) != 0) {
       _goToHomeTab(navProvider);
       return;
     }
@@ -189,6 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           controller: _pageController,
                           physics: const NeverScrollableScrollPhysics(),
                           onPageChanged: (index) {
+                            FocusScope.of(context).focusedChild?.unfocus();
                             navProvider.updateIndex(index);
                             _markVisited(index);
                           },
@@ -475,6 +486,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (streamData is! Map) return;
       final userId = data['user_id'] ?? streamData['user_id'];
       if (userId is String && userId.isNotEmpty) {
+        context.read<MessagesTabViewModel>().updateLiveStatus(
+          userId,
+          isLive: true,
+        );
         final stream = LiveStreamModel.fromJson(
           Map<String, dynamic>.from(streamData),
         );
@@ -484,9 +499,18 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     socket.on('user_end_live', (data) {
-      final userId = data['user_id'];
-      Get.find<DiscoverController>().onUserEndLive(userId);
-      Get.find<DiscoverController>().fetchActiveLives();
+      if (data is! Map) return;
+      final payload = data['data'];
+      final stream = payload is Map ? payload['liveStream'] : null;
+      final userId = data['user_id'] ??
+          data['userId'] ??
+          (payload is Map ? payload['user_id'] : null) ??
+          (stream is Map ? stream['user_id'] : null);
+      final discover = Get.find<DiscoverController>();
+      if (userId is String && userId.isNotEmpty) {
+        Get.find<LiveEntryController>().markBroadcastEnded(userId);
+      }
+      discover.fetchActiveLives();
     });
 
     socket.on('user_connected', (data) {
